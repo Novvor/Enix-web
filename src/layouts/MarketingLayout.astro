@@ -1,22 +1,12 @@
 ---
-import fs from "node:fs";
-import path from "node:path";
-import "@fontsource-variable/plus-jakarta-sans";
-import "@/styles/tokens.css";
-import "@/styles/global.css";
-import SeoHead from "@/components/seo/SeoHead.astro";
-import SiteHeader from "@/components/navigation/SiteHeader.astro";
-import SiteFooter from "@/components/navigation/SiteFooter.astro";
-import ContextualAssistant from "@/components/assistant/ContextualAssistant";
+import ExperienceLayout from "./ExperienceLayout.astro";
 import { siteConfig } from "@/content/site";
-
-const hasRiveAsset =
-  String(import.meta.env.PUBLIC_ENABLE_RIVE_MASCOT || "").toLowerCase() === "true" &&
-  fs.existsSync(path.join(process.cwd(), "public/brand/enix-mascot-rive.riv"));
 
 interface Props {
   title?: string;
   description?: string;
+  lang?: "es" | "en";
+  alternates?: { es?: string; en?: string };
   noindex?: boolean;
   omitCanonical?: boolean;
   robots?: string;
@@ -26,6 +16,8 @@ interface Props {
 const {
   title = siteConfig.defaultTitle,
   description = siteConfig.defaultDescription,
+  lang = "es",
+  alternates,
   noindex = false,
   omitCanonical = false,
   robots,
@@ -33,28 +25,18 @@ const {
 } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <SeoHead
-      title={title}
-      description={description}
-      pathname={Astro.url.pathname}
-      noindex={noindex}
-      omitCanonical={omitCanonical}
-      robots={robots}
-      jsonLdNodes={jsonLdNodes}
-    />
-  </head>
-  <body>
-    <a href="#contenido" class="skip-link visually-hidden">Saltar al contenido principal</a>
-    <SiteHeader currentPath={Astro.url.pathname} />
-    <main id="contenido">
-      <slot />
-    </main>
-    {!Astro.url.pathname.startsWith("/contact") && (
-      <ContextualAssistant client:idle currentPath={Astro.url.pathname} hasRiveAsset={hasRiveAsset} />
-    )}
-    <SiteFooter />
-  </body>
-</html>
+<ExperienceLayout
+  title={title}
+  description={description}
+  lang={lang}
+  alternates={alternates}
+  noindex={noindex}
+  omitCanonical={omitCanonical}
+  robots={robots}
+  jsonLdNodes={jsonLdNodes}
+  shaderPalette="slate"
+  shaderIntensity={0.45}
+  shaderOpacity={0.35}
+>
+  <slot />
+</ExperienceLayout>

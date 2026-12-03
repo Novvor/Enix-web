@@ -1,0 +1,97 @@
+---
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
+import "@/styles/tokens.css";
+import "@/styles/global.css";
+import "@/styles/living-system.css";
+import SeoHead from "@/components/seo/SeoHead.astro";
+import SiteHeader from "@/components/navigation/SiteHeader.astro";
+import SiteFooter from "@/components/navigation/SiteFooter.astro";
+import LivingShaderBackdrop, { type ShaderPalette } from "@/components/creative/LivingShaderBackdrop";
+import SteveLiveDrawer from "@/components/playground/SteveLiveDrawer";
+import { siteConfig } from "@/content/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: "es" | "en";
+  alternates?: { es?: string; en?: string };
+  noindex?: boolean;
+  omitCanonical?: boolean;
+  robots?: string;
+  ogType?: "website" | "article";
+  jsonLdNodes?: Record<string, unknown>[];
+  shaderPalette?: ShaderPalette | "none";
+  shaderIntensity?: number;
+  shaderOpacity?: number;
+  hideFloatingSteve?: boolean;
+  fullBleedMain?: boolean;
+}
+
+const {
+  title = siteConfig.defaultTitle,
+  description = siteConfig.defaultDescription,
+  lang = "es",
+  alternates,
+  noindex = false,
+  omitCanonical = false,
+  robots,
+  ogType = "website",
+  jsonLdNodes = [],
+  shaderPalette = "none",
+  shaderIntensity = 0.72,
+  shaderOpacity = 0.45,
+  hideFloatingSteve = false,
+  fullBleedMain = false
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      pathname={Astro.url.pathname}
+      lang={lang}
+      alternates={alternates}
+      noindex={noindex}
+      omitCanonical={omitCanonical}
+      robots={robots}
+      ogType={ogType}
+      jsonLdNodes={jsonLdNodes}
+    />
+  </head>
+  <body>
+    <a href="#contenido" class="skip-link visually-hidden">
+      {lang === "en" ? "Skip to main content" : "Saltar al contenido principal"}
+    </a>
+
+    {shaderPalette !== "none" && (
+      <LivingShaderBackdrop
+        client:idle
+        palette={shaderPalette}
+        intensity={shaderIntensity}
+        opacity={shaderOpacity}
+      />
+    )}
+
+    <SiteHeader currentPath={Astro.url.pathname} lang={lang} />
+
+    <main id="contenido" class={fullBleedMain ? "" : "lc-page-shell"}>
+      <slot />
+    </main>
+
+    {!hideFloatingSteve && !Astro.url.pathname.startsWith("/create-project") && (
+      <SteveLiveDrawer
+        client:idle
+        theme="living"
+        pageId={Astro.url.pathname}
+        triggerLabel={lang === "en" ? "Talk to Steve" : "Hablar con Steve"}
+      />
+    )}
+
+    <SiteFooter lang={lang} />
+  </body>
+</html>

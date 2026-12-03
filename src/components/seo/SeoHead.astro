@@ -11,6 +11,8 @@ interface Props {
   title?: string;
   description?: string;
   pathname: string;
+  lang?: "es" | "en";
+  alternates?: { es?: string; en?: string };
   robots?: string;
   noindex?: boolean;
   omitCanonical?: boolean;
@@ -23,6 +25,8 @@ const {
   title = siteConfig.defaultTitle,
   description = siteConfig.defaultDescription,
   pathname,
+  lang = "es",
+  alternates,
   robots,
   noindex = false,
   omitCanonical = false,
@@ -60,6 +64,15 @@ const structuredData = JSON.stringify(buildJsonLdGraph(graphNodes));
 <meta name="description" content={description} />
 <meta name="robots" content={effectiveRobots} />
 {!omitCanonical && !effectiveNoindex && <link rel="canonical" href={canonicalUrl} />}
+{!effectiveNoindex && alternates?.es && (
+  <link rel="alternate" hreflang="es" href={normalizeCanonicalUrl(alternates.es)} />
+)}
+{!effectiveNoindex && alternates?.en && (
+  <link rel="alternate" hreflang="en" href={normalizeCanonicalUrl(alternates.en)} />
+)}
+{!effectiveNoindex && alternates?.es && (
+  <link rel="alternate" hreflang="x-default" href={normalizeCanonicalUrl(alternates.es)} />
+)}
 
 <!-- Favicons & App Manifest -->
 <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -67,11 +80,11 @@ const structuredData = JSON.stringify(buildJsonLdGraph(graphNodes));
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<meta name="theme-color" content="#FAF8F6" />
+<meta name="theme-color" content="#090808" />
 
 <!-- Open Graph / Social -->
 <meta property="og:type" content={ogType} />
-<meta property="og:locale" content="es_CL" />
+<meta property="og:locale" content={lang === "en" ? "en_US" : "es_CL"} />
 <meta property="og:site_name" content={siteConfig.brandName} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

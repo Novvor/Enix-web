@@ -97,8 +97,9 @@ for (const relFile of htmlFiles) {
   const isNoindex = Boolean(robotsMatch && /noindex/i.test(robotsMatch[1]));
   const expectedCanonical = `${SITE_ORIGIN}${route}`;
 
-  if (!langMatch || langMatch[1] !== "es") {
-    errors.push(`${route}: missing or incorrect <html lang="es">`);
+  const expectedLang = route === "/en/" || route.startsWith("/en/") ? "en" : "es";
+  if (!langMatch || langMatch[1] !== expectedLang) {
+    errors.push(`${route}: missing or incorrect <html lang="${expectedLang}">`);
   }
 
   const title = titleMatch?.[1]?.trim() || "";
@@ -161,7 +162,16 @@ for (const relFile of htmlFiles) {
   // Internal link check
   const hrefs = [...html.matchAll(/href="(\/[^"#?]*)"/gi)].map((m) => m[1]);
   for (const href of hrefs) {
-    if (href.startsWith("/_astro/") || href.startsWith("/brand/") || href.startsWith("/playground-assets/") || href.startsWith("/favicon") || href.startsWith("/apple-touch") || href.startsWith("/site.webmanifest") || href.startsWith("/og-")) {
+    if (
+      href.startsWith("/_astro/") ||
+      href.startsWith("/assets/") ||
+      href.startsWith("/brand/") ||
+      href.startsWith("/playground-assets/") ||
+      href.startsWith("/favicon") ||
+      href.startsWith("/apple-touch") ||
+      href.startsWith("/site.webmanifest") ||
+      href.startsWith("/og-")
+    ) {
       continue;
     }
     const normalized = href === "/" || href.endsWith("/") ? href : `${href}/`;

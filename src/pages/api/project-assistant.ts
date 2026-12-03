@@ -17,7 +17,9 @@ const ALLOWED_ORIGINS = [
   "http://localhost:4321",
   "http://localhost:4322",
   "http://localhost:4324",
-  "http://127.0.0.1:4322"
+  "http://localhost:4325",
+  "http://127.0.0.1:4322",
+  "http://127.0.0.1:4325"
 ];
 
 function isAllowedOrigin(request: Request): boolean {

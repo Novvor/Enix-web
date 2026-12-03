@@ -729,13 +729,25 @@
   .lc-scene-slot {
     height: auto;
   }
+  .lc-scene-slot:last-child {
+    height: auto;
+  }
   .lc-scene {
     position: relative;
     height: auto;
-    min-height: 92dvh;
+    min-height: auto;
+    align-items: flex-start;
+    filter: none !important;
+    transform: none !important;
   }
   .lc-scene-inner {
     grid-template-columns: 1fr;
+    padding: 5.5rem 1.25rem 3.25rem;
+    align-items: start;
+  }
+  .lc-scene-scrim {
+    background:
+      linear-gradient(180deg, rgba(8, 7, 7, 0.72) 0%, rgba(8, 7, 7, 0.56) 45%, rgba(8, 7, 7, 0.88) 100%);
   }
   .lc-nav-links {
     display: none;
