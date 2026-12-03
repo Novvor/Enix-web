@@ -4,8 +4,15 @@ import type { ConversationProvider, SteveProviderKind } from "./types.ts";
 
 export * from "./types.ts";
 export * from "./reconcile.ts";
+export * from "./menssage-controller.ts";
 export { EnixStudioProvider } from "./enix-provider.ts";
-export { NovvorMessagingProvider } from "./novvor-messaging-provider.ts";
+export {
+  DEFAULT_HISTORY_PAGE_LIMIT,
+  MAX_WEBCHAT_MESSAGE_LENGTH,
+  NovvorMessagingProvider,
+  parseWebChatMessage,
+  validateWebChatApiBaseUrl
+} from "./novvor-messaging-provider.ts";
 
 export interface ResolvedProviderConfig {
   activeKind: SteveProviderKind;

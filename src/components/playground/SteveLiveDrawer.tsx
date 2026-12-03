@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
 import { ENIX_MOOD, type ENIXMood } from "@/components/mascot/ENIXMascot";
 import QuickReplyPanel from "@/components/assistant/QuickReplyPanel";
@@ -14,15 +14,10 @@ import {
 import { subscribeDraftChanges } from "@/lib/project/storage";
 import type { ProjectDraft } from "@/lib/project/schema";
 import {
-  NovvorMessagingProvider,
-  findReusableClientMessageId,
-  reconcileIncomingMessage,
-  reconcileSendAck,
-  recordUncertainSend,
+  MAX_WEBCHAT_MESSAGE_LENGTH,
+  getSharedMenssageController,
   resolveSteveProviderConfig,
-  resolveUncertainSend,
-  type ProviderMessage,
-  type UncertainSend
+  type MenssageControllerSnapshot
 } from "@/lib/assistant/providers";
 
 interface Props {
@@ -33,6 +28,20 @@ interface Props {
   triggerLabel?: string;
   lang?: "es" | "en";
 }
+
+const EMPTY_MENSSAGE_SNAPSHOT: MenssageControllerSnapshot = {
+  status: "idle",
+  isLive: false,
+  visitorId: null,
+  lastSequence: 0,
+  messages: [],
+  items: [],
+  isSending: false,
+  error: null,
+  preservedDraft: null
+};
+
+const NOOP_SUBSCRIBE = () => () => {};
 
 const UI = {
   es: {
@@ -49,6 +58,7 @@ const UI = {
     hello: "Hola, soy",
     thinking: "Steve está pensando...",
     connecting: "Conectando con mensajería...",
+    reconnecting: "Reconectando…",
     activeAi: "Asesor comercial activo",
     liveMenssage: "Conectado en vivo · Steve y Equipo ENIX",
     idleSub: "Cuéntame tu proyecto o pídeme conectarte con el equipo",
@@ -85,12 +95,13 @@ const UI = {
     submitOk: (name: string, ref: string) =>
       `Listo${name ? `, ${name}` : ""}. Enviamos tu mensaje y el resumen al correo del equipo de ENIX${ref ? ` (Ref. ${ref})` : ""}.`,
     trigger: "Hablar con Steve",
-    sessionLostTitle: "La sesión anterior expiró",
-    sessionLostBody:
-      "No reenviamos tu mensaje automáticamente para evitar abrir otra conversación sin tu permiso. Tu texto sigue guardado en el campo de entrada.",
+    sessionLostInline: "La sesión expiró",
     startNewSession: "Iniciar nueva conversación",
-    retrySend: "Reintentar envío",
-    sendingBubble: "Enviando..."
+    sendingBubble: "Enviando…",
+    slowBubble: "Puede tardar…",
+    uncertainBubble: "No pudimos confirmar el envío",
+    retryAction: "Reintentar",
+    memoryScopeNote: "Esta conversación se mantiene activa mientras permanezcas en esta página."
   },
   en: {
     starters: [
@@ -106,6 +117,7 @@ const UI = {
     hello: "Hi, I'm",
     thinking: "Steve is thinking...",
     connecting: "Connecting to messaging...",
+    reconnecting: "Reconnecting…",
     activeAi: "Commercial advisor active",
     liveMenssage: "Connected live · Steve & Equipo ENIX",
     idleSub: "Tell me about your project or ask me to connect you with the team",
@@ -142,12 +154,13 @@ const UI = {
     submitOk: (name: string, ref: string) =>
       `Done${name ? `, ${name}` : ""}. We sent your message and summary to the ENIX team${ref ? ` (Ref. ${ref})` : ""}.`,
     trigger: "Talk to Steve",
-    sessionLostTitle: "Previous session expired",
-    sessionLostBody:
-      "We didn't resend your message automatically to avoid opening a separate conversation without your consent. Your text is preserved below.",
+    sessionLostInline: "Session expired",
     startNewSession: "Start new conversation",
-    retrySend: "Retry send",
-    sendingBubble: "Sending..."
+    sendingBubble: "Sending…",
+    slowBubble: "Taking longer than expected…",
+    uncertainBubble: "Couldn't confirm delivery",
+    retryAction: "Retry",
+    memoryScopeNote: "This conversation stays active in memory while you remain on this page."
   }
 } as const;
 
@@ -165,10 +178,25 @@ export default function SteveLiveDrawer({
   const providerConfig = resolveSteveProviderConfig();
   const isMenssageMode = providerConfig.activeKind === "novvor-messaging";
 
+  const controller = useMemo(() => {
+    if (!isMenssageMode) return null;
+    return getSharedMenssageController({
+      apiBaseUrl: providerConfig.novvorApiBase,
+      widgetKey: providerConfig.novvorWidgetKey
+    });
+  }, [isMenssageMode, providerConfig.novvorApiBase, providerConfig.novvorWidgetKey]);
+
+  const menssageSnapshot = useSyncExternalStore(
+    controller ? (cb) => controller.subscribe(cb) : NOOP_SUBSCRIBE,
+    controller ? () => controller.getSnapshot() : () => EMPTY_MENSSAGE_SNAPSHOT,
+    () => EMPTY_MENSSAGE_SNAPSHOT
+  );
+
   const [open, setOpen] = useState(initialOpen || embedded);
   const [input, setInput] = useState("");
-  const [isSending, setIsSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const draftRevRef = useRef(0);
+  const [enixSending, setEnixSending] = useState(false);
+  const [enixError, setEnixError] = useState<string | null>(null);
 
   // --- ENIX default provider state ---
   const [draft, setDraft] = useState<ProjectDraft | null>(null);
@@ -181,37 +209,19 @@ export default function SteveLiveDrawer({
   const [contactFeedback, setContactFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [forceHandoff, setForceHandoff] = useState(false);
 
-  // --- Menssage (Web Chat v1) provider state ---
-  const menssageProviderRef = useRef<NovvorMessagingProvider | null>(null);
-  const [menssageMessages, setMenssageMessages] = useState<ProviderMessage[]>([]);
-  const [menssageStatus, setMenssageStatus] = useState<
-    "idle" | "connecting" | "streaming" | "polling" | "reconnecting" | "session_lost" | "error"
-  >("idle");
-  const [menssageLive, setMenssageLive] = useState(false);
-  // Track each uncertain send independently by clientMessageId so confirming a
-  // second queued message NEVER clears the idempotency key of an earlier uncertain send.
-  const [uncertainSends, setUncertainSends] = useState<UncertainSend[]>([]);
-
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const idemKeyRef = useRef<string>(makeRequestId());
-
-  // Sequential send queue so a second message sent while the first is in-flight is NEVER dropped
-  const sendQueueRef = useRef<
-    Array<{ text: string; reuseClientMessageId?: string; onResult?: (accepted: boolean) => void }>
-  >([]);
-  const processingQueueRef = useRef(false);
-  const menssageStatusRef = useRef(menssageStatus);
-  menssageStatusRef.current = menssageStatus;
-  const uncertainSendsRef = useRef<UncertainSend[]>(uncertainSends);
-  uncertainSendsRef.current = uncertainSends;
   const draftRef = useRef(draft);
   draftRef.current = draft;
 
-  const updateUncertainSends = useCallback((updater: (prev: UncertainSend[]) => UncertainSend[]) => {
-    const next = updater(uncertainSendsRef.current);
-    uncertainSendsRef.current = next;
-    setUncertainSends(next);
+  // Smart scroll pinning: keep scroll position if user scrolled up to read earlier messages
+  const pinnedToBottomRef = useRef(true);
+  const handleTranscriptScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    pinnedToBottomRef.current = distanceFromBottom < 80;
   }, []);
 
   // ENIX draft subscription (only when in default ENIX mode)
@@ -231,276 +241,132 @@ export default function SteveLiveDrawer({
     });
   }, [isMenssageMode]);
 
-  // Menssage Web Chat v1 connection lifecycle (only when novvor-messaging is active & panel open)
-  const ensureMenssageConnected = useCallback(async (): Promise<NovvorMessagingProvider | null> => {
-    if (!isMenssageMode) return null;
-    if (menssageProviderRef.current?.isNovvorMessagingLive) {
-      return menssageProviderRef.current;
-    }
-
-    if (!menssageProviderRef.current) {
-      menssageProviderRef.current = new NovvorMessagingProvider({
-        apiBaseUrl: providerConfig.novvorApiBase,
-        widgetKey: providerConfig.novvorWidgetKey
-      });
-    }
-
-    const provider = menssageProviderRef.current;
-    setError(null);
-    setMenssageStatus("connecting");
-
-    try {
-      const session = await provider.connect({
-        onMessage: (incoming) => {
-          setMenssageMessages((prev) => reconcileIncomingMessage(prev, incoming));
-          if (incoming.clientMessageId) {
-            updateUncertainSends((prev) => resolveUncertainSend(prev, incoming.clientMessageId));
-          }
-        },
-        onStatusChange: (st) => {
-          setMenssageStatus(st);
-          if (st === "session_lost" || st === "error") {
-            setMenssageLive(false);
-          }
-        },
-        onError: (err) => {
-          setError(err.message);
-          if (err.code === "session_lost") {
-            setMenssageStatus("session_lost");
-            setMenssageLive(false);
-          }
-          if (err.unsentText && err.unsentClientMessageId) {
-            updateUncertainSends((prev) =>
-              recordUncertainSend(prev, {
-                text: err.unsentText!,
-                clientMessageId: err.unsentClientMessageId!
-              })
-            );
-            setInput((prev) => prev || err.unsentText || "");
-          }
-        }
-      });
-      setMenssageLive(session.isNovvorMessagingLive);
-      return provider;
-    } catch (e) {
-      setMenssageLive(false);
-      setMenssageStatus("error");
-      const msg = e instanceof Error && e.message.includes("403")
-        ? "Origen no autorizado para conectarse al canal de mensajería."
-        : ui.sendError;
-      setError(msg);
-      return null;
-    }
-  }, [isMenssageMode, providerConfig.novvorApiBase, providerConfig.novvorWidgetKey, ui.sendError, updateUncertainSends]);
-
+  // Menssage Web Chat v1 connection lifecycle via shared controller
   useEffect(() => {
-    if (!isMenssageMode || !open) return;
-    void ensureMenssageConnected();
+    if (!controller || !open) return;
+    void controller.open();
     return () => {
-      menssageProviderRef.current?.disconnect();
+      controller.close();
     };
-  }, [isMenssageMode, open, ensureMenssageConnected]);
+  }, [controller, open]);
 
-  const executeSingleMenssageSend = useCallback(
-    async (rawText: string, reuseClientMessageId?: string): Promise<boolean> => {
-      const text = rawText.trim();
-      if (!text) return false;
+  // Restore preserved draft ONLY when input is empty (never clobbers newly typed text)
+  useEffect(() => {
+    if (!controller || !menssageSnapshot.preservedDraft) return;
+    setInput((prev) => (prev.trim() ? prev : menssageSnapshot.preservedDraft || ""));
+    controller.clearPreservedDraft();
+  }, [controller, menssageSnapshot.preservedDraft]);
 
-      if (menssageStatusRef.current === "session_lost") {
-        setError(ui.sessionLostBody);
-        return false;
-      }
+  // Sequential ENIX send queue (preserves ENIX mode behavior)
+  const enixQueueRef = useRef<string[]>([]);
+  const enixProcessingRef = useRef(false);
 
-      setError(null);
-
-      const provider = await ensureMenssageConnected();
-      if (!provider || !provider.isNovvorMessagingLive) {
-        return false;
-      }
-
-      const clientMessageId =
-        reuseClientMessageId ||
-        findReusableClientMessageId(uncertainSendsRef.current, text) ||
-        makeRequestId();
-
-      const optimistic: ProviderMessage = {
-        id: clientMessageId,
-        clientMessageId,
-        sender: "customer",
-        direction: "inbound",
-        role: "user",
-        text,
-        createdAt: new Date().toISOString(),
-        pending: true
-      };
-
-      setMenssageMessages((prev) => {
-        const exists = prev.some((m) => m.clientMessageId === clientMessageId);
-        return exists ? prev : [...prev, optimistic];
-      });
-
-      const res = await provider.sendMessage({ text, clientMessageId, pageId });
-
-      if (res.accepted && res.messageId) {
-        updateUncertainSends((prev) => resolveUncertainSend(prev, clientMessageId));
-        setMenssageMessages((prev) => reconcileSendAck(prev, clientMessageId, res.messageId!));
-        return true;
-      }
-
-      // Remove unconfirmed optimistic bubble and preserve text + same clientMessageId
-      // independently of any other queued message.
-      setMenssageMessages((prev) => prev.filter((m) => m.clientMessageId !== clientMessageId));
-      updateUncertainSends((prev) => recordUncertainSend(prev, { text, clientMessageId }));
-      setInput((prev) => prev || text);
-      if (res.sessionLost) {
-        setMenssageStatus("session_lost");
-        setMenssageLive(false);
-      }
-      setError(res.errorMessage || ui.sendError);
-      return false;
-    },
-    [ensureMenssageConnected, pageId, ui.sendError, ui.sessionLostBody, updateUncertainSends]
-  );
-
-  const executeSingleEnixSend = useCallback(
-    async (rawText: string): Promise<boolean> => {
-      const text = rawText.trim();
-      if (!text) return false;
-      const currentDraft = draftRef.current || getOrInitDraft();
-      setError(null);
-      setPendingText(text);
-      try {
-        const res = await sendCommercialMessage({
-          text,
-          pageId,
-          currentDraft,
-          requestId: makeRequestId()
-        });
-        setDraft(res.draft);
-        const lastMode = res.draft.messages[res.draft.messages.length - 1]?.mode;
-        setMode(lastMode === "ai" ? "ai" : "guided");
-        if (
-          /(hablar con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacten|dejar mis datos|quiero cotizar|quiero contratar|talk.*team|talk.*human)/i.test(
-            text
-          )
-        ) {
-          setForceHandoff(true);
-        }
-        return true;
-      } catch {
-        setError(ui.sendError);
-        return false;
-      } finally {
-        setPendingText(null);
-      }
-    },
-    [pageId, ui.sendError]
-  );
-
-  const drainSendQueue = useCallback(async () => {
-    if (processingQueueRef.current) return;
-    processingQueueRef.current = true;
-    setIsSending(true);
+  const drainEnixQueue = useCallback(async () => {
+    if (enixProcessingRef.current) return;
+    enixProcessingRef.current = true;
+    setEnixSending(true);
     try {
-      while (sendQueueRef.current.length > 0) {
-        const job = sendQueueRef.current.shift()!;
-        const ok = isMenssageMode
-          ? await executeSingleMenssageSend(job.text, job.reuseClientMessageId)
-          : await executeSingleEnixSend(job.text);
-        job.onResult?.(ok);
-        // If session was lost in Menssage mode, reject remaining queued jobs cleanly without resending
-        if (isMenssageMode && menssageStatusRef.current === "session_lost") {
-          while (sendQueueRef.current.length > 0) {
-            const dropped = sendQueueRef.current.shift()!;
-            dropped.onResult?.(false);
+      while (enixQueueRef.current.length > 0) {
+        const text = enixQueueRef.current.shift()!;
+        const currentDraft = draftRef.current || getOrInitDraft();
+        setEnixError(null);
+        setPendingText(text);
+        try {
+          const res = await sendCommercialMessage({
+            text,
+            pageId,
+            currentDraft,
+            requestId: makeRequestId()
+          });
+          setDraft(res.draft);
+          const lastMode = res.draft.messages[res.draft.messages.length - 1]?.mode;
+          setMode(lastMode === "ai" ? "ai" : "guided");
+          if (
+            /(hablar con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacten|dejar mis datos|quiero cotizar|quiero contratar|talk.*team|talk.*human)/i.test(
+              text
+            )
+          ) {
+            setForceHandoff(true);
           }
-          break;
+        } catch {
+          setEnixError(ui.sendError);
+        } finally {
+          setPendingText(null);
         }
       }
     } finally {
-      processingQueueRef.current = false;
-      setIsSending(false);
+      enixProcessingRef.current = false;
+      setEnixSending(false);
     }
-  }, [executeSingleEnixSend, executeSingleMenssageSend, isMenssageMode]);
-
-  const enqueueSend = useCallback(
-    (
-      rawText: string,
-      options?: { reuseClientMessageId?: string; clearInputOnEnqueue?: boolean; onResult?: (accepted: boolean) => void }
-    ) => {
-      const text = rawText.trim();
-      if (!text) {
-        options?.onResult?.(false);
-        return;
-      }
-      if (options?.clearInputOnEnqueue) {
-        setInput((current) => (current.trim() === text ? "" : current));
-      }
-      sendQueueRef.current.push({
-        text,
-        reuseClientMessageId: options?.reuseClientMessageId,
-        onResult: options?.onResult
-      });
-      void drainSendQueue();
-    },
-    [drainSendQueue]
-  );
-
-  const sendMenssageTurn = useCallback(
-    async (rawText: string, reuseClientMessageId?: string) => {
-      enqueueSend(rawText, { reuseClientMessageId, clearInputOnEnqueue: true });
-    },
-    [enqueueSend]
-  );
+  }, [pageId, ui.sendError]);
 
   const sendMessage = useCallback(
-    async (rawText: string) => {
-      enqueueSend(rawText, { clearInputOnEnqueue: true });
+    async (rawText: string, fromComposerInput = false) => {
+      const text = rawText.trim();
+      if (!text) return;
+      pinnedToBottomRef.current = true;
+
+      if (isMenssageMode && controller) {
+        const submittedRev = fromComposerInput ? draftRevRef.current : -1;
+        const result = await controller.submit({
+          text,
+          pageId,
+          surfaceId: fromComposerInput ? `drawer-${embedded ? "embedded" : "floating"}` : undefined
+        });
+        // Clear composer ONLY if this exact draft revision was accepted (preserves any new typing & focus!)
+        if (result.accepted && fromComposerInput && draftRevRef.current === submittedRev) {
+          setInput("");
+        }
+        return;
+      }
+
+      if (fromComposerInput) {
+        setInput("");
+      }
+      enixQueueRef.current.push(text);
+      void drainEnixQueue();
     },
-    [enqueueSend]
+    [controller, drainEnixQueue, embedded, isMenssageMode, pageId]
   );
 
   const handleStartNewMenssageSession = async () => {
-    const provider = menssageProviderRef.current;
-    if (!provider) return;
-    setError(null);
-    setMenssageMessages([]);
-    updateUncertainSends(() => []);
-    setMenssageStatus("connecting");
-    try {
-      const session = await provider.startNewSession();
-      setMenssageLive(session.isNovvorMessagingLive);
-    } catch {
-      setMenssageStatus("error");
-      setMenssageLive(false);
-      setError(ui.sendError);
-    }
+    if (!controller) return;
+    await controller.startNewConversation();
   };
 
-  // Listen for Hero bar dispatches (`enix:steve-send`) when embedded on Home
-  useEffect(() => {
-    if (!embedded) return;
-    const onExternalSend = (evt: Event) => {
-      const detail = (evt as CustomEvent<{ text?: string; onResult?: (accepted: boolean) => void }>).detail;
-      if (detail?.text) {
-        enqueueSend(detail.text, { onResult: detail.onResult });
-      } else {
-        detail?.onResult?.(false);
-      }
-    };
-    window.addEventListener("enix:steve-send", onExternalSend);
-    return () => window.removeEventListener("enix:steve-send", onExternalSend);
-  }, [embedded, enqueueSend]);
+  const menssageMessages = menssageSnapshot.messages;
+  const menssageStatus = menssageSnapshot.status;
+  const menssageLive =
+    menssageSnapshot.isLive &&
+    menssageStatus !== "reconnecting" &&
+    menssageStatus !== "session_lost" &&
+    menssageStatus !== "error";
+  const isSending = isMenssageMode ? menssageSnapshot.isSending : enixSending;
+  const activeError = isMenssageMode ? menssageSnapshot.error : enixError;
+  const hasUncertainBubbles = isMenssageMode && menssageSnapshot.items.some((i) => i.status === "uncertain");
 
+  const enixMessages = draft?.messages || [];
+
+  // Smart auto-scroll: only scroll when user is near bottom
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    const el = scrollRef.current;
+    if (el && pinnedToBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
     }
-  }, [draft?.messages.length, menssageMessages.length, pendingText, isSending, open, forceHandoff, contactFeedback, menssageStatus]);
+  }, [
+    enixMessages.length,
+    menssageMessages.length,
+    pendingText,
+    isSending,
+    open,
+    forceHandoff,
+    contactFeedback,
+    menssageStatus
+  ]);
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void sendMessage(input);
+    void sendMessage(input, true);
   };
 
   const handleHandoffSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
@@ -551,7 +417,6 @@ export default function SteveLiveDrawer({
     }
   };
 
-  const enixMessages = draft?.messages || [];
   const lastAssistant = !isMenssageMode
     ? [...enixMessages].reverse().find((m) => m.role === "assistant")
     : undefined;
@@ -567,11 +432,12 @@ export default function SteveLiveDrawer({
 
   const visibleCount = isMenssageMode ? menssageMessages.length : enixMessages.length;
 
-  const mood: ENIXMood = isSending || menssageStatus === "connecting"
-    ? ENIX_MOOD.thinking
-    : visibleCount > 0
-      ? ENIX_MOOD.ready
-      : ENIX_MOOD.idle;
+  const mood: ENIXMood =
+    isSending || menssageStatus === "connecting" || menssageStatus === "reconnecting"
+      ? ENIX_MOOD.thinking
+      : visibleCount > 0
+        ? ENIX_MOOD.ready
+        : ENIX_MOOD.idle;
 
   const isLivingDark = theme === "living";
 
@@ -581,6 +447,7 @@ export default function SteveLiveDrawer({
         surface: "rgba(255, 255, 255, 0.045)",
         humanSurface: "rgba(16, 185, 129, 0.14)",
         humanBorder: "rgba(110, 231, 183, 0.45)",
+        systemSurface: "rgba(255, 255, 255, 0.06)",
         ink: "#FFFFFF",
         muted: "rgba(255, 255, 255, 0.68)",
         border: "rgba(255, 255, 255, 0.16)",
@@ -596,6 +463,7 @@ export default function SteveLiveDrawer({
           surface: "rgba(0,0,0,0.045)",
           humanSurface: "rgba(16, 185, 129, 0.12)",
           humanBorder: "#059669",
+          systemSurface: "rgba(0,0,0,0.06)",
           ink: "#141414",
           muted: "#4F4A42",
           border: "#141414",
@@ -610,6 +478,7 @@ export default function SteveLiveDrawer({
           surface: "rgba(0,0,0,0.045)",
           humanSurface: "rgba(16, 185, 129, 0.12)",
           humanBorder: "#059669",
+          systemSurface: "rgba(0,0,0,0.06)",
           ink: "#1B1917",
           muted: "#57524B",
           border: "rgba(27, 25, 23, 0.22)",
@@ -623,9 +492,13 @@ export default function SteveLiveDrawer({
   const subtitleText = isMenssageMode
     ? menssageStatus === "connecting"
       ? ui.connecting
-      : menssageLive
-        ? ui.liveMenssage
-        : ui.idleSub
+      : menssageStatus === "reconnecting"
+        ? ui.reconnecting
+        : menssageStatus === "session_lost"
+          ? ui.sessionLostInline
+          : menssageLive
+            ? ui.liveMenssage
+            : ui.idleSub
     : isSending
       ? ui.thinking
       : mode === "ai"
@@ -638,15 +511,25 @@ export default function SteveLiveDrawer({
       : ui.signatureConnecting
     : ui.signatureEnix;
 
+  // Compact live announcement text for screen readers (never re-reads whole transcript)
+  const liveStatusAnnouncement = isMenssageMode
+    ? menssageStatus === "reconnecting"
+      ? ui.reconnecting
+      : menssageStatus === "session_lost"
+        ? ui.sessionLostInline
+        : ""
+    : "";
+
   const panelBody = (
     <div
       className="steve-live-panel"
       data-provider={providerConfig.activeKind}
+      data-status={isMenssageMode ? menssageStatus : "enix"}
       style={{
         display: "flex",
         flexDirection: "column",
-        height: embedded ? "min(560px, 72dvh)" : "min(560px, 74dvh)",
-        maxHeight: "74dvh",
+        height: embedded ? "min(560px, calc(100dvh - 2rem))" : "min(560px, calc(100dvh - 1.5rem))",
+        maxHeight: "calc(100dvh - 1.5rem)",
         background: palette.bg,
         color: palette.ink,
         border: `1px solid ${palette.border}`,
@@ -655,22 +538,23 @@ export default function SteveLiveDrawer({
         overflow: "hidden"
       }}
     >
-      {/* Header */}
+      {/* Compact Header */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: "0.75rem",
-          padding: "1rem 1.25rem",
-          borderBottom: `1px solid ${palette.border}`
+          padding: "0.9rem 1.15rem",
+          borderBottom: `1px solid ${palette.border}`,
+          flexShrink: 0
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.7rem", minWidth: 0 }}>
           <div
             style={{
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               flexShrink: 0,
               borderRadius: "50%",
               background: isLivingDark ? "rgba(232, 69, 30, 0.16)" : "transparent",
@@ -680,28 +564,40 @@ export default function SteveLiveDrawer({
           >
             <EnixMascotAnimatedSvg mood={mood} />
           </div>
-          <div>
-            <strong style={{ display: "block", fontSize: "0.98rem", lineHeight: 1.15 }}>
+          <div style={{ minWidth: 0 }}>
+            <strong style={{ display: "block", fontSize: "0.96rem", lineHeight: 1.15 }}>
               Steve · ENIX Studio
             </strong>
-            <span style={{ fontSize: "0.78rem", color: palette.muted }}>{subtitleText}</span>
+            <span
+              style={{
+                display: "block",
+                fontSize: "0.76rem",
+                color: palette.muted,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis"
+              }}
+            >
+              {subtitleText}
+            </span>
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexShrink: 0 }}>
           {isMenssageMode ? (
             <button
               type="button"
-              disabled={isSending || menssageStatus === "session_lost"}
-              onClick={() => void sendMenssageTurn(ui.requestHumanPrompt)}
+              disabled={menssageStatus === "session_lost"}
+              onClick={() => void sendMessage(ui.requestHumanPrompt, false)}
               style={{
                 border: `1px solid ${palette.border}`,
                 background: "transparent",
                 color: palette.ink,
-                padding: "0.35rem 0.75rem",
+                padding: "0.35rem 0.72rem",
                 borderRadius: "999px",
-                fontSize: "0.74rem",
-                cursor: "pointer"
+                fontSize: "0.73rem",
+                cursor: menssageStatus === "session_lost" ? "not-allowed" : "pointer",
+                opacity: menssageStatus === "session_lost" ? 0.5 : 1
               }}
             >
               {ui.requestHuman}
@@ -715,9 +611,9 @@ export default function SteveLiveDrawer({
                   border: `1px solid ${palette.border}`,
                   background: "transparent",
                   color: palette.ink,
-                  padding: "0.35rem 0.75rem",
+                  padding: "0.35rem 0.72rem",
                   borderRadius: "999px",
-                  fontSize: "0.74rem",
+                  fontSize: "0.73rem",
                   cursor: "pointer"
                 }}
               >
@@ -729,7 +625,7 @@ export default function SteveLiveDrawer({
             <a
               href="/create-project/"
               style={{
-                fontSize: "0.74rem",
+                fontSize: "0.73rem",
                 fontFamily: "'JetBrains Mono Variable', monospace",
                 textTransform: "uppercase",
                 letterSpacing: "0.06em",
@@ -760,24 +656,30 @@ export default function SteveLiveDrawer({
         </div>
       </div>
 
-      {/* Messages (strict bounded internal scroll — never expands or deforms the page) */}
+      {/* Screen-reader live status (announces compact status updates without re-reading transcript) */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveStatusAnnouncement}
+      </div>
+
+      {/* Transcript (bounded internal scroll, smart bottom pinning) */}
       <div
         ref={scrollRef}
+        onScroll={handleTranscriptScroll}
         className="steve-live-scroll"
         style={{
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
           overscrollBehavior: "contain",
-          padding: "1.25rem",
+          padding: "1.15rem",
           display: "flex",
           flexDirection: "column",
-          gap: "0.9rem"
+          gap: "0.85rem"
         }}
       >
         {visibleCount === 0 && !pendingText ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.58, color: palette.ink }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
+            <p style={{ margin: 0, fontSize: "0.98rem", lineHeight: 1.56, color: palette.ink }}>
               {ui.hello} <strong>Steve</strong>. {isMenssageMode ? ui.introMenssage : ui.intro}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
@@ -785,7 +687,7 @@ export default function SteveLiveDrawer({
                 <button
                   key={s}
                   type="button"
-                  onClick={() => void sendMessage(s)}
+                  onClick={() => void sendMessage(s, false)}
                   style={{
                     textAlign: "left",
                     padding: "0.55rem 0.85rem",
@@ -801,22 +703,57 @@ export default function SteveLiveDrawer({
                 </button>
               ))}
             </div>
+            {isMenssageMode && (
+              <p style={{ margin: 0, fontSize: "0.74rem", color: palette.muted }}>
+                {ui.memoryScopeNote}
+              </p>
+            )}
           </div>
         ) : isMenssageMode ? (
           <>
             {menssageMessages.map((m) => {
               const isVisitor = m.sender === "customer" || m.role === "user";
               const isHuman = m.sender === "human" || m.role === "operator";
+              const isSystem = m.sender === "system" || m.sender === "api" || m.role === "system";
+
+              if (isSystem) {
+                return (
+                  <div
+                    key={m.id}
+                    data-sender={m.sender}
+                    style={{
+                      alignSelf: "center",
+                      maxWidth: "90%",
+                      padding: "0.42rem 0.8rem",
+                      borderRadius: "999px",
+                      fontSize: "0.78rem",
+                      lineHeight: 1.4,
+                      background: palette.systemSurface,
+                      color: palette.muted,
+                      border: `1px solid ${palette.border}`,
+                      textAlign: "center"
+                    }}
+                  >
+                    {m.text}
+                  </div>
+                );
+              }
+
+              const showSending = isVisitor && (m.sendState === "queued" || m.sendState === "sending");
+              const showSlow = isVisitor && m.sendState === "slow";
+              const showUncertain = isVisitor && m.sendState === "uncertain";
+
               return (
                 <div
-                  key={m.id}
+                  key={m.clientMessageId ? `${m.id}:${m.clientMessageId}` : m.id}
                   data-sender={m.sender}
+                  data-send-state={m.sendState || "confirmed"}
                   style={{
                     alignSelf: isVisitor ? "flex-end" : "flex-start",
                     maxWidth: "85%",
                     display: "flex",
                     flexDirection: "column",
-                    gap: "0.25rem"
+                    gap: "0.24rem"
                   }}
                 >
                   {!isVisitor && m.senderLabel && (
@@ -836,10 +773,12 @@ export default function SteveLiveDrawer({
                   )}
                   <div
                     style={{
-                      padding: "0.75rem 1rem",
+                      padding: "0.72rem 0.96rem",
                       borderRadius: isLivingDark ? "14px" : "4px",
                       fontSize: "0.94rem",
                       lineHeight: 1.55,
+                      whiteSpace: "pre-wrap",
+                      wordBreak: "break-word",
                       background: isVisitor
                         ? palette.userBubbleBg
                         : isHuman
@@ -847,18 +786,63 @@ export default function SteveLiveDrawer({
                           : palette.surface,
                       color: isVisitor ? palette.userBubbleInk : palette.ink,
                       border: isVisitor
-                        ? "none"
+                        ? showUncertain
+                          ? "1px solid rgba(255, 180, 162, 0.85)"
+                          : "none"
                         : `1px solid ${isHuman ? palette.humanBorder : palette.border}`,
-                      opacity: m.pending ? 0.72 : 1
+                      opacity: showSending || showSlow ? 0.78 : 1
                     }}
                   >
                     {m.text}
-                    {m.pending && (
-                      <span style={{ display: "block", fontSize: "0.7rem", opacity: 0.8, marginTop: "0.2rem" }}>
-                        {ui.sendingBubble}
-                      </span>
-                    )}
                   </div>
+
+                  {/* Per-bubble delivery state (identifies the exact affected send, no stacked banners) */}
+                  {showSending && (
+                    <span style={{ alignSelf: "flex-end", fontSize: "0.7rem", color: palette.muted }}>
+                      {ui.sendingBubble}
+                    </span>
+                  )}
+                  {showSlow && (
+                    <span style={{ alignSelf: "flex-end", fontSize: "0.7rem", color: "#f6bf9a" }}>
+                      {ui.slowBubble}
+                    </span>
+                  )}
+                  {showUncertain && (
+                    <div
+                      role="status"
+                      style={{
+                        alignSelf: "flex-end",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.45rem",
+                        fontSize: "0.74rem",
+                        color: "#ff9b8a"
+                      }}
+                    >
+                      <span>{ui.uncertainBubble}</span>
+                      {m.clientMessageId && menssageStatus !== "session_lost" && controller && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <button
+                            type="button"
+                            onClick={() => void controller.retryItem(m.clientMessageId!, pageId)}
+                            style={{
+                              background: "transparent",
+                              border: "none",
+                              padding: 0,
+                              color: "#ffffff",
+                              textDecoration: "underline",
+                              fontWeight: 600,
+                              fontSize: "0.74rem",
+                              cursor: "pointer"
+                            }}
+                          >
+                            {ui.retryAction}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -910,77 +894,11 @@ export default function SteveLiveDrawer({
                 options={lastAssistant.options}
                 selectionMode={lastAssistant.selectionMode === "multi" ? "multi" : "single"}
                 disabled={isSending}
-                onSelectValue={(val) => void sendMessage(val)}
+                onSelectValue={(val) => void sendMessage(val, false)}
                 onRequestOther={() => inputRef.current?.focus()}
               />
             )}
           </>
-        )}
-
-        {/* Menssage Session Lost explicit user decision banner */}
-        {isMenssageMode && menssageStatus === "session_lost" && (
-          <div
-            role="alert"
-            style={{
-              padding: "0.95rem 1.1rem",
-              borderRadius: "12px",
-              border: "1px solid rgba(246, 184, 142, 0.45)",
-              background: "rgba(232, 69, 30, 0.14)",
-              color: "#fff",
-              fontSize: "0.88rem",
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.65rem"
-            }}
-          >
-            <strong>{ui.sessionLostTitle}</strong>
-            <span style={{ color: "rgba(255,255,255,0.84)", lineHeight: 1.45 }}>{ui.sessionLostBody}</span>
-            <div>
-              <button
-                type="button"
-                onClick={() => void handleStartNewMenssageSession()}
-                style={{
-                  padding: "0.52rem 1rem",
-                  borderRadius: "999px",
-                  border: "none",
-                  background: palette.accent,
-                  color: "#ffffff",
-                  fontWeight: 600,
-                  fontSize: "0.82rem",
-                  cursor: "pointer"
-                }}
-              >
-                {ui.startNewSession}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Menssage transient retry buttons (each preserves its own clientMessageId, same session) */}
-        {isMenssageMode && uncertainSends.length > 0 && menssageStatus !== "session_lost" && !isSending && (
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
-            {uncertainSends.map((item) => (
-              <button
-                key={item.clientMessageId}
-                type="button"
-                onClick={() => void sendMenssageTurn(item.text, item.clientMessageId)}
-                style={{
-                  padding: "0.45rem 0.9rem",
-                  borderRadius: "999px",
-                  border: `1px solid ${palette.accent}`,
-                  background: "rgba(232, 69, 30, 0.18)",
-                  color: "#ffffff",
-                  fontSize: "0.8rem",
-                  fontWeight: 600,
-                  cursor: "pointer"
-                }}
-              >
-                {uncertainSends.length > 1
-                  ? `${ui.retrySend}: "${item.text.length > 28 ? `${item.text.slice(0, 28)}…` : item.text}"`
-                  : ui.retrySend}
-              </button>
-            ))}
-          </div>
         )}
 
         {/* Confirmed Handoff Banner (ENIX mode only) */}
@@ -1118,34 +1036,97 @@ export default function SteveLiveDrawer({
             </div>
           </form>
         )}
-
-        {error && menssageStatus !== "session_lost" && (
-          <p role="alert" style={{ margin: 0, fontSize: "0.84rem", color: "#ff9b8a" }}>
-            {error}
-          </p>
-        )}
       </div>
 
-      {/* Input */}
+      {/* Single compact status strip beside the composer (never stacked banners) */}
+      {isMenssageMode && menssageStatus === "session_lost" ? (
+        <div
+          role="alert"
+          style={{
+            padding: "0.65rem 1rem",
+            borderTop: `1px solid ${palette.border}`,
+            background: "rgba(232, 69, 30, 0.14)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+            flexWrap: "wrap",
+            fontSize: "0.82rem",
+            flexShrink: 0
+          }}
+        >
+          <span>{ui.sessionLostInline}</span>
+          <button
+            type="button"
+            onClick={() => void handleStartNewMenssageSession()}
+            style={{
+              padding: "0.4rem 0.85rem",
+              borderRadius: "999px",
+              border: "none",
+              background: palette.accent,
+              color: "#ffffff",
+              fontWeight: 600,
+              fontSize: "0.78rem",
+              cursor: "pointer"
+            }}
+          >
+            {ui.startNewSession}
+          </button>
+        </div>
+      ) : isMenssageMode && menssageStatus === "reconnecting" ? (
+        <div
+          role="status"
+          style={{
+            padding: "0.45rem 1rem",
+            borderTop: `1px solid ${palette.border}`,
+            background: "rgba(255, 255, 255, 0.04)",
+            fontSize: "0.78rem",
+            color: "#f6bf9a",
+            flexShrink: 0
+          }}
+        >
+          {ui.reconnecting}
+        </div>
+      ) : activeError && !hasUncertainBubbles ? (
+        <div
+          role="alert"
+          style={{
+            padding: "0.48rem 1rem",
+            borderTop: `1px solid ${palette.border}`,
+            fontSize: "0.8rem",
+            color: "#ff9b8a",
+            flexShrink: 0
+          }}
+        >
+          {activeError}
+        </div>
+      ) : null}
+
+      {/* Composer */}
       <form
         onSubmit={handleSubmit}
         style={{
           display: "flex",
           gap: "0.6rem",
-          padding: "0.85rem 1rem",
-          borderTop: `1px solid ${palette.border}`
+          padding: "0.8rem 1rem",
+          borderTop: `1px solid ${palette.border}`,
+          flexShrink: 0
         }}
       >
         <input
           ref={inputRef}
           type="text"
+          maxLength={MAX_WEBCHAT_MESSAGE_LENGTH}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            draftRevRef.current += 1;
+            setInput(e.target.value);
+          }}
           placeholder={ui.placeholder}
           aria-label={ui.inputAria}
           style={{
             flex: 1,
-            padding: "0.72rem 0.9rem",
+            padding: "0.7rem 0.9rem",
             borderRadius: isLivingDark ? "999px" : "2px",
             border: `1px solid ${palette.border}`,
             background: palette.inputBg,
@@ -1158,7 +1139,7 @@ export default function SteveLiveDrawer({
           type="submit"
           disabled={!input.trim() || (isMenssageMode && menssageStatus === "session_lost")}
           style={{
-            padding: "0.72rem 1.25rem",
+            padding: "0.7rem 1.2rem",
             borderRadius: isLivingDark ? "999px" : "2px",
             background: palette.accent,
             color: "#ffffff",
@@ -1176,7 +1157,7 @@ export default function SteveLiveDrawer({
       {/* Honest subtle architecture signature */}
       <div
         style={{
-          padding: "0.42rem 1rem",
+          padding: "0.4rem 1rem",
           borderTop: `1px solid ${palette.border}`,
           background: isLivingDark ? "rgba(0,0,0,0.34)" : "rgba(0,0,0,0.03)",
           display: "flex",
@@ -1186,7 +1167,8 @@ export default function SteveLiveDrawer({
           fontSize: "0.68rem",
           fontFamily: "'JetBrains Mono Variable', monospace",
           color: palette.muted,
-          letterSpacing: "0.02em"
+          letterSpacing: "0.02em",
+          flexShrink: 0
         }}
       >
         <span>{signatureText}</span>
@@ -1203,7 +1185,7 @@ export default function SteveLiveDrawer({
   if (embedded) return panelBody;
 
   return (
-    <div style={{ position: "fixed", right: "1.25rem", bottom: "1.25rem", zIndex: 90 }}>
+    <div style={{ position: "fixed", right: "1rem", bottom: "1rem", zIndex: 90 }}>
       {open ? (
         <div style={{ width: "min(410px, calc(100vw - 2rem))" }}>{panelBody}</div>
       ) : (

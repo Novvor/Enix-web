@@ -10,7 +10,11 @@ import {
   makeRequestId,
   sendCommercialMessage
 } from "@/lib/project/assistant-client";
-import { resolveSteveProviderConfig } from "@/lib/assistant/providers";
+import {
+  MAX_WEBCHAT_MESSAGE_LENGTH,
+  getSharedMenssageController,
+  resolveSteveProviderConfig
+} from "@/lib/assistant/providers";
 import "@/components/playground/living-canvas.css";
 import { localizedHref } from "@/lib/i18n";
 
@@ -614,37 +618,35 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
     };
   }, []);
 
-  const routeToSteve = async (text: string) => {
+  const heroDraftRevRef = useRef(0);
+
+  const routeToSteve = async (text: string, fromHeroInput = true) => {
     const clean = text.trim();
-    if (!clean || heroSending) return;
+    if (!clean) return;
     const providerCfg = resolveSteveProviderConfig();
     if (providerCfg.activeKind === "novvor-messaging") {
+      const submittedRev = fromHeroInput ? heroDraftRevRef.current : -1;
+      const controller = getSharedMenssageController({
+        apiBaseUrl: providerCfg.novvorApiBase,
+        widgetKey: providerCfg.novvorWidgetKey
+      });
       setHeroSending(true);
       document.getElementById("steve-live")?.scrollIntoView({ behavior: "smooth", block: "start" });
       try {
-        const accepted = await new Promise<boolean>((resolve) => {
-          let settled = false;
-          const finish = (ok: boolean) => {
-            if (settled) return;
-            settled = true;
-            window.clearTimeout(timer);
-            resolve(ok);
-          };
-          const timer = window.setTimeout(() => finish(false), 15_000);
-          window.dispatchEvent(
-            new CustomEvent("enix:steve-send", {
-              detail: { text: clean, onResult: finish }
-            })
-          );
+        const result = await controller.submit({
+          text: clean,
+          pageId: lang === "en" ? "/en/" : "/",
+          surfaceId: fromHeroInput ? "hero-input" : undefined
         });
-        if (accepted) {
-          setHeroPrompt((current) => (current.trim() === clean ? "" : current));
+        if (result.accepted && fromHeroInput && heroDraftRevRef.current === submittedRev) {
+          setHeroPrompt("");
         }
       } finally {
         setHeroSending(false);
       }
       return;
     }
+    if (heroSending) return;
     setHeroSending(true);
     try {
       await sendCommercialMessage({
@@ -653,7 +655,9 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
         currentDraft: getOrInitDraft(),
         requestId: makeRequestId()
       });
-      setHeroPrompt("");
+      if (fromHeroInput) {
+        setHeroPrompt("");
+      }
       document.getElementById("steve-live")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } finally {
       setHeroSending(false);
@@ -709,19 +713,23 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
               <input
                 type="text"
                 className="lc-steve-input"
+                maxLength={MAX_WEBCHAT_MESSAGE_LENGTH}
                 value={heroPrompt}
-                onChange={(e) => setHeroPrompt(e.target.value)}
+                onChange={(e) => {
+                  heroDraftRevRef.current += 1;
+                  setHeroPrompt(e.target.value);
+                }}
                 placeholder={t.stevePlaceholder}
                 aria-label={t.steveAria}
               />
-              <button type="submit" className="lc-pill-cta" disabled={heroSending || !heroPrompt.trim()}>
+              <button type="submit" className="lc-pill-cta" disabled={!heroPrompt.trim()}>
                 {heroSending ? t.steveSending : t.steveCta}
               </button>
             </form>
 
             <div className="lc-steve-chips" aria-label={lang === "en" ? "Quick commercial shortcuts" : "Accesos rápidos comerciales"}>
               {t.chips.map((chip) => (
-                <button key={chip.label} type="button" className="lc-chip" onClick={() => void routeToSteve(chip.prompt)}>
+                <button key={chip.label} type="button" className="lc-chip" onClick={() => void routeToSteve(chip.prompt, false)}>
                   {chip.label}
                 </button>
               ))}

@@ -1,10 +1,13 @@
-import type { ProviderMessage } from "./types.ts";
+import type { ProviderMessage, SendItemStatus } from "./types.ts";
 
 /**
  * Reconciles an incoming confirmed message (from SSE or GET /v1/chat/messages)
  * against the visible message list (which may contain optimistic client messages).
- * Guarantees every message appears strictly ONCE and orders confirmed messages by
- * their authoritative server `sequence`.
+ *
+ * Strict identity rules:
+ * - Matches ONLY by server `id` (or explicit `clientMessageId` if present).
+ * - NEVER infers identity by text similarity (an unlinked echo does not resolve an uncertain send).
+ * - Orders confirmed messages strictly by their authoritative server `sequence`.
  */
 export function reconcileIncomingMessage(
   current: ProviderMessage[],
@@ -21,24 +24,29 @@ export function reconcileIncomingMessage(
     const merged: ProviderMessage = {
       ...prev,
       ...incoming,
-      // Preserve clientMessageId if server echo omitted it
       clientMessageId: incoming.clientMessageId || prev.clientMessageId,
-      // Keep authoritative sequence once known
       sequence: typeof incoming.sequence === "number" ? incoming.sequence : prev.sequence,
-      pending: false
+      pending: false,
+      sendState: "confirmed"
     };
     const next = [...current];
     next[existingIdx] = merged;
     return sortByAuthoritativeSequence(next);
   }
 
-  return sortByAuthoritativeSequence([...current, { ...incoming, pending: false }]);
+  return sortByAuthoritativeSequence([
+    ...current,
+    { ...incoming, pending: false, sendState: "confirmed" }
+  ]);
 }
 
 /**
  * Reconciles a POST /v1/chat/messages ack (`{ messageId, duplicate }`)
  * onto the optimistic message with matching `clientMessageId`.
- * Associates the server `id` while leaving `sequence` to be confirmed by the SSE/history echo.
+ * Handles BOTH orders:
+ * - ACK -> SSE: binds server `id` onto the optimistic bubble; later SSE merges `sequence` by `id`.
+ * - SSE -> ACK: finds the already-delivered server message by `id`, attaches `clientMessageId`,
+ *   and removes the temporary optimistic/uncertain stub so strictly ONE bubble remains.
  */
 export function reconcileSendAck(
   current: ProviderMessage[],
@@ -49,24 +57,46 @@ export function reconcileSendAck(
     (m) => m.id === messageId && m.clientMessageId !== clientMessageId
   );
   if (confirmedIdx >= 0) {
-    // SSE already delivered the confirmed message (with sequence) before POST ack returned:
-    // attach clientMessageId to it and remove the temporary optimistic stub.
     return sortByAuthoritativeSequence(
       current
-        .map((m, i) => (i === confirmedIdx ? { ...m, clientMessageId, pending: false } : m))
+        .map((m, i) =>
+          i === confirmedIdx
+            ? { ...m, clientMessageId, pending: false, sendState: "confirmed" as SendItemStatus }
+            : m
+        )
         .filter((m) => !(m.clientMessageId === clientMessageId && m.id !== messageId))
     );
   }
 
   return current.map((m) =>
-    m.clientMessageId === clientMessageId ? { ...m, id: messageId, pending: false } : m
+    m.clientMessageId === clientMessageId
+      ? { ...m, id: messageId, pending: false, sendState: "confirmed" as SendItemStatus }
+      : m
+  );
+}
+
+/**
+ * Updates the delivery state of a specific client-originated bubble by `clientMessageId`.
+ */
+export function updateMessageSendState(
+  current: ProviderMessage[],
+  clientMessageId: string,
+  sendState: SendItemStatus
+): ProviderMessage[] {
+  return current.map((m) =>
+    m.clientMessageId === clientMessageId
+      ? {
+          ...m,
+          sendState,
+          pending: sendState === "queued" || sendState === "sending" || sendState === "slow"
+        }
+      : m
   );
 }
 
 /**
  * Orders all messages that have an authoritative server `sequence` strictly ascending,
- * while keeping any message still awaiting its SSE sequence echo in its original slot
- * (so a newly sent customer question never jumps below an assistant reply).
+ * while keeping any message still awaiting its SSE sequence echo in its original slot.
  */
 function sortByAuthoritativeSequence(list: ProviderMessage[]): ProviderMessage[] {
   const sequencedSlots: number[] = [];
@@ -95,10 +125,6 @@ export interface UncertainSend {
   clientMessageId: string;
 }
 
-/**
- * Records an unconfirmed send keyed by its `clientMessageId`, preserving all other
- * uncertain sends so confirming or failing another queued message never erases this key.
- */
 export function recordUncertainSend(
   current: UncertainSend[],
   entry: UncertainSend
@@ -114,10 +140,6 @@ export function recordUncertainSend(
   return [...current, { text: cleanText, clientMessageId: entry.clientMessageId }];
 }
 
-/**
- * Resolves ONLY the uncertain send matching `clientMessageId` (when acked or echoed via SSE/history),
- * leaving every other uncertain send intact.
- */
 export function resolveUncertainSend(
   current: UncertainSend[],
   clientMessageId?: string
@@ -127,10 +149,6 @@ export function resolveUncertainSend(
   return next.length === current.length ? current : next;
 }
 
-/**
- * Finds an existing uncertain send's `clientMessageId` for matching text so resending
- * that text reuses the exact same idempotency key and never duplicates in Menssage.
- */
 export function findReusableClientMessageId(
   current: UncertainSend[],
   text: string
