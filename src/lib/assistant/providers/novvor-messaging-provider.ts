@@ -14,6 +14,9 @@ import type {
 export const MAX_WEBCHAT_MESSAGE_LENGTH = 2000;
 export const DEFAULT_HISTORY_PAGE_LIMIT = 100;
 
+const MAX_SSE_RENEWAL_ATTEMPTS = 4;
+const MAX_SSE_RENEWAL_BACKOFF_MS = 5_000;
+
 export interface NovvorMessagingConfig {
   /** Exact public origin for Menssage Web Chat v1 API (HTTPS, or HTTP only on loopback). */
   apiBaseUrl: string;
@@ -60,6 +63,17 @@ interface ResumeOutcome {
   sameConversation: boolean;
   sessionLost: boolean;
   stale: boolean;
+  retryable?: boolean;
+  retryAfterMs?: number;
+}
+
+class RetryableSessionRequestError extends Error {
+  readonly retryAfterMs?: number;
+
+  constructor(message: string, retryAfterMs?: number) {
+    super(message);
+    this.retryAfterMs = retryAfterMs;
+  }
 }
 
 interface ConnectionContext {
@@ -76,6 +90,7 @@ interface ConnectionContext {
   resumeInFlight: Promise<ResumeOutcome> | null;
   historySyncInFlight: Promise<boolean> | null;
   streamActive: boolean;
+  streamRenewalAttempts: number;
   pollTimer: ReturnType<typeof setTimeout> | null;
   reconnectTimer: ReturnType<typeof setTimeout> | null;
 }
@@ -382,16 +397,24 @@ export class NovvorMessagingProvider implements ConversationProvider {
       throw new Error("Menssage adapter requires widgetKey.");
     }
 
-    const res = await this.fetchImpl(
-      `${validBaseUrl}/v1/chat/${encodeURIComponent(this.widgetKey)}/sessions`,
-      this.secureRequestInit(
-        ctx,
-        "POST",
-        { "Content-Type": "application/json" },
-        JSON.stringify(resume ? { resume } : {}),
-        false
-      )
-    );
+    let res: Response;
+    try {
+      res = await this.fetchImpl(
+        `${validBaseUrl}/v1/chat/${encodeURIComponent(this.widgetKey)}/sessions`,
+        this.secureRequestInit(
+          ctx,
+          "POST",
+          { "Content-Type": "application/json" },
+          JSON.stringify(resume ? { resume } : {}),
+          false
+        )
+      );
+    } catch (error) {
+      if (!this.isCurrentContext(ctx)) throw new Error("STALE_CONTEXT");
+      throw new RetryableSessionRequestError(
+        error instanceof Error ? error.message : "Web Chat session request failed"
+      );
+    }
 
     if (!this.isCurrentContext(ctx)) {
       throw new Error("STALE_CONTEXT");
@@ -413,9 +436,16 @@ export class NovvorMessagingProvider implements ConversationProvider {
         message: "Demasiadas solicitudes al canal de mensajería. Espera unos segundos.",
         retryAfterMs
       });
-      throw new Error(`HTTP 429 (retry after ${retryAfterMs}ms)`);
+      throw new RetryableSessionRequestError(`HTTP 429 (retry after ${retryAfterMs}ms)`, retryAfterMs);
     }
 
+    if (res.status === 408 || res.status >= 500) {
+      const retryAfter = res.headers.get("retry-after");
+      throw new RetryableSessionRequestError(
+        `Failed to open Web Chat v1 session (HTTP ${res.status})`,
+        retryAfter ? parseRetryAfterMs(retryAfter) : undefined
+      );
+    }
     if (!res.ok) {
       throw new Error(`Failed to open Web Chat v1 session (HTTP ${res.status})`);
     }
@@ -506,7 +536,15 @@ export class NovvorMessagingProvider implements ConversationProvider {
         if ((e instanceof Error && e.message === "STALE_CONTEXT") || !this.isCurrentContext(ctx)) {
           return { ok: false, sameConversation: false, sessionLost: false, stale: true };
         }
-        return { ok: false, sameConversation: false, sessionLost: false, stale: false };
+        const retryableError = e instanceof RetryableSessionRequestError ? e : undefined;
+        return {
+          ok: false,
+          sameConversation: false,
+          sessionLost: false,
+          stale: false,
+          retryable: Boolean(retryableError),
+          retryAfterMs: retryableError?.retryAfterMs
+        };
       }
     })();
 
@@ -557,6 +595,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
       resumeInFlight: null,
       historySyncInFlight: null,
       streamActive: false,
+      streamRenewalAttempts: 0,
       pollTimer: null,
       reconnectTimer: null
     };
@@ -1035,6 +1074,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
     const validBaseUrl = validateWebChatApiBaseUrl(this.rawApiBaseUrl);
     const streamUrl = `${validBaseUrl}/v1/chat/stream?after=${ctx.lastSequence}`;
 
+    let shouldRenewSession = false;
     let shouldReconnectSse = false;
     let shouldFallbackPoll = false;
     let pollDelayMs = this.pollingIntervalMs;
@@ -1048,29 +1088,21 @@ export class NovvorMessagingProvider implements ConversationProvider {
       if (!this.isCurrentContext(ctx)) return;
 
       if (res.status === 401) {
-        const recovered = await this.attemptSameConversationResume(ctx);
-        if (recovered.sameConversation && this.isCurrentContext(ctx)) {
-          ctx.streamActive = false;
-          void this.startStreamOrFallback(ctx);
-        }
-        return;
-      }
-
-      if (res.status === 403) {
+        shouldRenewSession = true;
+      } else if (res.status === 403) {
         this.emitStatus(ctx, "error");
         this.emitError(ctx, {
           code: "forbidden_origin",
           message: "Origen no autorizado para abrir el stream de mensajería."
         });
         return;
-      }
-
-      if (res.status === 429) {
+      } else if (res.status === 429) {
         pollDelayMs = parseRetryAfterMs(res.headers.get("retry-after"));
         shouldFallbackPoll = true;
       } else if (!res.ok || !res.body) {
         shouldFallbackPoll = true;
       } else {
+        ctx.streamRenewalAttempts = 0;
         this.emitStatus(ctx, "streaming");
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -1112,11 +1144,44 @@ export class NovvorMessagingProvider implements ConversationProvider {
 
     if (!this.isCurrentContext(ctx) || !ctx.liveAuthenticated) return;
 
-    if (shouldReconnectSse) {
+    if (shouldRenewSession) {
+      void this.recoverStreamSession(ctx);
+    } else if (shouldReconnectSse) {
       this.scheduleSseReconnect(ctx);
     } else if (shouldFallbackPoll) {
       this.schedulePolling(ctx, pollDelayMs);
     }
+  }
+
+  private async recoverStreamSession(ctx: ConnectionContext): Promise<void> {
+    if (!this.isCurrentContext(ctx) || !ctx.liveAuthenticated) return;
+
+    if (ctx.streamRenewalAttempts < MAX_SSE_RENEWAL_ATTEMPTS) {
+      ctx.streamRenewalAttempts += 1;
+      this.emitStatus(ctx, "reconnecting");
+      const recovered = await this.attemptSameConversationResume(ctx);
+      if (!this.isCurrentContext(ctx) || recovered.stale || recovered.sessionLost) return;
+      if (recovered.sameConversation) {
+        void this.startStreamOrFallback(ctx);
+        return;
+      }
+      if (recovered.retryable && ctx.streamRenewalAttempts < MAX_SSE_RENEWAL_ATTEMPTS) {
+        const backoff = Math.min(
+          this.reconnectDelayMs * 2 ** (ctx.streamRenewalAttempts - 1),
+          MAX_SSE_RENEWAL_BACKOFF_MS
+        );
+        ctx.reconnectTimer = setTimeout(() => {
+          ctx.reconnectTimer = null;
+          void this.recoverStreamSession(ctx);
+        }, Math.max(backoff, recovered.retryAfterMs ?? 0));
+        return;
+      }
+    }
+
+    ctx.liveAuthenticated = false;
+    ctx.visitorToken = null;
+    this.clearContextTimers(ctx);
+    this.emitStatus(ctx, "error");
   }
 
   private scheduleSseReconnect(ctx: ConnectionContext): void {

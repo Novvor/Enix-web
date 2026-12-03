@@ -860,3 +860,120 @@ test("Acceptance 11: HTTP 403 on session open sets status='error' and isLive=fal
 
   controller.close();
 });
+
+test("SSE renews after a transient 503 and resumes delivery from the same visitor's cursor", async () => {
+  const streamCursors: number[] = [];
+  const streamBearers: Array<string | null> = [];
+  const sessionBodies: object[] = [];
+  const received: number[] = [];
+  const statuses: string[] = [];
+  let messagePosts = 0;
+  const firstStream = controllableSse();
+  const resumedStream = controllableSse();
+  const wireMessage = (sequence: number) => ({
+    id: `message-${sequence}`,
+    sequence,
+    sender: "agent",
+    direction: "outbound",
+    text: `Steve ${sequence}`,
+    createdAt: "2026-12-03T00:00:00Z"
+  });
+  const pushMessage = (stream: typeof firstStream, sequence: number) =>
+    stream.push(`event: message\ndata: ${JSON.stringify(wireMessage(sequence))}\n\n`);
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_sse_renewal",
+    reconnectDelayMs: 50,
+    fetchImpl: async (input, init) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/sessions")) {
+        const body = JSON.parse(String(init?.body));
+        sessionBodies.push(body);
+        if (sessionBodies.length === 2) return jsonRes({}, 503);
+        return jsonRes({
+          visitorId: "same-visitor",
+          token: sessionBodies.length === 1 ? "initial-bearer" : "renewed-bearer",
+          resume: "same-visitor-resume",
+          resumed: Boolean(body.resume)
+        });
+      }
+      if (url.pathname === "/v1/chat/stream") {
+        streamCursors.push(Number(url.searchParams.get("after")));
+        streamBearers.push(new Headers(init?.headers).get("authorization"));
+        if (streamCursors.length === 1) return firstStream.response;
+        if (streamCursors.length === 2) return jsonRes({}, 401);
+        return resumedStream.response;
+      }
+      if (init?.method === "POST") messagePosts += 1;
+      return jsonRes({ messages: [] });
+    }
+  });
+
+  try {
+    await provider.connect({
+      onMessage: (message) => received.push(message.sequence!),
+      onStatusChange: (status) => statuses.push(status)
+    });
+    pushMessage(firstStream, 7);
+    firstStream.close();
+
+    for (let i = 0; i < 100 && streamCursors.length < 3; i++) await wait(10);
+    assert.deepEqual(sessionBodies, [{}, { resume: "same-visitor-resume" }, { resume: "same-visitor-resume" }]);
+    assert.deepEqual(streamCursors, [0, 7, 7]);
+    assert.equal(streamBearers[2], "Bearer renewed-bearer");
+    assert.equal(provider.getVisitorId(), "same-visitor");
+    assert(statuses.includes("reconnecting"));
+    pushMessage(resumedStream, 8);
+    for (let i = 0; i < 100 && received.length < 2; i++) await wait(10);
+    assert.deepEqual(received, [7, 8]);
+    assert.equal(provider.getCurrentSequence(), 8);
+    assert.equal(messagePosts, 0);
+  } finally {
+    provider.disconnect();
+    resumedStream.close();
+  }
+});
+
+test("SSE renewal stops on terminal denial, exhaustion or closing the context", async (t) => {
+  for (const scenario of ["forbidden", "exhausted", "closed"] as const) {
+    await t.test(scenario, async () => {
+      let sessions = 0;
+      let streams = 0;
+      const statuses: string[] = [];
+      const provider = new NovvorMessagingProvider({
+        apiBaseUrl: "https://api.menssage.test",
+        widgetKey: "wk_sse_renewal_stops",
+        reconnectDelayMs: 50,
+        fetchImpl: async (input) => {
+          if (String(input).endsWith("/sessions")) {
+            sessions += 1;
+            if (sessions === 1) {
+              return jsonRes({ visitorId: "visitor", token: "bearer", resume: "resume", resumed: false });
+            }
+            return jsonRes({}, scenario === "forbidden" ? 403 : 503);
+          }
+          streams += 1;
+          return jsonRes({}, 401);
+        }
+      });
+      try {
+        await provider.connect({ onStatusChange: (status) => statuses.push(status) });
+        for (let i = 0; i < 100 && sessions < 2; i++) await wait(5);
+        assert.equal(sessions, 2);
+        if (scenario === "closed") provider.disconnect();
+        if (scenario === "exhausted") {
+          for (let i = 0; i < 150 && statuses.at(-1) !== "error"; i++) await wait(5);
+          assert.equal(statuses.at(-1), "error");
+        }
+        await wait(100);
+        assert.equal(sessions, scenario === "exhausted" ? 5 : 2);
+        assert.equal(streams, 1);
+        assert.equal(provider.isNovvorMessagingLive, false);
+        if (scenario !== "closed") assert.equal(statuses.at(-1), "error");
+      } finally {
+        provider.disconnect();
+      }
+    });
+  }
+});
