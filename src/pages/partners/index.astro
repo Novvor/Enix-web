@@ -1,0 +1,224 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Partners", path: "/partners/" }
+  ]),
+  buildServiceSchema({
+    name: "ENIX Partners — Ingeniería White-Label para Agencias y Consultoras",
+    description:
+      "Equipo técnico senior de marca blanca para agencias creativas, estudios de diseño y consultoras: Creative Dev, WebGL, software a medida, IA y rescates.",
+    path: "/partners/",
+    serviceType: "White-Label Engineering Partner"
+  })
+];
+
+const models = [
+  {
+    code: "P-01",
+    title: "Ejecución White-Label Completa",
+    detail: "Tu agencia lidera relación comercial, estrategia y dirección creativa; ENIX ejecuta arquitectura, desarrollo, pruebas y despliegue bajo tus estándares."
+  },
+  {
+    code: "P-02",
+    title: "Capacidad Creative Dev & WebGL",
+    detail: "Cuando ganas una cuenta internacional que exige animaciones avanzadas, Three.js o interacción a medida sin sacrificar velocidad ni SEO."
+  },
+  {
+    code: "P-03",
+    title: "Sistemas, Integraciones & Agentes IA",
+    detail: "Respaldo de ingeniería senior para proyectos con ERP, CRM, portales de clientes o asistentes de IA gobernados."
+  },
+  {
+    code: "P-04",
+    title: "Rescate de Cuentas en Riesgo",
+    detail: "Intervención discreta y rápida cuando un proveedor previo dejó un proyecto atrasado o inestable antes de un lanzamiento clave."
+  }
+];
+---
+
+<ExperienceLayout
+  title="Partners — Ingeniería White-Label para agencias | ENIX Studio"
+  description="Your clients. Our engineering. Aliado técnico senior para agencias creativas, estudios y consultoras: software a medida, Creative Dev, IA y rescates."
+  alternates={{ es: "/partners/", en: "/en/partners/" }}
+  shaderPalette="none"
+  hideFloatingSteve={true}
+  jsonLdNodes={jsonLdNodes}
+>
+  <!-- Distinct High-Contrast Travertine Bone Editorial Hero -->
+  <section class="pt-bone-hero">
+    <div class="lc-container pt-hero-grid">
+      <div>
+        <span class="lc-mono-tag" style="color:#b92f0e;">ENIX PARTNERS · ALIANZAS B2B</span>
+        <h1 class="lc-display-h1" style="color:#131110;">
+          Your clients.<br />Our engineering.
+        </h1>
+        <p class="lc-lead" style="color:#3e3733;">
+          Nos integramos como brazo de ingeniería senior para agencias creativas, consultoras y equipos de diseño que
+          necesitan ejecutar tecnología exigente con absoluta confidencialidad, código limpio y entregas a tiempo.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+          <a href="#partner-inquiry" class="lc-btn-dark-on-bone">Iniciar conversación de Partner →</a>
+          <a href="/experiences/" class="lc-btn-vermilion">Ver capacidades Creative Dev</a>
+        </div>
+      </div>
+
+      <figure class="pt-monolith">
+        <img
+          src="/assets/plates/plate-partners.jpg"
+          alt="Monolito arquitectónico ENIX Partners"
+          width="1600"
+          height="1067"
+          loading="eager"
+          decoding="async"
+        />
+        <figcaption>CERO COMPETENCIA CON TUS CUENTAS · ENTREGA PREDECIBLE</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Obsidian Collaboration Models -->
+  <section class="lc-section">
+    <div class="lc-container">
+      <div style="max-width:720px; margin-bottom:2rem;">
+        <span class="lc-mono-tag">MODELOS DE COLABORACIÓN</span>
+        <h2 class="lc-display-h2">Escala tu capacidad técnica sin inflar tu estructura fija</h2>
+      </div>
+
+      <div class="pt-models-grid">
+        {models.map((item) => (
+          <article class="lc-glass-panel">
+            <span class="lc-mono-tag">{item.code}</span>
+            <h3 style="font-family:var(--font-display); font-size:1.35rem; margin:0.6rem 0; color:#fff;">
+              {item.title}
+            </h3>
+            <p style="color:rgba(255,255,255,0.8); font-size:0.95rem; line-height:1.58;">{item.detail}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="pt-rules-strip">
+        <div>
+          <strong>Respeto total por tu cliente</strong>
+          <span>Operamos bajo tu marca o como partner técnico acordado; jamás competimos por tus cuentas.</span>
+        </div>
+        <div>
+          <strong>Comunicación directa con seniors</strong>
+          <span>Trato directo con arquitectura e ingeniería — sin teléfonos descompuestos ni juniors ocultos.</span>
+        </div>
+        <div>
+          <strong>Código heredable y documentado</strong>
+          <span>Repositorios ordenados, pruebas y documentación lista para tu equipo o el cliente final.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Partner Inquiry (No Mandatory AI Gate) -->
+  <section id="partner-inquiry" class="lc-section lc-section-bone">
+    <div class="lc-container pt-form-split">
+      <div>
+        <span class="lc-mono-tag">CANAL DIRECTO DE ALIANZAS</span>
+        <h2 class="lc-display-h2" style="color:#131110;">Conversemos de agencia a estudio</h2>
+        <p style="color:#3e3733; font-size:1.02rem; line-height:1.6;">
+          Cuéntanos qué tipo de proyectos manejas, si tienes una oportunidad inmediata en curso o si buscas validar un
+          aliado técnico para próximos pitchs.
+        </p>
+        <p style="color:#5c534d; font-size:0.9rem; margin-top:1rem;">
+          Si prefieres explorar una ficha guiada antes de escribir, también puedes abrir{" "}
+          <a href="/create-project/" style="color:#b92f0e; font-weight:600; text-decoration:underline;">Steve en Create Project</a>.
+        </p>
+      </div>
+
+      <div class="lc-bone-panel">
+        <LivingInquiryForm
+          client:visible
+          tone="bone"
+          inquiryType="partner"
+          sourcePage="/partners/"
+          submitLabel="Enviar consulta de Partner"
+          notesPlaceholder="Ej: Somos agencia creativa en Madrid / Santiago y buscamos partner senior para desarrollo Astro/React + integraciones."
+        />
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .pt-bone-hero {
+    background: #f5f1ea;
+    color: #131110;
+    padding: clamp(3.25rem, 7.5vh, 5.5rem) 0 clamp(3rem, 6vh, 4.75rem);
+  }
+  .pt-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+  .pt-monolith {
+    margin: 0;
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: #131110;
+    box-shadow: 0 28px 65px -24px rgba(19, 17, 16, 0.35);
+  }
+  .pt-monolith img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pt-monolith figcaption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.9rem 1.15rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(13, 12, 11, 0.88) 100%);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: #f6bf9a;
+  }
+  .pt-models-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.2rem;
+  }
+  .pt-rules-strip {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .pt-rules-strip strong {
+    display: block;
+    color: #ffffff;
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+  }
+  .pt-rules-strip span {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .pt-form-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .pt-hero-grid,
+    .pt-form-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

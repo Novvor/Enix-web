@@ -1,0 +1,226 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import IndustrialAtlas from "@/components/creative/IndustrialAtlas";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Industries", path: "/industries/" }
+  ]),
+  buildServiceSchema({
+    name: "ENIX Industries — Sistemas digitales por sector",
+    description:
+      "Ingeniería de software, operaciones offline-first, portales e integraciones diseñadas para minería, industria, contratistas, educación, salud y comercio B2B.",
+    path: "/industries/",
+    serviceType: "Industry Software Engineering"
+  })
+];
+---
+
+<ExperienceLayout
+  title="Industries — Sistemas digitales para operaciones reales | ENIX Studio"
+  description="Arquitectura digital para minería, industria, contratistas, educación, salud y comercio B2B. Conectamos terreno, ERP, portales e IA supervisada."
+  alternates={{ es: "/industries/", en: "/en/industries/" }}
+  shaderPalette="slate"
+  shaderOpacity={0.34}
+  jsonLdNodes={jsonLdNodes}
+>
+  <!-- Opening Editorial Split with Industrial Plate -->
+  <section class="ind-hero">
+    <div class="lc-container ind-hero-grid">
+      <div>
+        <span class="lc-mono-tag">01 / ENIX INDUSTRIES · THE INDUSTRIAL ATLAS</span>
+        <h1 class="lc-display-h1">
+          Software pensado para la operación real, no para el escritorio vacío.
+        </h1>
+        <p class="lc-lead">
+          Cada sector tiene restricciones físicas, regulatorias y humanas distintas. Construimos sistemas que
+          reemplazan planillas sueltas y procesos manuales con arquitectura estable, trazable y conectada a tus
+          herramientas actuales.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+          <a href="#atlas" class="lc-btn-vermilion">Explorar el Atlas interactivo ↓</a>
+          <a href="/industries/industrial/" class="lc-btn-ghost">Vertical Minería e Industria</a>
+          <a href="/industries/education/" class="lc-btn-ghost">Vertical Educación y OTEC</a>
+        </div>
+      </div>
+
+      <figure class="ind-hero-plate">
+        <img
+          src="/assets/plates/plate-industries.jpg"
+          alt="Visualización arquitectónica de ingeniería industrial ENIX"
+          width="1600"
+          height="1067"
+          loading="eager"
+          decoding="async"
+        />
+        <figcaption>
+          <span>CAMPO · INTEGRACIÓN · CONTROL · IA SUPERVISADA</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Interactive Industrial Atlas -->
+  <section id="atlas" class="lc-section">
+    <div class="lc-container">
+      <div style="max-width:740px; margin-bottom:2rem;">
+        <span class="lc-mono-tag">MAPA OPERATIVO POR VERTICAL</span>
+        <h2 class="lc-display-h2">Selecciona un sector e inspecciona sus 4 capas técnicas</h2>
+        <p class="lc-lead">
+          Desde captura en terreno hasta integración con ERP, tableros por rol e inteligencia artificial con
+          supervisión humana.
+        </p>
+      </div>
+
+      <IndustrialAtlas client:visible lang="es" />
+    </div>
+  </section>
+
+  <!-- High-Contrast Travertine Bone Priority Verticals -->
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.5rem; margin-bottom:2.25rem;">
+        <div style="max-width:680px;">
+          <span class="lc-mono-tag">VERTICALES PRIORITARIAS</span>
+          <h2 class="lc-display-h2" style="color:#131110;">Profundiza en las industrias donde más fricción resolvemos</h2>
+        </div>
+        <a href="/demos/" class="lc-btn-dark-on-bone">Ver simulaciones operativas →</a>
+      </div>
+
+      <div class="ind-verticals-grid">
+        <article class="lc-bone-panel ind-vertical-card">
+          <span class="lc-mono-tag">VERTICAL 01 · MINERÍA, FAENAS Y CONTRATISTAS</span>
+          <h3>Operaciones en Terreno &amp; Mantenimiento</h3>
+          <p>
+            Equipos trabajando con señal intermitente, órdenes de trabajo críticas, acreditaciones, estados de pago y
+            sincronización auditable con ERP sin detener faenas.
+          </p>
+          <ul>
+            <li>Captura offline-first con sincronización sin duplicados</li>
+            <li>Control de cuadrillas, activos y cumplimiento</li>
+            <li>Visibilidad ejecutiva por contrato y faena</li>
+          </ul>
+          <a href="/industries/industrial/" class="lc-btn-dark-on-bone" style="margin-top:auto;">
+            Explorar Minería e Industria →
+          </a>
+        </article>
+
+        <article class="lc-bone-panel ind-vertical-card">
+          <span class="lc-mono-tag">VERTICAL 02 · EDUCACIÓN, OTEC Y CAPACITACIÓN</span>
+          <h3>Admisión, Gestión Académica &amp; Portales</h3>
+          <p>
+            Captación digital clara de postulantes, gestión de cohortes y asistencia verificable, certificados
+            trazables y portales modernos para alumnos y empresas mandantes.
+          </p>
+          <ul>
+            <li>Embudo de matrícula conectado a campañas y CRM</li>
+            <li>Seguimiento de cursos, relatores y empresas cliente</li>
+            <li>Asistencia de programas con derivación humana</li>
+          </ul>
+          <a href="/industries/education/" class="lc-btn-dark-on-bone" style="margin-top:auto;">
+            Explorar Educación y OTEC →
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Next Step Band -->
+  <section class="lc-section">
+    <div class="lc-container ind-cta-band">
+      <div>
+        <span class="lc-mono-tag">DIAGNÓSTICO DE OPERACIÓN</span>
+        <h2 class="lc-display-h2">¿Tu industria opera entre planillas, correos y sistemas que no conversan?</h2>
+        <p class="lc-lead">
+          Podemos partir con un Sprint de Discovery para mapear tu flujo real antes de comprometer desarrollo completo.
+        </p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href="/sprints/#discovery" class="lc-btn-vermilion">Ver Discovery Sprint →</a>
+        <a href="/contact/" class="lc-btn-ghost">Contactar al equipo</a>
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .ind-hero {
+    padding: clamp(3rem, 7vh, 5.5rem) 0 clamp(3rem, 6vh, 4.5rem);
+  }
+  .ind-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.75rem, 4vw, 3.75rem);
+    align-items: center;
+  }
+  .ind-hero-plate {
+    margin: 0;
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #121010;
+    aspect-ratio: 4 / 3;
+  }
+  .ind-hero-plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ind-hero-plate figcaption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.9rem 1.15rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(9, 8, 8, 0.88) 100%);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: #f6bf9a;
+  }
+  .ind-verticals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 1.5rem;
+  }
+  .ind-vertical-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .ind-vertical-card h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+    line-height: 1.15;
+    color: #131110;
+  }
+  .ind-vertical-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+    color: #2f2926;
+    font-size: 0.94rem;
+  }
+  .ind-vertical-card li::before {
+    content: "+ ";
+    color: #b92f0e;
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .ind-cta-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem;
+  }
+  @media (max-width: 920px) {
+    .ind-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

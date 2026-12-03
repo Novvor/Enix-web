@@ -1,0 +1,137 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Industries", path: "/industries/" },
+    { name: "Educación y OTEC", path: "/industries/education/" }
+  ]),
+  buildServiceSchema({
+    name: "Plataformas digitales y crecimiento para Educación y OTEC",
+    description:
+      "Admisión digital, gestión de cursos y asistencia, portales para estudiantes y empresas, y captación medible para instituciones educativas y OTEC.",
+    path: "/industries/education/",
+    serviceType: "Education Digital Platforms"
+  })
+];
+
+const modules = [
+  {
+    num: "01",
+    title: "Admisión y Matrícula sin Fricción",
+    detail: "Catálogos filtrables por modalidad, malla y fecha, con formularios rápidos conectados a seguimiento comercial y campañas."
+  },
+  {
+    num: "02",
+    title: "Operación Académica y Empresas Cliente",
+    detail: "Gestión de cohortes, relatores, asistencia verificable, evaluaciones y portales de seguimiento para áreas de RR.HH. / capacitación."
+  },
+  {
+    num: "03",
+    title: "Certificación y Trazabilidad",
+    detail: "Emisión estructurada de certificados verificables y reportes consolidados sin semanas armando planillas manuales."
+  },
+  {
+    num: "04",
+    title: "Orientación con IA Supervisada",
+    detail: "Asistencia sobre programas, requisitos y horarios con base documental aprobada y derivación inmediata a admisión."
+  }
+];
+---
+
+<ExperienceLayout
+  title="Educación, OTEC y Capacitación — Plataformas y admisión | ENIX Studio"
+  description="Diseño, desarrollo y crecimiento digital para instituciones educativas, academias y OTEC: admisión, portales, gestión de cursos y analítica."
+  shaderPalette="none"
+  jsonLdNodes={jsonLdNodes}
+>
+  <!-- Distinct High-Contrast Travertine Bone Editorial Hero -->
+  <section class="edu-bone-hero">
+    <div class="lc-container">
+      <a href="/industries/" class="lc-mono-tag" style="color:#b92f0e; text-decoration:none;">← VOLVER A INDUSTRIES</a>
+      <h1 class="lc-display-h1" style="color:#131110; max-width:17ch;">
+        Admisión moderna, operación ordenada y portales a la altura de tu enseñanza.
+      </h1>
+      <p class="lc-lead" style="color:#3f3935;">
+        Ayudamos a instituciones educativas, academias y OTEC a unificar su presencia comercial, proceso de
+        matrícula, gestión interna de cursos y experiencia del estudiante en una sola arquitectura clara.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+        <a href="#consulta-educacion" class="lc-btn-dark-on-bone">Evaluar plataforma educativa →</a>
+        <a href="/growth/" class="lc-btn-vermilion">Ver sistema de admisión y Growth</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Obsidian Modules Grid -->
+  <section class="lc-section">
+    <div class="lc-container">
+      <span class="lc-mono-tag">ARQUITECTURA PARA EDUCACIÓN Y CAPACITACIÓN</span>
+      <h2 class="lc-display-h2">Cuatro pilares que conectan captación con operación académica</h2>
+
+      <div class="edu-modules-grid">
+        {modules.map((mod) => (
+          <article class="lc-glass-panel">
+            <span class="lc-mono-tag">{mod.num}</span>
+            <h3 style="font-family:var(--font-display); font-size:1.35rem; margin:0.65rem 0 0.65rem; color:#fff;">
+              {mod.title}
+            </h3>
+            <p style="color:rgba(255,255,255,0.8); line-height:1.58; font-size:0.96rem;">{mod.detail}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Inquiry on Travertine Bone -->
+  <section id="consulta-educacion" class="lc-section lc-section-bone">
+    <div class="lc-container edu-form-split">
+      <div>
+        <span class="lc-mono-tag">SIGUIENTE PASO</span>
+        <h2 class="lc-display-h2" style="color:#131110;">Conversemos sobre tus programas y operación</h2>
+        <p style="color:#3f3935; font-size:1.02rem; line-height:1.6;">
+          Ya sea que necesites mejorar la captación de alumnos, modernizar un portal antiguo o conectar inscripciones
+          con gestión académica, definimos una primera versión realista y escalable.
+        </p>
+      </div>
+
+      <div class="lc-bone-panel">
+        <LivingInquiryForm
+          client:visible
+          tone="bone"
+          inquiryType="project"
+          sourcePage="/industries/education/"
+          notesPlaceholder="Ej: Necesitamos renovar el catálogo de cursos, automatizar matrícula y dar portal a empresas cliente."
+        />
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .edu-bone-hero {
+    background: #f5f1ea;
+    color: #131110;
+    padding: clamp(3.25rem, 7.5vh, 5.5rem) 0 clamp(3rem, 6vh, 4.75rem);
+  }
+  .edu-modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .edu-form-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .edu-form-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

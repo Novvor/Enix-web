@@ -1,264 +1,120 @@
 ---
-import MarketingLayout from "@/layouts/MarketingLayout.astro";
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import { siteConfig } from "@/content/site";
+import { buildBreadcrumbSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Contacto", path: "/contact/" }
+  ])
+];
 ---
 
-<MarketingLayout
-  title="Contacto — ENIX Studio"
-  description="Conversa directamente con el equipo de ENIX Studio o inicia tu ficha de proyecto en el asistente."
+<ExperienceLayout
+  title="Contacto directo — Conversemos sobre tu proyecto | ENIX Studio"
+  description="Escribe directamente al equipo de ENIX Studio para software a medida, Creative Dev, Growth, Partners, Software Rescue o Sprints, o arma tu ficha con Steve."
+  alternates={{ es: "/contact/", en: "/en/contact/" }}
+  shaderPalette="obsidian"
+  shaderOpacity={0.34}
+  jsonLdNodes={jsonLdNodes}
 >
-  <section class="section">
-    <div class="container">
-      <div class="contact-grid">
-        <div class="contact-info">
-          <div class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>Hablar con el equipo</span>
-          </div>
-          <h1 class="heading-xl">Conversemos sobre lo que necesitas construir</h1>
-          <p class="lead">
-            Si prefieres escribirnos directamente, usa este formulario o envíanos un correo. Si aún estás ordenando tu idea, el asistente te ayudará a llegar con una ficha clara.
-          </p>
+  <section class="ct-hero">
+    <div class="lc-container ct-grid">
+      <div>
+        <span class="lc-mono-tag">CONTACTO DIRECTO · ENIX STUDIO</span>
+        <h1 class="lc-display-h1">
+          Habla directo con el equipo de ingeniería y estrategia.
+        </h1>
+        <p class="lc-lead">
+          Sin filtros artificiales ni formularios interminables. Envíanos tu contexto directamente aquí o, si prefieres
+          estructurar primero el alcance paso a paso, abre Steve en el workspace de proyecto.
+        </p>
 
-          <div class="contact-meta-card">
-            <div>
-              <span class="meta-label">Correo directo</span>
-              <a href={`mailto:${siteConfig.contactEmail}`} class="meta-value">{siteConfig.contactEmail}</a>
-            </div>
-            <div>
-              <span class="meta-label">Ubicación y alcance</span>
-              <span class="meta-value">{siteConfig.location}</span>
-            </div>
-          </div>
-
-          <div class="contact-assistant-card">
-            <strong>¿Prefieres ordenar tu proyecto paso a paso?</strong>
-            <p>Usa el asistente de proyectos ENIX para generar una ficha editable y descargable sin registrarte.</p>
-            <a href="/create-project/" class="btn btn-secondary btn-sm" style="align-self: flex-start;">
-              Ir al asistente de proyectos →
+        <div class="ct-info-stack">
+          <div class="ct-info-card">
+            <span class="lc-mono-tag">CORREO DIRECTO</span>
+            <a href={`mailto:${siteConfig.contactEmail}`} class="ct-email-link">
+              {siteConfig.contactEmail}
             </a>
           </div>
+
+          <div class="ct-info-card">
+            <span class="lc-mono-tag">BASE OPERATIVA</span>
+            <p>{siteConfig.location}</p>
+          </div>
+
+          <div class="ct-info-card">
+            <span class="lc-mono-tag">¿PREFIERES ORDENAR TU IDEA PRIMERO?</span>
+            <p style="margin-bottom:0.85rem;">
+              Steve te ayuda a transformar una necesidad abierta en una ficha descargable en Markdown o PDF antes de
+              enviarla.
+            </p>
+            <a href="/create-project/" class="lc-btn-ghost">Abrir Workspace con Steve →</a>
+          </div>
         </div>
+      </div>
 
-        <form class="contact-form-card" data-contact-form novalidate>
-          <h2 class="heading-md">Envíanos tu consulta</h2>
-
-          <!-- Honeypot -->
-          <div class="visually-hidden" aria-hidden="true">
-            <label for="contact-hp">No completar</label>
-            <input id="contact-hp" name="honeypot" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-
-          <div class="field">
-            <label for="c-name">Nombre *</label>
-            <input id="c-name" name="name" type="text" required placeholder="Tu nombre completo" />
-          </div>
-
-          <div class="field">
-            <label for="c-email">Correo electrónico *</label>
-            <input id="c-email" name="email" type="email" required placeholder="nombre@empresa.com" />
-          </div>
-
-          <div class="field">
-            <label for="c-company">Empresa o negocio (opcional)</label>
-            <input id="c-company" name="company" type="text" placeholder="Nombre de tu negocio o empresa" />
-          </div>
-
-          <div class="field">
-            <label for="c-notes">¿Qué te gustaría construir o resolver? *</label>
-            <textarea
-              id="c-notes"
-              name="notes"
-              rows="4"
-              required
-              placeholder="Cuéntanos brevemente tu contexto, objetivo o qué te gustaría mejorar…"
-            ></textarea>
-          </div>
-
-          <div class="contact-feedback" role="status" hidden data-contact-feedback></div>
-
-          <p style="font-size: 0.78rem; color: var(--ink-secondary); line-height: 1.5;">
-            Usamos estos datos únicamente para evaluar y responder tu consulta (no te suscribimos a marketing). Revisa nuestra <a href="/privacy/" style="color: var(--accent-deep); text-decoration: underline; font-weight: 600;">política de privacidad</a>.
-          </p>
-
-          <button type="submit" class="btn btn-primary" data-contact-submit>
-            Enviar consulta →
-          </button>
-        </form>
+      <div class="lc-glass-panel">
+        <span class="lc-mono-tag">ENVÍO DIRECTO AL EQUIPO</span>
+        <h2 style="font-family:var(--font-display); font-size:1.65rem; margin:0.55rem 0 1.25rem; color:#fff;">
+          Cuéntanos qué necesitas resolver
+        </h2>
+        <LivingInquiryForm
+          client:visible
+          allowTypeSelect={true}
+          inquiryType="project"
+          sourcePage="/contact/"
+        />
       </div>
     </div>
   </section>
-</MarketingLayout>
+</ExperienceLayout>
 
 <style>
-  .contact-grid {
+  .ct-hero {
+    padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(4rem, 8vh, 6rem);
+  }
+  .ct-grid {
     display: grid;
-    grid-template-columns: 1fr 1.05fr;
-    gap: clamp(2rem, 5vw, 4rem);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
     align-items: start;
   }
-
-  .contact-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.1rem;
-  }
-
-  .contact-meta-card,
-  .contact-assistant-card {
-    inline-size: 100%;
-    padding: 1.25rem 1.4rem;
-    border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .contact-assistant-card {
-    background: linear-gradient(155deg, #fff5ef 0%, #f5eef6 100%);
-    border-color: rgba(243, 75, 33, 0.18);
-  }
-
-  .contact-assistant-card p {
-    font-size: var(--text-xs);
-    color: var(--ink-secondary);
-  }
-
-  .meta-label {
-    display: block;
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--ink-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .meta-value {
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--ink-primary);
-  }
-
-  .contact-form-card {
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border-radius: var(--radius-xl);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
+  .ct-info-stack {
+    display: grid;
     gap: 1rem;
+    margin-top: 2rem;
   }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
+  .ct-info-card {
+    padding: 1.2rem 1.35rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(18, 16, 16, 0.72);
   }
-
-  .field label {
-    font-size: var(--text-xs);
+  .ct-info-card p {
+    margin-top: 0.45rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .ct-email-link {
+    display: inline-block;
+    margin-top: 0.45rem;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
     font-weight: 700;
-    color: var(--ink-primary);
+    color: #f6bf9a;
+    text-decoration: none;
   }
-
-  .field input,
-  .field textarea {
-    padding: 0.7rem 0.9rem;
-    border-radius: 12px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-canvas);
-    font-size: 1rem;
+  .ct-email-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
   }
-
-  .contact-feedback {
-    padding: 0.85rem 1rem;
-    border-radius: 12px;
-    font-size: var(--text-xs);
-    line-height: 1.5;
-    background: var(--bg-warm-tint);
-    border: 1px solid rgba(243, 75, 33, 0.25);
-  }
-
-  .contact-feedback.is-ok {
-    background: var(--status-confirmed-bg);
-    border-color: var(--status-confirmed-border);
-    color: var(--status-confirmed-ink);
-  }
-
-  @media (max-width: 860px) {
-    .contact-grid {
+  @media (max-width: 920px) {
+    .ct-grid {
       grid-template-columns: 1fr;
     }
   }
 </style>
-
-<script>
-  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
-  const feedback = document.querySelector<HTMLElement>("[data-contact-feedback]");
-  const submitBtn = document.querySelector<HTMLButtonElement>("[data-contact-submit]");
-  let currentIdempotencyKey = `contact-${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`;
-
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!feedback || !submitBtn) return;
-
-    const fd = new FormData(form);
-    const name = String(fd.get("name") || "").trim();
-    const email = String(fd.get("email") || "").trim();
-    const company = String(fd.get("company") || "").trim();
-    const notes = String(fd.get("notes") || "").trim();
-    const honeypot = String(fd.get("honeypot") || "");
-
-    if (name.length < 2 || !email.includes("@") || notes.length < 6) {
-      feedback.classList.remove("is-ok");
-      feedback.textContent = "Completa tu nombre, un correo válido y una breve descripción de tu necesidad.";
-      feedback.hidden = false;
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Enviando…";
-
-    try {
-      const res = await fetch("/api/project-submit/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          company,
-          notes,
-          honeypot,
-          idempotencyKey: currentIdempotencyKey
-        })
-      });
-      const data = await res.json().catch(() => null);
-      if (res.ok && data?.ok) {
-        feedback.classList.add("is-ok");
-        feedback.textContent = data.message;
-        feedback.hidden = false;
-        form.reset();
-        currentIdempotencyKey = `contact-${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`;
-      } else if (data?.code === "missing_mail_config") {
-        feedback.classList.remove("is-ok");
-        feedback.innerHTML = `El canal directo no está disponible en este momento. Puedes escribirnos a <a href="mailto:hello@enix.studio?subject=${encodeURIComponent(`Consulta ENIX Studio — ${name}`)}&body=${encodeURIComponent(notes)}" style="text-decoration:underline;font-weight:700;">hello@enix.studio</a>.`;
-        feedback.hidden = false;
-      } else {
-        feedback.classList.remove("is-ok");
-        feedback.textContent = data?.message || "No pudimos enviar la consulta en este momento.";
-        feedback.hidden = false;
-      }
-    } catch {
-      feedback.classList.remove("is-ok");
-      feedback.textContent = "Error de conexión. Puedes escribirnos directamente a hello@enix.studio.";
-      feedback.hidden = false;
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Enviar consulta →";
-    }
-  });
-</script>

@@ -32,13 +32,13 @@ export function buildOrganizationSchema() {
       "@type": "Organization",
       name: siteConfig.legalParent
     },
-    areaServed: ["CL", "Latin America"],
+    areaServed: ["CL", "Latin America", "Global"],
     contactPoint: [
       {
         "@type": "ContactPoint",
         contactType: "sales",
         email: siteConfig.contactEmail,
-        availableLanguage: ["es"]
+        availableLanguage: ["es", "en"]
       }
     ]
   };

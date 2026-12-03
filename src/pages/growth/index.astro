@@ -1,0 +1,218 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import GrowthEngineSimulator from "@/components/creative/GrowthEngineSimulator";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Growth", path: "/growth/" }
+  ]),
+  buildServiceSchema({
+    name: "ENIX Growth — Adquisición, SEO Técnico, Paid Media y CRO",
+    description:
+      "Sistemas de crecimiento medible que conectan ingeniería web, SEO técnico, campañas en Google y Meta, optimización de conversión y CRM.",
+    path: "/growth/",
+    serviceType: "Growth Engineering & Performance Marketing"
+  })
+];
+
+const pillars = [
+  {
+    code: "GR-01",
+    title: "SEO Técnico & Arquitectura de Demanda",
+    text: "Estructura indexable real, velocidad móvil, contenido editorial útil y datos estructurados que posicionan por mérito técnico."
+  },
+  {
+    code: "GR-02",
+    title: "Google Ads & Meta Ads Transparentes",
+    text: "Campañas por intención y remarketing pagadas siempre directo desde tus cuentas publicitarias, separadas de nuestros honorarios."
+  },
+  {
+    code: "GR-03",
+    title: "CRO & Páginas de Captación",
+    text: "Diseñamos y programamos landings veloces con mensajes claros, prueba real y formularios o calificación asistida sin fricción."
+  },
+  {
+    code: "GR-04",
+    title: "Analítica, Atribución y CRM",
+    text: "Medición confiable de eventos, conexión con tu flujo comercial y reportes centrados en oportunidades reales, no en vanidad."
+  }
+];
+---
+
+<ExperienceLayout
+  title="Growth — Sistemas de crecimiento, SEO, Ads y CRO | ENIX Studio"
+  description="Conectamos ingeniería web, SEO técnico, publicidad digital, analítica y calificación comercial para construir demanda predecible sin promesas vacías."
+  alternates={{ es: "/growth/", en: "/en/growth/" }}
+  shaderPalette="amber"
+  shaderOpacity={0.32}
+  jsonLdNodes={jsonLdNodes}
+>
+  <!-- Editorial Wide-Angle Hero with Growth Visual Plate -->
+  <section class="gr-hero">
+    <div class="lc-container">
+      <div class="gr-hero-top">
+        <div>
+          <span class="lc-mono-tag">03 / ENIX GROWTH · THE GROWTH ENGINE</span>
+          <h1 class="lc-display-h1" style="max-width:16ch;">
+            Adquisición diseñada como sistema de ingeniería, no como campañas sueltas.
+          </h1>
+        </div>
+        <div class="gr-hero-right">
+          <p class="lc-lead">
+            Traer tráfico a un sitio lento o genérico desperdicia presupuesto. Unimos posicionamiento, pauta pagada,
+            ingeniería de conversión y trazabilidad comercial bajo un mismo equipo.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.8rem; margin-top:1.35rem;">
+            <a href="#funnel-growth" class="lc-btn-vermilion">Explorar las 6 etapas ↓</a>
+            <a href="/opportunity-scan/" class="lc-btn-ghost">Solicitar Opportunity Scan</a>
+          </div>
+        </div>
+      </div>
+
+      <figure class="gr-wide-plate">
+        <img
+          src="/assets/plates/plate-growth.jpg"
+          alt="Dirección visual de sistemas de crecimiento ENIX Growth"
+          width="1600"
+          height="900"
+          loading="eager"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- Interactive 6-Stage Funnel + Hypothetical Modeler -->
+  <section id="funnel-growth" class="lc-section">
+    <div class="lc-container">
+      <div style="max-width:740px; margin-bottom:2rem;">
+        <span class="lc-mono-tag">ARQUITECTURA DE CONVERSIÓN</span>
+        <h2 class="lc-display-h2">De la búsqueda inicial al cierre con trazabilidad completa</h2>
+        <p class="lc-lead">
+          Explora las 6 etapas del sistema y modela un escenario ilustrativo para ver cómo se amplifican tráfico,
+          conversión y calificación.
+        </p>
+      </div>
+
+      <GrowthEngineSimulator client:visible lang="es" />
+    </div>
+  </section>
+
+  <!-- 4 Capabilities + Transparent Commercial Policy -->
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <span class="lc-mono-tag">CAPACIDADES DE CRECIMIENTO</span>
+      <h2 class="lc-display-h2" style="color:#131110;">Marketing conectado al código y a tus ventas</h2>
+
+      <div class="gr-pillars-grid">
+        {pillars.map((item) => (
+          <article class="lc-bone-panel">
+            <span class="lc-mono-tag">{item.code}</span>
+            <h3 style="font-family:var(--font-display); font-size:1.3rem; margin:0.6rem 0; color:#131110;">
+              {item.title}
+            </h3>
+            <p style="font-size:0.95rem; line-height:1.58;">{item.text}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="gr-transparency-box">
+        <div>
+          <span class="lc-mono-tag">TRANSPARENCIA COMERCIAL</span>
+          <h3 style="font-family:var(--font-display); font-size:1.45rem; margin:0.45rem 0; color:#fff;">
+            Pauta directa en tus cuentas. Cero promesas falsas de ROAS garantizado.
+          </h3>
+          <p style="color:rgba(255,255,255,0.82); max-width:66ch; line-height:1.58;">
+            Siempre separamos la inversión publicitaria (pagada directamente a Google o Meta desde tu cuenta) de
+            nuestros honorarios de estrategia, diseño, implementación y optimización. Acordamos métricas verificables
+            desde la primera semana.
+          </p>
+        </div>
+        <a href="/sprints/#growth" class="lc-btn-vermilion">Ver Growth Sprint →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Growth Inquiry -->
+  <section class="lc-section">
+    <div class="lc-container gr-form-split">
+      <div>
+        <span class="lc-mono-tag">EVALUACIÓN DE CRECIMIENTO</span>
+        <h2 class="lc-display-h2">Conversemos sobre tu embudo actual</h2>
+        <p class="lc-lead">
+          Cuéntanos qué canales utilizas hoy, qué vendes y dónde sientes la mayor fuga de oportunidades.
+        </p>
+      </div>
+      <div class="lc-glass-panel">
+        <LivingInquiryForm
+          client:visible
+          inquiryType="project"
+          sourcePage="/growth/"
+          notesPlaceholder="Ej: Invertimos en Google Ads pero la web actual convierte poco y no medimos qué leads cierran."
+        />
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .gr-hero {
+    padding: clamp(3rem, 7vh, 5rem) 0 clamp(2rem, 5vh, 3.5rem);
+  }
+  .gr-hero-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: end;
+    margin-bottom: 2.25rem;
+  }
+  .gr-wide-plate {
+    margin: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    aspect-ratio: 21 / 8;
+    background: #121010;
+  }
+  .gr-wide-plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gr-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .gr-transparency-box {
+    margin-top: 2rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: 16px;
+    background: #121010;
+    color: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .gr-form-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .gr-hero-top,
+    .gr-form-split {
+      grid-template-columns: 1fr;
+    }
+    .gr-wide-plate {
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

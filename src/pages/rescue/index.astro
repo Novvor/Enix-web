@@ -1,0 +1,145 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import RescueTransformStage from "@/components/creative/RescueTransformStage";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Software Rescue", path: "/rescue/" }
+  ]),
+  buildServiceSchema({
+    name: "ENIX Software Rescue — Auditoría, estabilización y recuperación de sistemas",
+    description:
+      "Recuperamos software heredado, proyectos abandonados, integraciones rotas y prototipos inestables mediante diagnóstico forense, contención y estabilización.",
+    path: "/rescue/",
+    serviceType: "Software Rescue & Legacy Stabilization"
+  })
+];
+
+const phases = [
+  {
+    step: "01",
+    name: "Diagnóstico Forense",
+    detail: "Auditamos repositorio, dependencias, infraestructura, seguridad y puntos de falla críticos sin tocar producción a ciegas."
+  },
+  {
+    step: "02",
+    name: "Plan de Contención",
+    detail: "Priorizamos qué estabilizar hoy vs qué refactorizar después para proteger operación y presupuesto."
+  },
+  {
+    step: "03",
+    name: "Intervención Quirúrgica",
+    detail: "Corregimos fallos críticos, agregamos pruebas en flujos clave, endurecemos seguridad y eliminamos cuellos de botella."
+  },
+  {
+    step: "04",
+    name: "Validación y Transferencia",
+    detail: "Entregamos un sistema documentado, reproducible y medible listo para continuar con tu equipo interno o con ENIX."
+  }
+];
+---
+
+<ExperienceLayout
+  title="Software Rescue — From Broken to Built | ENIX Studio"
+  description="Estabilizamos plataformas inestables, proyectos abandonados, deuda técnica crítica e integraciones rotas con auditoría forense y plan de recuperación claro."
+  shaderPalette="obsidian"
+  shaderOpacity={0.34}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="res-hero">
+    <div class="lc-container">
+      <span class="lc-mono-tag">ENIX RESCUE · ESTABILIZACIÓN TÉCNICA</span>
+      <h1 class="lc-display-h1" style="max-width:15ch;">
+        From Broken to Built.
+      </h1>
+      <p class="lc-lead">
+        No todo sistema con problemas necesita botarse a la basura y empezar desde cero. Auditamos tu código real,
+        contenemos el riesgo operativo y devolvemos control técnico a tu empresa.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+        <a href="#rescue-compare" class="lc-btn-vermilion">Ver transformaciones Antes / Después ↓</a>
+        <a href="#rescue-form" class="lc-btn-ghost">Solicitar evaluación técnica</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Before / After Architectural Comparator -->
+  <section id="rescue-compare" class="lc-section">
+    <div class="lc-container">
+      <div style="max-width:720px; margin-bottom:1.85rem;">
+        <span class="lc-mono-tag">ESCENARIOS REALES DE RESCATE</span>
+        <h2 class="lc-display-h2">Compara el estado inicial frente a una arquitectura estabilizada</h2>
+      </div>
+      <RescueTransformStage client:visible />
+    </div>
+  </section>
+
+  <!-- 4-Step Realistic Recovery Protocol -->
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <span class="lc-mono-tag">PROTOCOLO DE RECUPERACIÓN</span>
+      <h2 class="lc-display-h2" style="color:#131110;">Cuatro fases sin promesas mágicas</h2>
+
+      <div class="res-phases-grid">
+        {phases.map((p) => (
+          <article class="lc-bone-panel">
+            <span class="lc-mono-tag">FASE {p.step}</span>
+            <h3 style="font-family:var(--font-display); font-size:1.3rem; margin:0.55rem 0; color:#131110;">
+              {p.name}
+            </h3>
+            <p style="font-size:0.95rem; line-height:1.58;">{p.detail}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Evaluation Form -->
+  <section id="rescue-form" class="lc-section">
+    <div class="lc-container res-form-split">
+      <div>
+        <span class="lc-mono-tag">EVALUACIÓN CONFIDENCIAL</span>
+        <h2 class="lc-display-h2">Cuéntanos qué está fallando hoy</h2>
+        <p class="lc-lead">
+          Indícanos el stack aproximado (si lo conoces), el impacto en tu operación y si cuentas con acceso al
+          repositorio o servidor. Respondemos con pasos concretos para el diagnóstico.
+        </p>
+      </div>
+      <div class="lc-glass-panel">
+        <LivingInquiryForm
+          client:visible
+          inquiryType="rescue"
+          sourcePage="/rescue/"
+          submitLabel="Solicitar diagnóstico de rescate"
+          notesPlaceholder="Ej: Nuestro sistema web en React/Node quedó sin mantenedor, falla al emitir órdenes y necesitamos estabilizarlo."
+        />
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .res-hero {
+    padding: clamp(3.25rem, 7.5vh, 5.5rem) 0 clamp(2.5rem, 5vh, 4rem);
+  }
+  .res-phases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .res-form-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .res-form-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

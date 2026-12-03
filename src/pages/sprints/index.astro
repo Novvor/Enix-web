@@ -1,0 +1,344 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Sprints", path: "/sprints/" }
+  ]),
+  buildServiceSchema({
+    name: "ENIX Sprints — Módulos acotados de descubrimiento, ingeniería, IA y crecimiento",
+    description:
+      "Catálogo de 6 Sprints ejecutables con alcance claro, exclusiones explícitas y entregable concreto: Discovery, Engineering, AI, Creative, Growth y Performance.",
+    path: "/sprints/",
+    serviceType: "Scoped Engineering & Strategy Sprints"
+  })
+];
+
+interface SprintSpec {
+  id: string;
+  code: string;
+  name: string;
+  solves: string;
+  includes: string[];
+  excludes: string[];
+  deliverable: string;
+  inputs: string;
+}
+
+const sprints: SprintSpec[] = [
+  {
+    id: "discovery",
+    code: "SP-01",
+    name: "Discovery & Architecture Sprint",
+    solves: "Reduce incertidumbre técnica y comercial antes de invertir en un desarrollo completo.",
+    includes: [
+      "Mapeo de usuarios, roles, procesos y excepciones críticas",
+      "Arquitectura de información, integraciones y riesgos",
+      "Priorización estricta de V1 frente a etapas posteriores"
+    ],
+    excludes: [
+      "Programación en producción del producto completo",
+      "Licencias externas o compra de infraestructura de terceros"
+    ],
+    deliverable: "Documento de arquitectura, flujos clave, backlog priorizado y plan realista de implementación.",
+    inputs: "Interlocutor con poder de decisión, acceso a documentación vigente y 2 sesiones de trabajo."
+  },
+  {
+    id: "engineering",
+    code: "SP-02",
+    name: "Engineering Sprint",
+    solves: "Desbloquea un módulo crítico, una integración compleja o una primera versión funcional verificable.",
+    includes: [
+      "Implementación tipada de un flujo o integración prioritaria",
+      "Pruebas automatizadas del camino crítico",
+      "Revisión de seguridad en servidor y despliegue a staging"
+    ],
+    excludes: [
+      "Reescritura integral de sistemas completos fuera del alcance del sprint",
+      "Soporte 24/7 posterior sin acuerdo de continuidad"
+    ],
+    deliverable: "Código limpio en tu repositorio, pruebas pasando y entorno de validación funcional.",
+    inputs: "Repositorio o accesos de desarrollo y definición clara del módulo objetivo."
+  },
+  {
+    id: "ai",
+    code: "SP-03",
+    name: "Agentic AI Sprint",
+    solves: "Valida un asistente o agente útil con fuentes reales y control de presupuesto sin caer en demos vacías.",
+    includes: [
+      "Diseño de flujo agéntico, límites de permisos y política Human-in-the-Loop",
+      "Prototipo conectado a documentación aprobada (RAG) o herramientas acotadas",
+      "Evaluación con casos reales de borde, seguridad y estimación de costo por turno"
+    ],
+    excludes: [
+      "Entrenamiento de modelos fundacionales desde cero",
+      "Autonomía financiera o clínica sin aprobación humana"
+    ],
+    deliverable: "Piloto funcional auditable, matriz de riesgos y hoja de ruta a producción.",
+    inputs: "Documentos de referencia aprobados y 10–15 consultas reales frecuentes del negocio."
+  },
+  {
+    id: "creative",
+    code: "SP-04",
+    name: "Creative Dev Sprint",
+    solves: "Eleva una portada clave, lanzamiento o demostrador interactivo a estándar visual internacional.",
+    includes: [
+      "Dirección de arte digital y prototipo interactivo real en navegador",
+      "Motion coreografiado o experiencia WebGL/3D controlada con fallback",
+      "Validación de legibilidad, accesibilidad y rendimiento móvil"
+    ],
+    excludes: [
+      "Rebranding corporativo completo de papelería física o registro legal de marca",
+      "Producción audiovisual presencial en locación"
+    ],
+    deliverable: "Experiencia interactiva lista para integrar y guía de tokens visuales.",
+    inputs: "Activos actuales de marca, mensaje comercial central y referencias de tono."
+  },
+  {
+    id: "growth",
+    code: "SP-05",
+    name: "Growth & Conversion Sprint",
+    solves: "Ordena adquisición, landings y medición para dejar de desperdiciar presupuesto publicitario.",
+    includes: [
+      "Auditoría de embudo, SEO técnico y fricción de conversión",
+      "Implementación o mejora de página de captación y eventos clave",
+      "Estructura limpia de campañas en Google/Meta Ads y tablero de control"
+    ],
+    excludes: [
+      "Inversión publicitaria en plataformas (siempre pagada directo por el cliente)",
+      "Promesas garantizadas de ventas o ROAS fijo"
+    ],
+    deliverable: "Embudo medible, landing optimizada y estructura lista para operar campañas.",
+    inputs: "Acceso a cuentas de analítica/anuncios y claridad sobre oferta y público objetivo."
+  },
+  {
+    id: "performance",
+    code: "SP-06",
+    name: "Performance & SEO Audit Sprint",
+    solves: "Corrige lentitud móvil, errores de indexación, Core Web Vitals degradados y rutas rotas.",
+    includes: [
+      "Diagnóstico real de LCP, INP, CLS, peso de assets y scripts bloqueantes",
+      "Revisión de sitemap, robots, canonicals, JSON-LD y redirecciones",
+      "Aplicación de correcciones prioritarias verificadas en build"
+    ],
+    excludes: [
+      "Redacción masiva de decenas de artículos editoriales",
+      "Compra de enlaces externos o tácticas spam"
+    ],
+    deliverable: "Sitio acelerado con informe técnico antes/después y checklist SEO limpio.",
+    inputs: "Acceso al repositorio o CMS y propiedad verificada del dominio."
+  }
+];
+---
+
+<ExperienceLayout
+  title="Sprints — Catálogo de sprints de ingeniería, IA y crecimiento | ENIX Studio"
+  description="Seis Sprints acotados con entregable concreto, exclusiones claras e insumos definidos: Discovery, Engineering, Agentic AI, Creative Dev, Growth y Performance."
+  shaderPalette="slate"
+  shaderOpacity={0.3}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="sp-hero">
+    <div class="lc-container">
+      <span class="lc-mono-tag">ENIX SPRINTS · ALCANCE ACOTADO Y ENTREGABLE REAL</span>
+      <h1 class="lc-display-h1" style="max-width:16ch;">
+        Avanza con certeza antes de comprometer un proyecto completo.
+      </h1>
+      <p class="lc-lead">
+        Seis sprints modulares diseñados para resolver un cuello de botella específico con alcance transparente:
+        siempre sabes qué incluye, qué no incluye y qué recibes al cierre.
+      </p>
+    </div>
+  </section>
+
+  <!-- Swiss Sticky Index + 6 Detailed Sprint Cards -->
+  <section class="lc-section">
+    <div class="lc-container sp-catalog-layout">
+      <aside class="sp-rail" aria-label="Índice de sprints">
+        <span class="lc-mono-tag">ÍNDICE DE SPRINTS</span>
+        <nav class="sp-rail-nav">
+          {sprints.map((s) => (
+            <a href={`#${s.id}`}>
+              <span>{s.code}</span>
+              <strong>{s.name}</strong>
+            </a>
+          ))}
+        </nav>
+        <a href="#solicitar-sprint" class="lc-btn-vermilion" style="width:100%; margin-top:1.25rem;">
+          Solicitar un Sprint →
+        </a>
+      </aside>
+
+      <div class="sp-cards-stack">
+        {sprints.map((s) => (
+          <article id={s.id} class="lc-glass-panel sp-card">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.65rem;">
+              <span class="lc-mono-tag">{s.code}</span>
+              <span class="lc-chip-pill">ENTREGABLE VERIFICABLE</span>
+            </div>
+            <h2 style="font-family:var(--font-display); font-size:clamp(1.5rem, 2.5vw, 2.05rem); margin:0.65rem 0 0.5rem; color:#fff;">
+              {s.name}
+            </h2>
+            <p style="color:rgba(255,255,255,0.88); font-size:1rem; line-height:1.58; margin-bottom:1.35rem;">
+              <strong>Qué resuelve:</strong> {s.solves}
+            </p>
+
+            <div class="sp-columns">
+              <div>
+                <span class="lc-mono-tag" style="color:#6ee7b7; font-size:0.68rem;">QUÉ INCLUYE</span>
+                <ul>
+                  {s.includes.map((inc) => (
+                    <li><span style="color:#6ee7b7;">+ </span>{inc}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <span class="lc-mono-tag" style="color:#ff9b7d; font-size:0.68rem;">QUÉ NO INCLUYE</span>
+                <ul>
+                  {s.excludes.map((exc) => (
+                    <li><span style="color:#e8451e;">− </span>{exc}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="sp-meta-foot">
+              <div>
+                <span class="lc-mono-tag" style="font-size:0.66rem;">ENTREGABLE CONCRETO</span>
+                <p>{s.deliverable}</p>
+              </div>
+              <div>
+                <span class="lc-mono-tag" style="font-size:0.66rem;">INSUMOS PREVIOS</span>
+                <p>{s.inputs}</p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Sprint Request -->
+  <section id="solicitar-sprint" class="lc-section lc-section-bone">
+    <div class="lc-container sp-form-split">
+      <div>
+        <span class="lc-mono-tag">SOLICITAR SPRINT</span>
+        <h2 class="lc-display-h2" style="color:#131110;">¿Cuál de estos sprints encaja mejor con tu etapa actual?</h2>
+        <p style="color:#3e3733; font-size:1.02rem; line-height:1.6;">
+          Indícanos cuál sprint te interesa o qué problema necesitas destrabar. Te responderemos con alcance sugerido
+          y pasos concretos de inicio.
+        </p>
+      </div>
+      <div class="lc-bone-panel">
+        <LivingInquiryForm
+          client:visible
+          tone="bone"
+          inquiryType="sprint"
+          sourcePage="/sprints/"
+          submitLabel="Consultar por Sprint"
+          notesPlaceholder="Ej: Nos interesa el Discovery Sprint o el Agentic AI Sprint para evaluar un portal con ERP."
+        />
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .sp-hero {
+    padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(2.5rem, 5vh, 3.75rem);
+  }
+  .sp-catalog-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .sp-rail {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    padding: 1.35rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(16, 14, 14, 0.85);
+  }
+  .sp-rail-nav {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+  }
+  .sp-rail-nav a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.82);
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .sp-rail-nav a:hover {
+    background: rgba(232, 69, 30, 0.18);
+    color: #ffffff;
+  }
+  .sp-rail-nav span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: #f6bf9a;
+  }
+  .sp-cards-stack {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .sp-card {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .sp-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .sp-columns ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.65rem 0 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.84);
+    line-height: 1.5;
+  }
+  .sp-meta-foot {
+    margin-top: 1.35rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.15rem;
+  }
+  .sp-meta-foot p {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.5;
+  }
+  .sp-form-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .sp-catalog-layout,
+    .sp-form-split {
+      grid-template-columns: 1fr;
+    }
+    .sp-rail {
+      position: static;
+    }
+  }
+</style>
