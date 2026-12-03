@@ -1,5 +1,5 @@
 ---
-import MarketingLayout from "@/layouts/MarketingLayout.astro";
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 import InteractiveDemos from "@/components/marketing/InteractiveDemos";
 import { demonstrations, type DemonstrationItem } from "@/content/demonstrations";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
@@ -19,99 +19,81 @@ const { demo } = Astro.props;
 const others = demonstrations.filter((d) => d.slug !== demo.slug);
 const jsonLdNodes = [
   buildBreadcrumbSchema([
-    { name: "Portada", path: "/" },
+    { name: "Inicio", path: "/" },
     { name: "Demostraciones", path: "/demos/" },
     { name: demo.title, path: `/demos/${demo.slug}/` }
   ])
 ];
 ---
 
-<MarketingLayout
+<ExperienceLayout
   title={`${demo.title} (Demostración) — ENIX Studio`}
   description={demo.summary}
+  shaderPalette="slate"
+  shaderOpacity={0.28}
   jsonLdNodes={jsonLdNodes}
 >
-  <section class="section">
-    <div class="container">
-      <nav aria-label="Ruta de navegación" class="breadcrumb">
-        <a href="/">Portada</a> / <a href="/demos/">Demostraciones</a> / <span>{demo.title}</span>
+  <section class="dm-single">
+    <div class="lc-container">
+      <nav aria-label="Ruta de navegación" class="dm-breadcrumb">
+        <a href="/">Inicio</a> / <a href="/demos/">Demostraciones</a> / <span>{demo.title}</span>
       </nav>
 
-      <div class="demo-single-head">
-        <div class="eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span>{demo.tag}</span>
+      <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:2rem;">
+        <div style="max-width:760px;">
+          <span class="lc-mono-tag">{demo.tag}</span>
+          <h1 class="lc-display-h1">{demo.title}</h1>
+          <p class="lc-lead">{demo.businessNeed}</p>
         </div>
-        <h1 class="heading-xl">{demo.title}</h1>
-        <p class="lead">{demo.businessNeed}</p>
+        <span class="lc-sim-banner">SIMULACIÓN INTERACTIVA · DATOS DE EJEMPLO</span>
       </div>
 
-      <InteractiveDemos client:load activeSlug={demo.slug} compact={false} darkSurface={false} hideHeader={true} />
+      <InteractiveDemos client:load activeSlug={demo.slug} compact={false} darkSurface={true} hideHeader={true} />
 
-      <div style="margin-block-start: 3rem;">
-        <h2 class="heading-md" style="margin-block-end: 1rem;">Explorar otras demostraciones</h2>
-        <div class="other-demos-grid">
+      <div style="margin-top:3rem;">
+        <span class="lc-mono-tag">SEGUIR EXPLORANDO</span>
+        <h2 style="font-family:var(--font-display); font-size:1.55rem; margin:0.5rem 0 1.25rem; color:#fff;">
+          Otras demostraciones interactivas
+        </h2>
+        <div class="dm-others-grid">
           {others.map((o) => (
-            <a href={`/demos/${o.slug}/`} class="other-demo-card">
-              <strong>{o.title}</strong>
-              <span>{o.summary}</span>
+            <a href={`/demos/${o.slug}/`} class="lc-glass-panel dm-other-card">
+              <strong style="font-family:var(--font-display); font-size:1.15rem; color:#fff;">{o.title}</strong>
+              <span style="color:rgba(255,255,255,0.75); font-size:0.9rem; line-height:1.5;">{o.summary}</span>
             </a>
           ))}
         </div>
       </div>
     </div>
   </section>
-</MarketingLayout>
+</ExperienceLayout>
 
 <style>
-  .breadcrumb {
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
-    margin-block-end: 1.25rem;
+  .dm-single {
+    padding: clamp(2.75rem, 6.5vh, 4.5rem) 0 clamp(3.5rem, 7vh, 5.5rem);
   }
-
-  .breadcrumb a:hover {
+  .dm-breadcrumb {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.58);
+    margin-bottom: 1.25rem;
+  }
+  .dm-breadcrumb a:hover {
+    color: #f6bf9a;
     text-decoration: underline;
-    color: var(--ink-primary);
   }
-
-  .demo-single-head {
-    max-inline-size: 760px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.9rem;
-    margin-block-end: 2rem;
-  }
-
-  .other-demos-grid {
+  .dm-others-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1.15rem;
   }
-
-  .other-demo-card {
-    padding: 1.35rem;
-    border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+  .dm-other-card {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.45rem;
+    transition: border-color 160ms ease;
   }
-
-  .other-demo-card:hover {
-    border-color: var(--accent-orange);
-  }
-
-  .other-demo-card span {
-    font-size: var(--text-xs);
-    color: var(--ink-secondary);
-  }
-
-  @media (max-width: 680px) {
-    .other-demos-grid {
-      grid-template-columns: 1fr;
-    }
+  .dm-other-card:hover {
+    border-color: #e8451e;
   }
 </style>

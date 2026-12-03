@@ -95,9 +95,9 @@ export default function InteractiveDemos({ activeSlug, compact = false, darkSurf
     window.location.href = `/create-project/?category=${currentMeta.category}`;
   }
 
-  const cardBg = darkSurface ? "rgba(255,255,255,0.06)" : "#FFFFFF";
-  const innerBg = darkSurface ? "rgba(18,10,24,0.65)" : "#FAF8F6";
-  const borderCol = darkSurface ? "rgba(250,248,246,0.14)" : "rgba(48,27,60,0.12)";
+  const cardBg = darkSurface ? "rgba(255,255,255,0.05)" : "#FFFFFF";
+  const innerBg = darkSurface ? "rgba(12,11,11,0.82)" : "#FAF8F6";
+  const borderCol = darkSurface ? "rgba(255,255,255,0.14)" : "rgba(48,27,60,0.12)";
   const textMain = darkSurface ? "#FAF8F6" : "#301B3C";
   const textMuted = darkSurface ? "#C9BED1" : "#6B6071";
 

@@ -1,0 +1,106 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import ExperienceConfigurator3D from "@/components/creative/ExperienceConfigurator3D";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Experiences", path: "/experiences/" }
+  ]),
+  buildServiceSchema({
+    name: "ENIX Experiences — Creative Development, WebGL y Experiencias Interactivas",
+    description:
+      "Dirección artística digital, Three.js, shaders GLSL, configuradores 3D en tiempo real y sitios flagship construidos con disciplina de rendimiento y SEO.",
+    path: "/experiences/",
+    serviceType: "Creative Engineering & Interactive WebGL"
+  })
+];
+
+const craftRules = [
+  {
+    code: "CR-01",
+    title: "3D y WebGL con propósito comercial",
+    detail: "Configuradores de producto, demostradores técnicos y portadas memorables que elevan la percepción de valor sin volverse adorno gratuito."
+  },
+  {
+    code: "CR-02",
+    title: "Rendimiento móvil y fallbacks reales",
+    detail: "DPR adaptativo, pausa automática fuera de viewport, soporte estricto de prefers-reduced-motion y respaldo visual limpio cuando WebGL no está disponible."
+  },
+  {
+    code: "CR-03",
+    title: "SEO y accesibilidad intactos",
+    detail: "HTML semántico real, foco por teclado, contraste verificado y arquitectura indexable — la creatividad nunca sacrifica posicionamiento ni legibilidad."
+  }
+];
+---
+
+<ExperienceLayout
+  title="Experiences — Creative Development, WebGL y 3D interactivo | ENIX Studio"
+  description="Ingeniería creativa de estándar internacional: configuradores 3D PBR en tiempo real, shaders GLSL, coreografía de scroll y sitios flagship."
+  shaderPalette="obsidian"
+  shaderOpacity={0.36}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="exp-hero">
+    <div class="lc-container">
+      <span class="lc-mono-tag">04 / ENIX EXPERIENCES · CREATIVE ENGINEERING</span>
+      <h1 class="lc-display-h1" style="max-width:16ch;">
+        La dirección visual también es ingeniería.
+      </h1>
+      <p class="lc-lead">
+        Creamos experiencias digitales que diferencian marcas y productos en mercados exigentes: configuradores 3D,
+        narrativa interactiva con scroll, shaders GLSL y diseño editorial con precisión técnica.
+      </p>
+    </div>
+  </section>
+
+  <!-- Live Interactive 3D Sculptural Configurator -->
+  <section class="lc-section" style="padding-top:1.5rem; border-top:none;">
+    <div class="lc-container">
+      <ExperienceConfigurator3D client:visible />
+    </div>
+  </section>
+
+  <!-- Craft Discipline on Travertine Bone -->
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <div style="max-width:720px; margin-bottom:2rem;">
+        <span class="lc-mono-tag">ESTÁNDAR CREATIVE DEV</span>
+        <h2 class="lc-display-h2" style="color:#131110;">
+          Diferenciación real sin sacrificar velocidad, accesibilidad ni negocio
+        </h2>
+      </div>
+
+      <div class="exp-rules-grid">
+        {craftRules.map((item) => (
+          <article class="lc-bone-panel">
+            <span class="lc-mono-tag">{item.code}</span>
+            <h3 style="font-family:var(--font-display); font-size:1.35rem; margin:0.6rem 0; color:#131110;">
+              {item.title}
+            </h3>
+            <p style="font-size:0.95rem; line-height:1.58;">{item.detail}</p>
+          </article>
+        ))}
+      </div>
+
+      <div style="margin-top:2.2rem; display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href="/sprints/#creative" class="lc-btn-dark-on-bone">Ver Creative Dev Sprint →</a>
+        <a href="/lab/" class="lc-btn-vermilion">Explorar ENIX Lab</a>
+        <a href="/partners/" class="lc-btn-dark-on-bone">Soy agencia y busco partner 3D/WebGL</a>
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .exp-hero {
+    padding: clamp(3.25rem, 7vh, 5rem) 0 1.5rem;
+  }
+  .exp-rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1.25rem;
+  }
+</style>

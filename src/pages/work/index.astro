@@ -1,0 +1,176 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import { buildBreadcrumbSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Work", path: "/work/" }
+  ])
+];
+
+const entries = [
+  {
+    tag: "PRODUCTO PROPIO ENIX · EN PRODUCCIÓN",
+    title: "Steve — Asistente Comercial Multi-Turno & Workspace de Brief",
+    stack: "Astro SSR · React · OpenAI API · Redis Autoritative State · Resend",
+    summary:
+      "Asistente consultivo que entiende necesidades de software, marketing o proyectos combinados, valida seguridad de historial en servidor, controla presupuesto atómico diario/mensual y genera fichas descargables o enviables al equipo.",
+    highlights: [
+      "Reconstrucción segura de roles en servidor (inmune a inyección de historial desde cliente)",
+      "Límites de presupuesto atómicos y fallback guiado determinístico",
+      "Integración desacoplada por adaptadores lista para NOVVOR Messaging"
+    ],
+    href: "/create-project/",
+    cta: "Probar Steve en vivo →",
+    image: "/assets/plates/plate-factory.jpg"
+  },
+  {
+    tag: "INGENIERÍA CREATIVA PROPIA · EN PRODUCCIÓN",
+    title: "ENIX Living Canvas 3.0 — Plataforma WebGL + Scroll Coreografiado",
+    stack: "Astro · Three.js · GLSL · GSAP ScrollTrigger · Variable Fonts",
+    summary:
+      "Sistema digital multipágina que combina shader líquido interactivo, escenas full-viewport coreografiadas, configurador 3D paramétrico y composición visual diferenciada por división sin perder SEO técnico ni velocidad móvil.",
+    highlights: [
+      "Degradación limpia en móvil y respeto nativo de prefers-reduced-motion",
+      "SEO técnico verificado, hreflang ES/EN y datos estructurados Schema.org",
+      "Arquitectura modular reutilizable para sitios flagship de clientes"
+    ],
+    href: "/experiences/",
+    cta: "Inspeccionar Experience 3D →",
+    image: "/assets/plates/plate-experiences.jpg"
+  },
+  {
+    tag: "DEMOSTRADORES OPERATIVOS B2B · DATOS DE EJEMPLO",
+    title: "Suite de Simulaciones de Reservas, Órdenes, Automatización & Agentic AI",
+    stack: "React · TypeScript · Simulación de Estado & Gobernanza HITL",
+    summary:
+      "Conjunto de demostradores interactivos diseñados para mostrar con transparencia cómo estructuramos flujos de negocio reales antes de iniciar un desarrollo a medida.",
+    highlights: [
+      "Orquestador de 10 pasos para agentes empresariales con Policy Guard y aprobación humana",
+      "Flujos interactivos de agendamiento, pedidos multi-área y clasificación automática",
+      "Etiquetado transparente de datos ficticios en todas las interfaces"
+    ],
+    href: "/demos/",
+    cta: "Explorar demostradores →",
+    image: "/assets/plates/plate-industries.jpg"
+  }
+];
+---
+
+<ExperienceLayout
+  title="Work — Sistemas propios, ingeniería creativa y demostradores | ENIX Studio"
+  description="Archivo honesto de capacidades de ENIX Studio: productos propios en producción, ingeniería creativa Living Canvas y demostradores B2B sin métricas inventadas."
+  shaderPalette="obsidian"
+  shaderOpacity={0.32}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="wk-hero">
+    <div class="lc-container">
+      <span class="lc-mono-tag">ENIX WORK · ARCHIVO EDITORIAL VERIFICABLE</span>
+      <h1 class="lc-display-h1" style="max-width:16ch;">
+        Prueba verificable antes que logotipos inventados.
+      </h1>
+      <p class="lc-lead">
+        No publicamos clientes ficticios ni métricas maquilladas. Aquí separamos con total honestidad nuestras
+        construcciones propias verificables en vivo, nuestra ingeniería creativa y nuestras simulaciones operativas.
+        Casos privados de clientes se revisan directamente en conversación comercial.
+      </p>
+    </div>
+  </section>
+
+  <section class="lc-section">
+    <div class="lc-container" style="display:grid; gap:2rem;">
+      {entries.map((entry, idx) => (
+        <article class="wk-case-card">
+          <div class="wk-case-media">
+            <img src={entry.image} alt={entry.title} loading={idx === 0 ? "eager" : "lazy"} decoding="async" />
+          </div>
+          <div class="wk-case-body">
+            <span class="lc-mono-tag">{entry.tag}</span>
+            <h2 style="font-family:var(--font-display); font-size:clamp(1.45rem, 2.5vw, 2.05rem); margin:0.6rem 0; color:#fff; line-height:1.12;">
+              {entry.title}
+            </h2>
+            <p style="font-family:var(--font-mono); font-size:0.74rem; color:#f6bf9a; margin-bottom:0.85rem;">
+              {entry.stack}
+            </p>
+            <p style="color:rgba(255,255,255,0.84); line-height:1.6; font-size:0.98rem;">{entry.summary}</p>
+            <ul class="wk-list">
+              {entry.highlights.map((h) => (
+                <li><span>+</span>{h}</li>
+              ))}
+            </ul>
+            <div style="margin-top:1.35rem;">
+              <a href={entry.href} class="lc-btn-vermilion">{entry.cta}</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5rem;">
+      <div style="max-width:680px;">
+        <span class="lc-mono-tag">CONFIDENCIALIDAD DE CLIENTES</span>
+        <h2 class="lc-display-h2" style="color:#131110;">¿Necesitas revisar referencias específicas de tu sector?</h2>
+        <p style="color:#3e3733; font-size:1rem; line-height:1.6;">
+          En proyectos industriales, B2B y alianzas white-label respetamos acuerdos de confidencialidad. Agenda una
+          conversación para revisar arquitectura aplicable a tu caso concreto.
+        </p>
+      </div>
+      <a href="/contact/" class="lc-btn-dark-on-bone">Solicitar conversación técnica →</a>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .wk-hero {
+    padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(2rem, 4.5vh, 3.5rem);
+  }
+  .wk-case-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    padding: clamp(1.25rem, 2.8vw, 2rem);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(16, 14, 14, 0.86);
+    align-items: center;
+  }
+  .wk-case-media {
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: #0b0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .wk-case-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wk-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.92rem;
+  }
+  .wk-list li {
+    display: flex;
+    gap: 0.55rem;
+  }
+  .wk-list span {
+    color: #e8451e;
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .wk-case-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

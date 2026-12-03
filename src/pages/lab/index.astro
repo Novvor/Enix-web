@@ -1,0 +1,58 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import LabWorkbench from "@/components/creative/LabWorkbench";
+import { buildBreadcrumbSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Lab", path: "/lab/" }
+  ])
+];
+---
+
+<ExperienceLayout
+  title="ENIX Lab — Experimentos interactivos, WebGL y Agentic AI | ENIX Studio"
+  description="Laboratorio público de ENIX Studio: prototipos reales de Creative Dev, configuradores 3D, simulación agentic AI y demostradores operativos."
+  shaderPalette="mineral"
+  shaderOpacity={0.34}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="lab-hero">
+    <div class="lc-container">
+      <span class="lc-mono-tag">ENIX LAB · R&amp;D INTERACTIVO</span>
+      <h1 class="lc-display-h1" style="max-width:16ch;">
+        Prototipos reales, no maquetas estáticas.
+      </h1>
+      <p class="lc-lead">
+        Todo lo que ves en ENIX Lab corre de verdad en el navegador. Explora nuestras pruebas de Creative Dev,
+        WebGL, orquestación agéntica y flujos operativos en vista espacial o lista accesible.
+      </p>
+    </div>
+  </section>
+
+  <section class="lc-section" style="padding-top:1.5rem; border-top:none;">
+    <div class="lc-container">
+      <LabWorkbench client:visible />
+    </div>
+  </section>
+
+  <section class="lc-section">
+    <div class="lc-container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5rem;">
+      <div>
+        <span class="lc-mono-tag">DE EXPERIMENTO A PRODUCCIÓN</span>
+        <h2 class="lc-display-h2">¿Quieres adaptar alguna de estas capacidades a tu producto?</h2>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href="/sprints/" class="lc-btn-vermilion">Ver Sprints disponibles →</a>
+        <a href="/contact/" class="lc-btn-ghost">Conversar con el equipo</a>
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .lab-hero {
+    padding: clamp(3.25rem, 7vh, 5rem) 0 1.5rem;
+  }
+</style>
