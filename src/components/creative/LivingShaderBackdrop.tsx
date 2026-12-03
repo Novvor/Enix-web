@@ -10,6 +10,8 @@ interface Props {
   opacity?: number;
   interactive?: boolean;
   scrollSynced?: boolean;
+  /** Pause WebGL rendering once scrollY exceeds viewportHeight * factor (e.g. when opaque sections cover backdrop). */
+  pauseAfterViewportFactor?: number;
   className?: string;
 }
 
@@ -79,9 +81,9 @@ const FRAGMENT_SHADER = /* glsl */ `
 
   float fbm(vec2 p) {
     float v = 0.0;
-    float a = 0.52;
+    float a = 0.54;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 4; i++) {
       v += a * noise(p);
       p = rot * p * 2.02 + vec2(1.7, 9.2);
       a *= 0.5;
@@ -136,6 +138,7 @@ export default function LivingShaderBackdrop({
   opacity = 1,
   interactive = true,
   scrollSynced = true,
+  pauseAfterViewportFactor,
   className = ""
 }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -217,11 +220,16 @@ export default function LivingShaderBackdrop({
       targetPtr.set(nx, ny);
     };
 
+    let isOccluded = false;
     const onScroll = () => {
+      if (typeof pauseAfterViewportFactor === "number") {
+        isOccluded = window.scrollY > window.innerHeight * pauseAfterViewportFactor;
+      }
       if (!scrollSynced) return;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       scrollTarget = Math.max(0, Math.min(1, window.scrollY / max));
     };
+    onScroll();
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
@@ -239,15 +247,15 @@ export default function LivingShaderBackdrop({
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
-      uniforms.uScroll.value += (scrollTarget - uniforms.uScroll.value) * Math.min(1, dt * 6);
-      if (!reduced && !document.hidden) {
+      if (!reduced && !document.hidden && !isOccluded) {
+        uniforms.uScroll.value += (scrollTarget - uniforms.uScroll.value) * Math.min(1, dt * 6);
         uniforms.uTime.value += dt;
         uniforms.uPointer.value.lerp(targetPtr, Math.min(1, dt * 5));
         energy *= Math.pow(0.28, dt);
         uniforms.uPointerEnergy.value = energy;
+        renderer?.render(scene, camera);
       }
 
-      renderer?.render(scene, camera);
       if (!reduced) {
         rafId = requestAnimationFrame(tick);
       }

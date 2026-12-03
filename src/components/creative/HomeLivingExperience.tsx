@@ -384,19 +384,34 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
   const t = COPY[lang];
   const href = (p: string) => localizedHref(p, lang);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [scrollPct, setScrollPct] = useState(0);
+  const railFillRef = useRef<HTMLDivElement | null>(null);
+  const railPctRef = useRef<HTMLSpanElement | null>(null);
   const [heroPrompt, setHeroPrompt] = useState("");
   const [heroSending, setHeroSending] = useState(false);
 
-  // Track vertical progress for right-edge progress rail
+  // Zero-rerender scroll progress rail (pure rAF + GPU scaleY, never triggers React re-renders)
   useEffect(() => {
-    const onScroll = () => {
+    let raf = 0;
+    const updateRail = () => {
+      raf = 0;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollPct(Math.round(Math.max(0, Math.min(1, window.scrollY / max)) * 100));
+      const ratio = Math.max(0, Math.min(1, window.scrollY / max));
+      if (railFillRef.current) {
+        railFillRef.current.style.transform = `scaleY(${Math.max(0.08, ratio)})`;
+      }
+      if (railPctRef.current) {
+        railPctRef.current.textContent = `${String(Math.round(ratio * 100)).padStart(2, "0")}%`;
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateRail);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    updateRail();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   // GSAP ScrollTrigger — strictly desktop-guarded for sticky recession via gsap.matchMedia()
@@ -448,158 +463,129 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
 
         if (!sceneEl || !img) return;
 
-        // Top progress laser sweeps smoothly across the full pinned duration
+        // Top progress laser sweeps smoothly across the full pinned duration (GPU scaleX only)
         if (laser) {
           gsap.fromTo(
             laser,
             { scaleX: 0 },
             {
               scaleX: 1,
+              force3D: true,
               ease: "none",
-              scrollTrigger: { trigger: slot, start: "top top", end: "bottom top", scrub: 0.6 }
+              scrollTrigger: { trigger: slot, start: "top top", end: "bottom top", scrub: true }
             }
           );
         }
 
-        // Per-scene ambient visual artwork choreography across the entire long slot
+        // Per-scene GPU-only transform choreography (zero clipPath/borderRadius repaints)
         if (animType === "iris") {
           gsap.fromTo(
-            sceneEl,
-            { clipPath: "inset(10% 7% round 28px)" },
-            {
-              clipPath: "inset(0% 0% round 0px)",
-              ease: "none",
-              scrollTrigger: { trigger: slot, start: "top 90%", end: "top 10%", scrub: 1 }
-            }
-          );
-          gsap.fromTo(
             img,
-            { scale: 1.32 },
+            { scale: 1.28 },
             {
               scale: 1.02,
+              force3D: true,
               ease: "none",
-              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: 0.8 }
+              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
           );
         } else if (animType === "pan-right") {
           gsap.fromTo(
             img,
-            { scale: 1.26, xPercent: -8 },
+            { scale: 1.24, xPercent: -7 },
             {
-              scale: 1.05,
-              xPercent: 7,
+              scale: 1.04,
+              xPercent: 6,
+              force3D: true,
               ease: "none",
-              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: 0.8 }
+              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
           );
         } else if (animType === "depth-laser") {
           gsap.fromTo(
-            sceneEl,
-            { clipPath: "inset(12% 3% 0% 3% round 24px)" },
-            {
-              clipPath: "inset(0% 0% 0% 0% round 0px)",
-              ease: "none",
-              scrollTrigger: { trigger: slot, start: "top 90%", end: "top 12%", scrub: 1 }
-            }
-          );
-          gsap.fromTo(
             img,
-            { scale: 1.3, yPercent: 11 },
+            { scale: 1.26, yPercent: 10 },
             {
               scale: 1.02,
-              yPercent: -9,
+              yPercent: -8,
+              force3D: true,
               ease: "none",
-              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: 0.8 }
+              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
           );
         } else if (animType === "surge-up") {
           gsap.fromTo(
             img,
-            { scale: 1.28, yPercent: 13, xPercent: -6 },
+            { scale: 1.25, yPercent: 11, xPercent: -5 },
             {
-              scale: 1.04,
-              yPercent: -10,
-              xPercent: 6,
+              scale: 1.03,
+              yPercent: -9,
+              xPercent: 5,
+              force3D: true,
               ease: "none",
-              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: 0.8 }
+              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
           );
         } else if (animType === "tilt-sculpt") {
           gsap.fromTo(
-            sceneEl,
-            { clipPath: "inset(8% 5% round 26px)" },
-            {
-              clipPath: "inset(0% 0% round 0px)",
-              ease: "none",
-              scrollTrigger: { trigger: slot, start: "top 90%", end: "top 12%", scrub: 1 }
-            }
-          );
-          gsap.fromTo(
             img,
-            { scale: 1.3, rotation: -4.5 },
+            { scale: 1.26, rotation: -3.5 },
             {
               scale: 1.04,
-              rotation: 2.5,
+              rotation: 2,
+              force3D: true,
               ease: "none",
-              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: 0.8 }
+              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
           );
         }
 
-        // Progressive scroll-driven content reveal while the card stays pinned
+        // Progressive GPU-composited content reveal while the card stays pinned
         const revealTl = gsap.timeline({
+          defaults: { force3D: true, ease: "power2.out" },
           scrollTrigger: {
             trigger: slot,
             start: "top 45%",
             end: "bottom 95%",
-            scrub: 0.85
+            scrub: 0.45,
+            fastScrollEnd: true
           }
         });
 
         if (codeEl) {
-          revealTl.fromTo(codeEl, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0);
+          revealTl.fromTo(codeEl, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.16 }, 0);
         }
         if (titleEl) {
-          revealTl.fromTo(titleEl, { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 0.06);
+          revealTl.fromTo(titleEl, { opacity: 0, y: 42 }, { opacity: 1, y: 0, duration: 0.22 }, 0.06);
         }
         if (copyEl) {
-          revealTl.fromTo(copyEl, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 0.24);
+          revealTl.fromTo(copyEl, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.22 }, 0.24);
         }
         if (specsBlock) {
-          revealTl.fromTo(
-            specsBlock,
-            { opacity: 0, y: 54, scale: 0.95 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power2.out" },
-            0.4
-          );
+          revealTl.fromTo(specsBlock, { opacity: 0, y: 46, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.24 }, 0.4);
         }
         if (specItems.length > 0) {
-          revealTl.fromTo(
-            specItems,
-            { opacity: 0, x: 24 },
-            { opacity: 1, x: 0, duration: 0.2, stagger: 0.09, ease: "power2.out" },
-            0.5
-          );
+          revealTl.fromTo(specItems, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.18, stagger: 0.08 }, 0.5);
         }
         if (actionsEl) {
-          revealTl.fromTo(actionsEl, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.68);
+          revealTl.fromTo(actionsEl, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.2 }, 0.68);
         }
         if (footEl) {
-          revealTl.fromTo(footEl, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.82);
+          revealTl.fromTo(footEl, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.14 }, 0.82);
         }
 
-        // Long, weighted depth recession as the next card rises over it (never dims to black)
+        // Pure GPU transform recession as the next card rises over it (zero repaints, never dims to black)
         if (idx < slots.length - 1) {
           gsap.to(sceneEl, {
-            scale: 0.9,
-            yPercent: -6,
-            borderRadius: "30px",
+            scale: 0.92,
+            yPercent: -5,
+            force3D: true,
             ease: "none",
             scrollTrigger: {
               trigger: slots[idx + 1],
               start: "top 95%",
               end: "top top",
-              scrub: 0.85
+              scrub: true
             }
           });
         }
@@ -647,13 +633,20 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
 
   return (
     <div ref={rootRef} className="lc-root">
-      <LivingShaderBackdrop palette="obsidian" intensity={1} opacity={1} interactive={true} scrollSynced={true} />
+      <LivingShaderBackdrop
+        palette="obsidian"
+        intensity={1}
+        opacity={1}
+        interactive={true}
+        scrollSynced={true}
+        pauseAfterViewportFactor={1.75}
+      />
 
       <aside className="lc-scroll-rail" aria-hidden="true">
         <div className="lc-rail-track">
-          <div className="lc-rail-fill" style={{ height: `${Math.max(8, scrollPct)}%` }} />
+          <div ref={railFillRef} className="lc-rail-fill" />
         </div>
-        <span className="lc-rail-pct">{String(scrollPct).padStart(2, "0")}%</span>
+        <span ref={railPctRef} className="lc-rail-pct">00%</span>
       </aside>
 
       <div className="lc-content">
