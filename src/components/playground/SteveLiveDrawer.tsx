@@ -618,6 +618,28 @@ export default function SteveLiveDrawer({
           Enviar
         </button>
       </form>
+
+      {/* Honest subtle architecture signature (Annex 36: never claim "Powered by" until live verified) */}
+      <div
+        style={{
+          padding: "0.42rem 1rem",
+          borderTop: `1px solid ${palette.border}`,
+          background: isLivingDark ? "rgba(0,0,0,0.34)" : "rgba(0,0,0,0.03)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.5rem",
+          fontSize: "0.68rem",
+          fontFamily: "'JetBrains Mono Variable', monospace",
+          color: palette.muted,
+          letterSpacing: "0.02em"
+        }}
+      >
+        <span>Steve · ENIX Studio · Próxima integración con NOVVOR Messaging</span>
+        <a href="/factory/agentic-systems/#novvor-messaging" style={{ color: "#f6bf9a", textDecoration: "none", whiteSpace: "nowrap" }}>
+          Arquitectura →
+        </a>
+      </div>
     </div>
   );
 

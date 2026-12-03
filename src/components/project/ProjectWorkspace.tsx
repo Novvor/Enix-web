@@ -469,10 +469,10 @@ export default function ProjectWorkspace({ hasRiveAsset = false }: ProjectWorksp
           <div className="studio-topbar-left">
             <a href="/" className="ws-brand-link" aria-label="Volver a la portada de ENIX Studio">
               <img
-                src="/brand/enix-logo-320.webp"
+                src="/brand/enix-logo-dark.svg"
                 alt="ENIX Studio"
-                width="320"
-                height="91"
+                width="108"
+                height="31"
                 className="ws-brand-logo"
               />
             </a>

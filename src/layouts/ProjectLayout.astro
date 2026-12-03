@@ -1,7 +1,10 @@
 ---
+import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
 import "@/styles/tokens.css";
 import "@/styles/global.css";
+import "@/styles/living-system.css";
 import SeoHead from "@/components/seo/SeoHead.astro";
 
 interface Props {
@@ -10,8 +13,8 @@ interface Props {
 }
 
 const {
-  title = "Tu proyecto — Asistente de proyectos ENIX Studio",
-  description = "Define tu proyecto digital o de marketing paso a paso y obtén una ficha editable lista para descargar o revisar con el equipo de ENIX Studio."
+  title = "Tu proyecto — Workspace Steve | ENIX Studio",
+  description = "Define tu proyecto digital, de ingeniería, IA o crecimiento junto a Steve y obtén una ficha editable lista para descargar o enviar al equipo de ENIX Studio."
 } = Astro.props;
 ---
 
@@ -35,6 +38,7 @@ const {
 
 <style>
   .workspace-body {
-    background: var(--bg-canvas);
+    background: #090808;
+    color: #f8f6f2;
   }
 </style>

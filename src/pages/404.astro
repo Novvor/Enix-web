@@ -1,28 +1,28 @@
 ---
-import MarketingLayout from "@/layouts/MarketingLayout.astro";
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 ---
 
-<MarketingLayout
+<ExperienceLayout
   title="Página no encontrada — ENIX Studio"
-  description="No encontramos la página que buscabas. Explora las soluciones o inicia tu ficha de proyecto."
+  description="No encontramos la página que buscabas. Explora ENIX Studio o inicia tu ficha de proyecto con Steve."
   noindex={true}
   omitCanonical={true}
+  shaderPalette="obsidian"
+  shaderOpacity={0.35}
 >
-  <section class="section">
-    <div class="container" style="max-inline-size: 680px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.1rem;">
-      <div class="eyebrow">
-        <span class="eyebrow-dot" aria-hidden="true"></span>
-        <span>Error 404</span>
-      </div>
-      <h1 class="heading-xl">Esta página no está disponible</h1>
-      <p class="lead">
-        Puede que el enlace haya cambiado o que la dirección tenga un error. Desde aquí puedes volver a la portada o empezar a definir tu proyecto.
+  <section style="padding:clamp(4.5rem, 12vh, 8rem) 0; text-align:center;">
+    <div class="lc-container" style="max-width:680px; display:flex; flex-direction:column; align-items:center; gap:1rem;">
+      <span class="lc-mono-tag">ERROR 404 · RUTA NO ENCONTRADA</span>
+      <h1 class="lc-display-h1">Esta página no está disponible</h1>
+      <p class="lc-lead">
+        Es posible que la dirección haya cambiado o tenga un error de escritura. Puedes volver a la portada o navegar
+        directamente a nuestras divisiones.
       </p>
-      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem; margin-top:0.5rem;">
-        <a href="/" class="btn btn-primary">Volver a la portada</a>
-        <a href="/create-project/" class="btn btn-secondary">Definir mi proyecto</a>
-        <a href="/solutions/" class="btn btn-secondary">Ver soluciones</a>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.85rem; margin-top:1rem;">
+        <a href="/" class="lc-btn-vermilion">Volver a la portada</a>
+        <a href="/factory/" class="lc-btn-ghost">Explorar Factory</a>
+        <a href="/contact/" class="lc-btn-ghost">Contacto directo</a>
       </div>
     </div>
   </section>
-</MarketingLayout>
+</ExperienceLayout>

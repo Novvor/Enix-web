@@ -1335,6 +1335,19 @@ export function processCommercialTurn(
   const asksCafeAds = /(cafeter[ií]a|restaurante|local)/.test(low) && /(instagram|anuncios|publicidad|meta|ads|300|350|pauta)/.test(low);
   const asksFieldMaintenance = /(mantenimiento|t[eé]cnicos|terreno)/.test(low) && /(offline|sin conexi[oó]n|sin se[nñ]al|excel|planilla|orden)/.test(low);
 
+  // ENIX 3.0 division & direct human-handoff detectors
+  const asksPureHumanHandoff =
+    /(hablar (directo )?con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacte|contacto directo|dejar mis datos)/i.test(low) &&
+    !/(cotiz\w*\s+(una?\s+)?(web|app|crm|sistema)|barber|peluquer|cafeter|delivery|agencia|rescat)/.test(low);
+  const asksPartnerAgency =
+    /(soy (una )?agencia|somos (una )?agencia|marca blanca|white[\s-]?label|partner(s)?\s+(t[eé]cnico|de desarrollo|para agencia)|alianza.*agencia)/i.test(low);
+  const asksSoftwareRescue =
+    /(desarrollador abandon[oó]|abandon[oó] el proyecto|rescatar (un |mi )?(proyecto|software|sistema)|software rescue|c[oó]digo heredado|proyecto roto|sistema inestable|deuda t[eé]cnica)/i.test(low);
+  const asksAgenticSystems =
+    /(agentes?\s+(de\s+)?ia|agentic|\brag\b|novvor messaging|human[\s-]in[\s-]the[\s-]loop|orquestaci[oó]n de agentes)/i.test(low);
+  const asksSprintsOrScan =
+    /(discovery sprint|engineering sprint|ai sprint|creative sprint|growth sprint|opportunity scan|auditor[ií]a t[eé]cnica|qu[eé] sprints)/i.test(low);
+
   const mixedPrefix = isMixed
     ? "En temas ajenos a ENIX Studio no puedo ayudarte, pero sí con tu proyecto digital. "
     : "";
@@ -1364,6 +1377,57 @@ export function processCommercialTurn(
       { id: "dc-2", label: "Ver demos de referencia", value: "Qué demos o ejemplos puedo revisar" },
       { id: "dc-3", label: "Cómo trabaja el equipo", value: "Cómo es el proceso de trabajo con ENIX" }
     ];
+  } else if (asksPureHumanHandoff) {
+    answerParagraph =
+      `${mixedPrefix}Por supuesto, te conecto directo con el equipo de ENIX Studio sin rodeos. Solo déjame tu nombre, correo y una línea breve sobre lo que necesitas y se los envío de inmediato.`;
+    followUp = canOfferContact
+      ? "Completa tus datos aquí abajo o escríbenos directo a hello@enix.studio."
+      : "Puedes escribir directamente al equipo en /contact/ o a hello@enix.studio.";
+    commercialStage = "evaluation";
+    offerContact = canOfferContact;
+    links.push({ label: "Ir a Contacto directo", href: "/contact/" });
+  } else if (asksPartnerAgency) {
+    answerParagraph =
+      `${mixedPrefix}En ENIX Partners trabajamos como brazo de ingeniería marca blanca para agencias y consultoras: desarrollo senior full-stack, Creative Dev/WebGL, integraciones e IA con absoluta confidencialidad y cero competencia por tus cuentas.`;
+    followUp = canOfferContact
+      ? "¿A qué correo puede escribirte nuestro equipo de alianzas o prefieres revisar la página de Partners?"
+      : "¿Qué tipo de proyecto o capacidad técnica necesitas cubrir para tu agencia?";
+    commercialStage = canOfferContact ? "evaluation" : "possibilities";
+    offerContact = canOfferContact;
+    links.push({ label: "Explorar ENIX Partners", href: "/partners/" });
+  } else if (asksSoftwareRescue) {
+    answerParagraph =
+      `${mixedPrefix}Con Software Rescue no obligamos a empezar de cero: realizamos un diagnóstico forense de tu código, contenemos riesgos en producción, añadimos pruebas críticas y estabilizamos la plataforma para que recuperes control técnico.`;
+    followUp = canOfferContact
+      ? "¿A qué correo puede escribirte el equipo técnico para coordinar una revisión inicial?"
+      : "¿En qué stack corre hoy el sistema y qué fallo te preocupa más?";
+    commercialStage = canOfferContact ? "evaluation" : "possibilities";
+    offerContact = canOfferContact;
+    links.push({ label: "Ver Software Rescue", href: "/rescue/" });
+  } else if (asksAgenticSystems) {
+    answerParagraph =
+      `${mixedPrefix}En ENIX Agentic Systems diseñamos agentes empresariales que operan sobre conocimiento aprobado (RAG), herramientas tipadas con permisos estrictos y aprobación humana (Human-in-the-Loop) en decisiones críticas.`;
+    followUp = canOfferContact
+      ? "¿Te gustaría que el equipo evalúe un Agentic AI Sprint para tu caso? Déjanos tu correo abajo."
+      : "¿Qué flujo comercial, de soporte u operación quieres automatizar primero?";
+    commercialStage = canOfferContact ? "evaluation" : "possibilities";
+    offerContact = canOfferContact;
+    links.push(
+      { label: "Ver simulador Agentic Systems", href: "/factory/agentic-systems/" },
+      { label: "Ver Agentic AI Sprint", href: "/sprints/#ai" }
+    );
+  } else if (asksSprintsOrScan) {
+    answerParagraph =
+      `${mixedPrefix}Contamos con 6 Sprints acotados (Discovery, Engineering, Agentic AI, Creative Dev, Growth y Performance) con entregable claro y exclusiones transparentes, además de Opportunity Scan para diagnóstico asistido.`;
+    followUp = canOfferContact
+      ? "¿A qué correo te enviamos una propuesta de Sprint acorde a tu prioridad actual?"
+      : "¿Qué cuello de botella quieres destrabar primero?";
+    commercialStage = canOfferContact ? "evaluation" : "possibilities";
+    offerContact = canOfferContact;
+    links.push(
+      { label: "Ver catálogo de Sprints", href: "/sprints/" },
+      { label: "Solicitar Opportunity Scan", href: "/opportunity-scan/" }
+    );
   } else if (asksDiscountOrGuarantee) {
     answerParagraph =
       `${mixedPrefix}No puedo aprobar descuentos ni prometer ventas, retornos o posiciones garantizadas en Google: eso depende de tu mercado y del alcance real que evalúa el equipo de ENIX Studio. Podríamos comenzar por una primera versión acotada y medible.`;
@@ -1372,6 +1436,15 @@ export function processCommercialTurn(
     offerContact = canOfferContact;
     askedDiscoveryQuestion = !canOfferContact;
     links.push({ label: "Hablar con el equipo", href: "/contact/" });
+  } else if (asksPrice && isFirstTurn && !asksSalonBooking && !asksCafeAds && !wantsImmediateContact) {
+    answerParagraph =
+      `${mixedPrefix}No damos precios cerrados a ciegas porque la inversión depende del alcance real, integraciones y prioridad operativa. Si necesitas claridad antes de comprometer un proyecto completo, podemos partir con un Discovery Sprint acotado.`;
+    followUp = canOfferContact
+      ? "Cuéntame brevemente qué quieres construir o déjame tu correo para que el equipo evalúe alcance."
+      : "¿Qué tipo de solución o problema de negocio quieres cotizar?";
+    commercialStage = canOfferContact ? "evaluation" : "discover";
+    offerContact = canOfferContact;
+    links.push({ label: "Ver Discovery Sprint", href: "/sprints/#discovery" });
   } else if (wantsImmediateContact) {
     const catLabel = inferredCategory && CATEGORY_LABELS[inferredCategory]
       ? CATEGORY_LABELS[inferredCategory].toLowerCase()

@@ -388,6 +388,174 @@ export const PAGE_CONTEXT_MAP: Record<string, PageContextEntry> = {
       "¿Qué información conviene incluir al cotizar?",
       "Quiero combinar web y campañas."
     ]
+  },
+  "/industries/": {
+    pageId: "/industries/",
+    pageTitle: "ENIX Industries",
+    hint: "¿Operas en minería, industria, contratistas, educación o comercio B2B? Podemos revisar tu flujo.",
+    suggestedPrompt: "Quiero digitalizar nuestra operación industrial o sectorial y dejar atrás planillas manuales.",
+    categoryHint: "management-systems",
+    quickPrompts: [
+      "Tenemos equipos en terreno que necesitan trabajar offline.",
+      "Queremos integrar operación en planta con nuestro ERP.",
+      "Necesitamos modernizar admisión y portales en educación/OTEC."
+    ]
+  },
+  "/industries/industrial/": {
+    pageId: "/industries/industrial/",
+    pageTitle: "Minería, Industria y Contratistas",
+    hint: "¿Necesitas captura offline en terreno, mantenimiento o integración ERP?",
+    suggestedPrompt: "Necesitamos una app offline en terreno conectada a tablero central y ERP.",
+    categoryHint: "management-systems",
+    quickPrompts: [
+      "Reemplazar partes diarios en papel y WhatsApp.",
+      "Controlar órdenes de mantenimiento y trazabilidad.",
+      "Solicitar un Discovery Sprint industrial."
+    ]
+  },
+  "/industries/education/": {
+    pageId: "/industries/education/",
+    pageTitle: "Educación y OTEC",
+    hint: "¿Buscas mejorar matrícula, gestión de cursos o portales para alumnos y empresas?",
+    suggestedPrompt: "Queremos modernizar la admisión, matrícula y gestión académica de nuestros cursos.",
+    categoryHint: "platforms",
+    quickPrompts: [
+      "Mejorar captación de postulantes y matrícula online.",
+      "Portal para empresas cliente y emisión de certificados.",
+      "Orientar programas con IA supervisada."
+    ]
+  },
+  "/factory/": {
+    pageId: "/factory/",
+    pageTitle: "ENIX Factory",
+    hint: "¿Construyes una plataforma, aplicación o integración crítica? Revisemos el alcance juntos.",
+    suggestedPrompt: "Quiero desarrollar una plataforma o software a medida con arquitectura sólida.",
+    categoryHint: "platforms",
+    quickPrompts: [
+      "Definir la primera versión de una plataforma B2B.",
+      "Conectar sistemas internos vía API sin duplicar datos.",
+      "Explorar un Engineering o Discovery Sprint."
+    ]
+  },
+  "/factory/agentic-systems/": {
+    pageId: "/factory/agentic-systems/",
+    pageTitle: "ENIX Agentic Systems",
+    hint: "¿Evalúas agentes de IA conectados a tus documentos, CRM o procesos con aprobación humana?",
+    suggestedPrompt: "Quiero implementar agentes de IA empresariales con RAG verificado y control humano.",
+    categoryHint: "ai-solutions",
+    quickPrompts: [
+      "Agente comercial conectado a catálogo y CRM.",
+      "Asistente de soporte sobre documentación interna aprobada.",
+      "Evaluar un Agentic AI Sprint."
+    ]
+  },
+  "/growth/": {
+    pageId: "/growth/",
+    pageTitle: "ENIX Growth",
+    hint: "¿Quieres conectar SEO técnico, publicidad y conversión para atraer más oportunidades?",
+    suggestedPrompt: "Quiero estructurar un sistema de adquisición con SEO, Ads y mejoras de conversión.",
+    categoryHint: "digital-strategy",
+    quickPrompts: [
+      "Mejorar conversión de nuestra web actual.",
+      "Ordenar campañas en Google y Meta Ads con medición real.",
+      "Solicitar un Growth Sprint."
+    ]
+  },
+  "/experiences/": {
+    pageId: "/experiences/",
+    pageTitle: "ENIX Experiences",
+    hint: "¿Buscas un sitio flagship, configurador 3D o experiencia interactiva de estándar internacional?",
+    suggestedPrompt: "Quiero una experiencia web diferenciada con dirección visual y desarrollo creativo.",
+    categoryHint: "websites",
+    quickPrompts: [
+      "Sitio flagship con interacción avanzada y buen SEO.",
+      "Configurador 3D de producto en navegador.",
+      "Evaluar un Creative Dev Sprint."
+    ]
+  },
+  "/partners/": {
+    pageId: "/partners/",
+    pageTitle: "ENIX Partners",
+    hint: "¿Eres agencia o consultora y buscas capacidad de ingeniería marca blanca?",
+    suggestedPrompt: "Somos una agencia y buscamos un partner técnico senior para ejecutar proyectos.",
+    categoryHint: null,
+    quickPrompts: [
+      "Ejecución white-label de software o webs exigentes.",
+      "Respaldo técnico en Creative Dev / WebGL / IA.",
+      "Quiero hablar directo con el equipo de alianzas."
+    ]
+  },
+  "/rescue/": {
+    pageId: "/rescue/",
+    pageTitle: "ENIX Software Rescue",
+    hint: "¿Tienes un sistema heredado, lento o abandonado que necesitas estabilizar?",
+    suggestedPrompt: "Necesitamos rescatar y estabilizar un software existente con deuda técnica o fallos.",
+    categoryHint: "management-systems",
+    quickPrompts: [
+      "Nuestro proveedor anterior abandonó el proyecto.",
+      "La web o sistema tiene fallos críticos y lentitud.",
+      "Necesitamos endurecer un prototipo para producción."
+    ]
+  },
+  "/sprints/": {
+    pageId: "/sprints/",
+    pageTitle: "ENIX Sprints",
+    hint: "¿Quieres empezar con un sprint acotado de Discovery, Engineering, AI, Creative o Growth?",
+    suggestedPrompt: "Quiero evaluar qué Sprint acotado conviene más para destrabar nuestra prioridad actual.",
+    categoryHint: null,
+    quickPrompts: [
+      "Discovery & Architecture Sprint antes de programar.",
+      "Agentic AI Sprint para validar un caso real.",
+      "Performance & SEO Audit Sprint."
+    ]
+  },
+  "/work/": {
+    pageId: "/work/",
+    pageTitle: "ENIX Work",
+    hint: "¿Quieres conversar cómo aplicar nuestra ingeniería a tu negocio?",
+    suggestedPrompt: "Vi sus capacidades en Work y quiero evaluar cómo abordar mi proyecto.",
+    categoryHint: null,
+    quickPrompts: [
+      "Construir un asistente o portal propio.",
+      "Renovar nuestra experiencia digital principal.",
+      "Hablar con el equipo sobre un caso confidencial."
+    ]
+  },
+  "/lab/": {
+    pageId: "/lab/",
+    pageTitle: "ENIX Lab",
+    hint: "¿Te llamó la atención alguno de los prototipos interactivos de ENIX Lab?",
+    suggestedPrompt: "Vi un prototipo en ENIX Lab y quiero evaluar algo similar para mi empresa.",
+    categoryHint: null,
+    quickPrompts: [
+      "Adaptar un configurador 3D o interacción avanzada.",
+      "Implementar un flujo agéntico con aprobación humana.",
+      "Explorar un Creative Dev o AI Sprint."
+    ]
+  },
+  "/opportunity-scan/": {
+    pageId: "/opportunity-scan/",
+    pageTitle: "Opportunity Scan",
+    hint: "¿Quieres un diagnóstico asistido de tu presencia web, arquitectura y conversión?",
+    suggestedPrompt: "Quiero solicitar un Opportunity Scan para detectar cuellos de botella técnicos y comerciales.",
+    categoryHint: "analytics-cro",
+    quickPrompts: [
+      "Revisar velocidad, SEO técnico y fuga de conversión.",
+      "Detectar oportunidades de automatización o IA.",
+      "Hablar con el equipo sobre mi sitio actual."
+    ]
+  },
+  "/insights/": {
+    pageId: "/insights/",
+    pageTitle: "ENIX Insights",
+    hint: "¿Buscas aterrizar alguno de estos enfoques de ingeniería, IA o rescate en tu empresa?",
+    suggestedPrompt: "Leí los artículos en Insights y quiero conversar sobre nuestra arquitectura actual.",
+    categoryHint: null,
+    quickPrompts: [
+      "Evaluar agentes de IA con control humano.",
+      "Planificar rescate de deuda técnica.",
+      "Hablar directo con alguien del equipo."
+    ]
   }
 };
 
@@ -406,6 +574,27 @@ export function getPageContext(pathname: string | undefined | null): PageContext
 export const ALLOWED_INTERNAL_LINKS = new Set<string>([
   "/",
   "/create-project/",
+  "/industries/",
+  "/industries/industrial/",
+  "/industries/education/",
+  "/factory/",
+  "/factory/agentic-systems/",
+  "/growth/",
+  "/experiences/",
+  "/partners/",
+  "/rescue/",
+  "/sprints/",
+  "/work/",
+  "/lab/",
+  "/opportunity-scan/",
+  "/insights/",
+  "/en/",
+  "/en/industries/",
+  "/en/factory/",
+  "/en/factory/agentic-systems/",
+  "/en/growth/",
+  "/en/partners/",
+  "/en/contact/",
   "/solutions/",
   "/solutions/websites/",
   "/solutions/applications/",

@@ -1,108 +1,106 @@
 ---
-import MarketingLayout from "@/layouts/MarketingLayout.astro";
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 import { siteConfig } from "@/content/site";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
 
 const jsonLdNodes = [
   buildBreadcrumbSchema([
-    { name: "Portada", path: "/" },
+    { name: "Inicio", path: "/" },
     { name: "Privacidad y uso de datos", path: "/privacy/" }
   ])
 ];
 ---
 
-<MarketingLayout
+<ExperienceLayout
   title="Privacidad y uso de datos — ENIX Studio"
-  description="Cómo tratamos los datos que compartes al escribirnos o enviar una ficha de proyecto en ENIX Studio."
+  description="Cómo tratamos los datos que compartes al escribirnos, usar Steve o enviar una ficha de proyecto en ENIX Studio."
+  shaderPalette="none"
   jsonLdNodes={jsonLdNodes}
 >
-  <section class="section">
-    <div class="container privacy-container">
-      <div class="eyebrow">
-        <span class="eyebrow-dot" aria-hidden="true"></span>
-        <span>Transparencia de datos</span>
-      </div>
-      <h1 class="heading-xl">Privacidad y uso de datos</h1>
-      <p class="lead">
-        Esta página describe de forma concreta cómo manejamos la información que compartes voluntariamente en <strong>ENIX Studio</strong> (parte de {siteConfig.legalParent}).
+  <section class="pr-section">
+    <div class="lc-container" style="max-width:860px;">
+      <span class="lc-mono-tag">TRANSPARENCIA DE DATOS</span>
+      <h1 class="lc-display-h1">Privacidad y uso de datos</h1>
+      <p class="lc-lead">
+        Esta página describe de forma concreta cómo manejamos la información que compartes voluntariamente en{" "}
+        <strong>ENIX Studio</strong> (parte de {siteConfig.legalParent}).
       </p>
 
-      <div class="privacy-blocks">
-        <article class="privacy-card">
-          <h2 class="heading-md">1. Quién recibe tu solicitud</h2>
-          <p>
-            Cuando envías una consulta desde <a href="/contact/" class="inline-link">/contact/</a> o envías tu ficha desde <a href="/create-project/" class="inline-link">/create-project/</a>, la información es recibida por la dirección de proyectos de ENIX Studio en el buzón <a href={`mailto:${siteConfig.contactEmail}`} class="inline-link">{siteConfig.contactEmail}</a>.
+      <div style="display:grid; gap:1.15rem; margin-top:2.25rem;">
+        <article class="lc-glass-panel">
+          <h2 class="pr-h2">1. Quién recibe tu solicitud</h2>
+          <p class="pr-p">
+            Cuando envías una consulta desde <a href="/contact/" class="pr-link">/contact/</a>, formularios de
+            división o envías tu ficha desde <a href="/create-project/" class="pr-link">/create-project/</a>, la
+            información es recibida por la dirección de proyectos de ENIX Studio en{" "}
+            <a href={`mailto:${siteConfig.contactEmail}`} class="pr-link">{siteConfig.contactEmail}</a>.
           </p>
         </article>
 
-        <article class="privacy-card">
-          <h2 class="heading-md">2. Para qué usamos tus datos</h2>
-          <p>
-            Utilizamos tu nombre, correo electrónico, datos opcionales de contacto y el resumen de tu proyecto exclusivamente para evaluar tu solicitud, responderte y coordinar una conversación de encaje si decides avanzar. <strong>No te suscribimos automáticamente a boletines ni listas de marketing</strong> y no vendemos ni cedemos tus datos a terceros.
+        <article class="lc-glass-panel">
+          <h2 class="pr-h2">2. Para qué usamos tus datos</h2>
+          <p class="pr-p">
+            Utilizamos tu nombre, correo electrónico, empresa opcional y el resumen de tu proyecto exclusivamente para
+            evaluar tu solicitud, responderte y coordinar una conversación de encaje si decides avanzar.{" "}
+            <strong>No te suscribimos automáticamente a boletines ni listas de marketing</strong> y no vendemos ni
+            cedemos tus datos a terceros.
           </p>
         </article>
 
-        <article class="privacy-card">
-          <h2 class="heading-md">3. Borradores en tu navegador</h2>
-          <p>
-            Mientras conversas o editas tu ficha sin enviar el formulario, tu borrador se guarda en el almacenamiento local de tu propio navegador (con caducidad automática de 14 días) para mantener continuidad entre la portada, las páginas de servicios y <a href="/create-project/" class="inline-link">/create-project/</a>. Puedes borrarlo en cualquier momento pulsando «Reiniciar» o limpiando los datos del navegador.
+        <article class="lc-glass-panel">
+          <h2 class="pr-h2">3. Borradores en tu navegador</h2>
+          <p class="pr-p">
+            Mientras conversas con Steve o editas tu ficha sin enviar el formulario, tu borrador se guarda localmente
+            en tu navegador (con caducidad automática de 14 días) para mantener continuidad entre páginas y{" "}
+            <a href="/create-project/" class="pr-link">/create-project/</a>. Puedes borrarlo en cualquier momento
+            pulsando «Reiniciar» o limpiando los datos de tu navegador.
           </p>
         </article>
 
-        <article class="privacy-card">
-          <h2 class="heading-md">4. Procesamiento del asistente comercial (IA y modo guiado)</h2>
-          <p>
-            Cuando envías un mensaje explícitamente al asistente comercial, tu consulta y el contexto necesario de la ficha viajan a nuestro servidor para generar la respuesta. Cuando el modo IA está activo, esa solicitud se procesa mediante el proveedor de inteligencia artificial configurado (OpenAI o Google Gemini) únicamente para responder tu consulta; cuando la IA no está activa o se alcanzan límites de uso, el asistente responde en modo guiado sin llamadas al proveedor externo. Usamos una cookie técnica anónima (<code>HttpOnly</code>) para prevenir abuso y cuidar el presupuesto del asistente, sin rastreo publicitario. Te recomendamos no escribir contraseñas, datos bancarios ni información médica confidencial en el chat.
+        <article class="lc-glass-panel">
+          <h2 class="pr-h2">4. Procesamiento del asistente comercial Steve</h2>
+          <p class="pr-p">
+            Cuando envías un mensaje a Steve, tu consulta y el contexto estrictamente necesario viajan a nuestro
+            servidor para generar la respuesta. Cuando el modo IA está activo, la solicitud se procesa mediante el
+            proveedor configurado (OpenAI o Google Gemini) únicamente para responderte; cuando se alcanzan límites de
+            uso o la IA está desactivada, Steve responde en modo guiado sin llamadas al proveedor externo. Usamos una
+            cookie técnica anónima (<code>HttpOnly</code>) para prevenir abuso y proteger el presupuesto del
+            asistente, sin rastreo publicitario. No ingreses contraseñas, datos bancarios ni información médica
+            confidencial en el chat.
           </p>
         </article>
 
-        <article class="privacy-card">
-          <h2 class="heading-md">5. Consultas, corrección o eliminación</h2>
-          <p>
-            Si enviaste una solicitud comercial y deseas actualizar o eliminar tus datos de nuestros registros de contacto, escríbenos directamente a <a href={`mailto:${siteConfig.contactEmail}`} class="inline-link">{siteConfig.contactEmail}</a> indicando el correo con el que nos contactaste.
+        <article class="lc-glass-panel">
+          <h2 class="pr-h2">5. Consultas, corrección o eliminación</h2>
+          <p class="pr-p">
+            Si enviaste una solicitud comercial y deseas actualizar o eliminar tus datos de nuestros registros,
+            escríbenos a <a href={`mailto:${siteConfig.contactEmail}`} class="pr-link">{siteConfig.contactEmail}</a>{" "}
+            indicando el correo utilizado.
           </p>
         </article>
       </div>
     </div>
   </section>
-</MarketingLayout>
+</ExperienceLayout>
 
 <style>
-  .privacy-container {
-    max-inline-size: 820px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+  .pr-section {
+    padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(4rem, 8vh, 6rem);
   }
-
-  .privacy-blocks {
-    inline-size: 100%;
-    margin-block-start: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+  .pr-h2 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: #ffffff;
+    margin-bottom: 0.6rem;
   }
-
-  .privacy-card {
-    padding: 1.5rem;
-    border-radius: var(--radius-xl);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .privacy-card p {
-    font-size: var(--text-sm);
-    color: var(--ink-secondary);
+  .pr-p {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.96rem;
     line-height: 1.65;
   }
-
-  .inline-link {
-    color: var(--accent-deep);
-    font-weight: 600;
+  .pr-link {
+    color: #f6bf9a;
     text-decoration: underline;
+    font-weight: 600;
   }
 </style>

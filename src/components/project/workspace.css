@@ -1036,3 +1036,153 @@
   background: currentColor;
   opacity: 0.75;
 }
+
+
+/* ==========================================================================
+   ENIX 3.0 LIVING CANVAS PRODUCTIVITY THEME OVERRIDES (/create-project/)
+   Clean dark-obsidian productivity canvas with bounded scroll & crisp contrast
+   ========================================================================== */
+.studio-page {
+  background: #090808;
+  color: #f8f6f2;
+  font-family: var(--font-sans);
+}
+
+.studio-glow-a {
+  background: radial-gradient(circle, rgba(232, 69, 30, 0.2) 0%, rgba(246, 184, 142, 0.08) 45%, transparent 74%);
+}
+
+.studio-glow-b {
+  background: radial-gradient(circle, rgba(232, 69, 30, 0.12) 0%, rgba(255, 255, 255, 0.04) 52%, transparent 76%);
+}
+
+.studio-topbar {
+  background: rgba(16, 14, 14, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.72);
+}
+
+.studio-back-link {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.studio-back-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.studio-view-switcher {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.studio-view-tab {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.studio-view-tab[aria-selected="true"],
+.studio-view-tab.is-active {
+  background: #e8451e;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.studio-stage-card,
+.studio-chat-panel,
+.studio-brief-panel,
+.studio-send-panel,
+.brief-section-card,
+.studio-mascot-card,
+.studio-hero-banner,
+.chat-card,
+.brief-card,
+.studio-guide-card {
+  background: rgba(18, 16, 16, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f8f6f2 !important;
+  box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.78) !important;
+}
+
+.studio-page h1,
+.studio-page h2,
+.studio-page h3,
+.studio-page h4,
+.studio-page strong {
+  color: #ffffff;
+}
+
+.studio-page p,
+.studio-page label,
+.studio-page li,
+.studio-page .muted,
+.studio-page .studio-subtitle {
+  color: rgba(248, 246, 242, 0.82);
+}
+
+.studio-page input:not([type="checkbox"]):not([type="radio"]),
+.studio-page textarea,
+.studio-page select {
+  background: #0d0c0c !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.studio-page input::placeholder,
+.studio-page textarea::placeholder {
+  color: rgba(255, 255, 255, 0.52) !important;
+}
+
+.studio-chat-messages,
+.chat-messages,
+.chat-thread {
+  max-block-size: min(56dvh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.studio-bubble.is-assistant,
+.chat-msg-assistant {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f8f6f2 !important;
+}
+
+.studio-bubble.is-user,
+.chat-msg-user {
+  background: #e8451e !important;
+  color: #ffffff !important;
+}
+
+.studio-page .btn-primary,
+.studio-page .btn-accent {
+  background: #e8451e !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+.studio-page .btn-secondary {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+.studio-page .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+.studio-page .qr-panel {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.studio-page .qr-chip {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.studio-page .qr-chip:hover {
+  background: rgba(232, 69, 30, 0.25) !important;
+  border-color: #e8451e !important;
+}
