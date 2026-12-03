@@ -1,0 +1,706 @@
+/* ENIX Studio — Scroll-Choreographed Living Canvas Experience */
+
+.lc-root {
+  position: relative;
+  min-height: 100vh;
+  background: #090808;
+  color: #f6f2ea;
+  overflow-x: clip;
+  font-family: "Instrument Sans Variable", "Instrument Sans", -apple-system, sans-serif;
+}
+
+/* Fixed Fullscreen GLSL Living Shader Backdrop */
+.lc-shader-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 65% 30%, #4d190c 0%, #090808 72%);
+}
+
+/* Top Minimal Floating Navigation */
+.lc-nav {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem clamp(1.1rem, 3.5vw, 3rem);
+  background: linear-gradient(180deg, rgba(9, 8, 8, 0.86) 0%, rgba(9, 8, 8, 0) 100%);
+}
+
+.lc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #f6f2ea;
+  text-decoration: none;
+}
+
+.lc-brand-name {
+  font-family: "Syne Variable", "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  font-size: 1.05rem;
+}
+
+.lc-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.lc-nav-links a {
+  color: rgba(246, 242, 234, 0.84);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: color 160ms ease;
+}
+
+.lc-nav-links a:hover {
+  color: #ffffff;
+}
+
+.lc-pill-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  background: #e8451e;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.lc-pill-cta:hover {
+  background: #ff572e;
+  transform: translateY(-1px);
+}
+
+.lc-pill-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 242, 234, 0.28);
+  background: rgba(9, 8, 8, 0.52);
+  color: #f6f2ea;
+  font-size: 0.8rem;
+  font-family: "JetBrains Mono Variable", monospace;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.lc-pill-ghost:hover {
+  border-color: rgba(246, 242, 234, 0.72);
+  background: rgba(246, 242, 234, 0.1);
+}
+
+/* Right-edge Scroll Progress Needle */
+.lc-scroll-rail {
+  position: fixed;
+  right: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.lc-rail-track {
+  width: 2px;
+  height: 110px;
+  background: rgba(246, 242, 234, 0.18);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.lc-rail-fill {
+  width: 100%;
+  background: #e8451e;
+  transform-origin: top center;
+}
+
+.lc-rail-pct {
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: rgba(246, 242, 234, 0.72);
+  writing-mode: vertical-rl;
+}
+
+/* Main Foreground Content Layer */
+.lc-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   ACT 1 — OPENING HERO (WOW + IMMEDIATE COMMERCIAL POWER)
+   ========================================================================== */
+.lc-hero {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(5.5rem, 10vh, 7.5rem) clamp(1.25rem, 4.5vw, 4rem) clamp(2rem, 4.5vh, 3.5rem);
+  max-width: 1420px;
+  margin-inline: auto;
+}
+
+.lc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3b58e;
+  margin-bottom: 1.15rem;
+}
+
+.lc-eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e8451e;
+  box-shadow: 0 0 14px #e8451e;
+}
+
+.lc-hero-title {
+  margin: 0 0 1.15rem;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  max-width: 1120px;
+}
+
+.lc-hero-title strong {
+  display: block;
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.55rem, 5.2vw, 4.95rem);
+  color: #faf6ee;
+}
+
+.lc-hero-title em {
+  display: block;
+  font-family: "Fraunces Variable", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.7rem, 5.5vw, 5.25rem);
+  color: #f5c29b;
+}
+
+.lc-hero-lead {
+  margin: 0 0 1.65rem;
+  max-width: 60ch;
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  line-height: 1.52;
+  color: rgba(246, 242, 234, 0.86);
+}
+
+/* Live Steve Command Capsule right inside the Hero */
+.lc-steve-bar {
+  max-width: 820px;
+  background: rgba(14, 13, 13, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(246, 242, 234, 0.2);
+  border-radius: 18px;
+  padding: 0.75rem;
+  box-shadow: 0 28px 80px -22px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lc-steve-form {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lc-steve-mascot {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(232, 69, 30, 0.14);
+  border: 1px solid rgba(232, 69, 30, 0.4);
+  display: grid;
+  place-items: center;
+  padding: 3px;
+}
+
+.lc-steve-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: #faf6ee;
+  font-size: 0.98rem;
+  padding: 0.6rem 0.4rem;
+}
+
+.lc-steve-input::placeholder {
+  color: rgba(246, 242, 234, 0.56);
+}
+
+.lc-steve-input:focus {
+  outline: none;
+}
+
+.lc-steve-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(246, 242, 234, 0.12);
+}
+
+.lc-chip {
+  appearance: none;
+  border: 1px solid rgba(246, 242, 234, 0.2);
+  background: rgba(246, 242, 234, 0.05);
+  color: rgba(246, 242, 234, 0.88);
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.lc-chip:hover {
+  background: rgba(232, 69, 30, 0.24);
+  border-color: #e8451e;
+  color: #ffffff;
+}
+
+.lc-hero-foot {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(246, 242, 234, 0.14);
+}
+
+.lc-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(246, 242, 234, 0.74);
+}
+
+/* ==========================================================================
+   ACT 2 — SCROLL-SCRUBBED KINETIC MANIFESTO + EXPANDING CINEMA PORTAL
+   ========================================================================== */
+.lc-manifesto-band {
+  padding: clamp(4.5rem, 11vh, 8.5rem) 0 clamp(3rem, 7vh, 5rem);
+  overflow: hidden;
+}
+
+.lc-kinetic-ribbon {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.8rem, 8.2vw, 7.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.lc-kinetic-ribbon.is-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(246, 242, 234, 0.58);
+}
+
+.lc-portal-section {
+  padding: 0 clamp(1rem, 3vw, 2.5rem) clamp(5rem, 10vh, 8rem);
+}
+
+.lc-portal-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  height: clamp(460px, 74dvh, 780px);
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(246, 242, 234, 0.18);
+  will-change: clip-path, transform;
+}
+
+.lc-portal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.lc-portal-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 8, 8, 0.12) 0%, rgba(9, 8, 8, 0.78) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1.5rem, 4vw, 3.75rem);
+}
+
+/* ==========================================================================
+   ACT 3 — FULL-BLEED CINEMATIC CAPABILITY PLATES (MANVSMACHINE / BUILDERS CLUB)
+   ========================================================================== */
+.lc-plates-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 5vh, 4rem);
+  padding: 0 clamp(1rem, 3vw, 2.5rem) clamp(5rem, 10vh, 8.5rem);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.lc-plate {
+  position: relative;
+  min-height: clamp(500px, 76dvh, 760px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(246, 242, 234, 0.16);
+  display: grid;
+  align-items: end;
+}
+
+.lc-plate-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.lc-plate-media img {
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  transform: translateY(-8%) scale(1.06);
+  will-change: transform;
+}
+
+.lc-plate-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(9, 8, 8, 0.9) 0%,
+    rgba(9, 8, 8, 0.56) 48%,
+    rgba(9, 8, 8, 0.18) 100%
+  ),
+  linear-gradient(180deg, rgba(9, 8, 8, 0.08) 0%, rgba(9, 8, 8, 0.85) 100%);
+}
+
+.lc-plate-body {
+  position: relative;
+  z-index: 2;
+  padding: clamp(1.75rem, 4.5vw, 4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: end;
+}
+
+.lc-plate-code {
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3b58e;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.lc-plate-title {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-size: clamp(2.1rem, 4.4vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 0 0 1rem;
+  color: #faf6ee;
+}
+
+.lc-plate-copy {
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.58;
+  color: rgba(246, 242, 234, 0.86);
+  max-width: 54ch;
+  margin: 0 0 1.5rem;
+}
+
+.lc-plate-specs {
+  background: rgba(9, 8, 8, 0.64);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(246, 242, 234, 0.16);
+  border-radius: 12px;
+  padding: 1.35rem 1.5rem;
+}
+
+.lc-plate-specs ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  color: #f6f2ea;
+}
+
+.lc-plate-specs li::before {
+  content: "+ ";
+  color: #e8451e;
+  font-family: "JetBrains Mono Variable", monospace;
+}
+
+/* ==========================================================================
+   ACT 4 — DEMO-FESTIVAL-INSPIRED OPPOSING 9:16 KINETIC POSTER MARQUEE
+   ========================================================================== */
+.lc-marquee-section {
+  padding: clamp(4.5rem, 9vh, 7.5rem) 0;
+  background: #f4efe6;
+  color: #131110;
+  overflow: hidden;
+}
+
+.lc-marquee-head {
+  max-width: 1380px;
+  margin-inline: auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.lc-marquee-track {
+  display: flex;
+  gap: 1.15rem;
+  width: max-content;
+  margin-bottom: 1.15rem;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lc-marquee-track.dir-left {
+    animation: lcSlideLeft 38s linear infinite;
+  }
+  .lc-marquee-track.dir-right {
+    animation: lcSlideRight 42s linear infinite;
+  }
+  .lc-marquee-track.is-paused,
+  .lc-marquee-track:hover {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes lcSlideLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes lcSlideRight {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.lc-poster-card {
+  position: relative;
+  width: clamp(230px, 21vw, 300px);
+  aspect-ratio: 9 / 13;
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #faf6ee;
+  background: #141211;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  flex-shrink: 0;
+  transition: transform 240ms ease;
+}
+
+.lc-poster-card:hover {
+  transform: translateY(-6px) scale(1.015);
+}
+
+.lc-poster-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.62;
+  transition: transform 420ms ease, opacity 240ms ease;
+}
+
+.lc-poster-card:hover .lc-poster-bg {
+  transform: scale(1.08);
+  opacity: 0.78;
+}
+
+.lc-poster-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 12, 11, 0.55) 0%, rgba(13, 12, 11, 0.2) 45%, rgba(13, 12, 11, 0.92) 100%);
+}
+
+.lc-poster-top,
+.lc-poster-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   ACT 5 — PARTNERS ARCHITECTURAL MONOLITH
+   ========================================================================== */
+.lc-partners-monolith {
+  position: relative;
+  min-height: 82dvh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(4.5rem, 9vh, 7.5rem) clamp(1.25rem, 4.5vw, 4rem);
+}
+
+.lc-partners-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 120%;
+  object-fit: cover;
+  transform: translateY(-8%);
+  will-change: transform;
+}
+
+.lc-partners-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 9, 8, 0.88) 0%, rgba(10, 9, 8, 0.45) 60%, rgba(10, 9, 8, 0.7) 100%);
+}
+
+/* ==========================================================================
+   ACT 6 — STEVE LIVE + DIRECT INSTANT QUOTE FINALE
+   ========================================================================== */
+.lc-finale {
+  padding: clamp(4.5rem, 9vh, 7.5rem) clamp(1.25rem, 4.5vw, 4rem);
+  background: rgba(9, 8, 8, 0.92);
+  border-top: 1px solid rgba(246, 242, 234, 0.14);
+}
+
+.lc-finale-grid {
+  max-width: 1380px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: stretch;
+}
+
+.lc-direct-form-card {
+  background: rgba(24, 22, 20, 0.9);
+  border: 1px solid rgba(246, 242, 234, 0.18);
+  border-radius: 14px;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.lc-input-dark {
+  width: 100%;
+  background: #0d0c0b;
+  border: 1px solid rgba(246, 242, 234, 0.22);
+  border-radius: 8px;
+  color: #faf6ee;
+  padding: 0.78rem 0.95rem;
+  font-size: 0.95rem;
+}
+
+.lc-input-dark:focus {
+  outline: 2px solid #e8451e;
+  outline-offset: 1px;
+}
+
+@media (max-width: 960px) {
+  .lc-scroll-rail {
+    display: none;
+  }
+  .lc-plate-body,
+  .lc-finale-grid {
+    grid-template-columns: 1fr;
+  }
+  .lc-nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .lc-steve-form {
+    flex-wrap: wrap;
+  }
+  .lc-steve-form .lc-pill-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Ensure InlineContactCard buttons stay styled inside PlaygroundLayout (isolated from global.css) */
+.inline-contact-card .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.05rem;
+  border-radius: 999px;
+  border: none;
+  background: #e8451e;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.inline-contact-card .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 20, 18, 0.22);
+  background: transparent;
+  color: #161412;
+  font-size: 0.82rem;
+  cursor: pointer;
+}

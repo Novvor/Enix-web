@@ -3,6 +3,7 @@ import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg
 import { ENIX_MOOD, type ENIXMood } from "@/components/mascot/ENIXMascot";
 import QuickReplyPanel from "@/components/assistant/QuickReplyPanel";
 import InlineContactCard from "@/components/assistant/InlineContactCard";
+import "@/components/assistant/assistant.css";
 import {
   getOrInitDraft,
   makeRequestId,

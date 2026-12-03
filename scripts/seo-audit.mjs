@@ -161,7 +161,7 @@ for (const relFile of htmlFiles) {
   // Internal link check
   const hrefs = [...html.matchAll(/href="(\/[^"#?]*)"/gi)].map((m) => m[1]);
   for (const href of hrefs) {
-    if (href.startsWith("/_astro/") || href.startsWith("/brand/") || href.startsWith("/favicon") || href.startsWith("/apple-touch") || href.startsWith("/site.webmanifest") || href.startsWith("/og-")) {
+    if (href.startsWith("/_astro/") || href.startsWith("/brand/") || href.startsWith("/playground-assets/") || href.startsWith("/favicon") || href.startsWith("/apple-touch") || href.startsWith("/site.webmanifest") || href.startsWith("/og-")) {
       continue;
     }
     const normalized = href === "/" || href.endsWith("/") ? href : `${href}/`;

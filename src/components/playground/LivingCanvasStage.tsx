@@ -1,126 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
+import { ENIX_MOOD } from "@/components/mascot/ENIXMascot";
 import SteveLiveDrawer from "./SteveLiveDrawer";
-
-type ChapterId = "arrival" | "industries" | "factory" | "growth" | "partners";
-
-interface ChapterConfig {
-  id: ChapterId;
-  num: string;
-  label: string;
-  eyebrow: string;
-  headlineTop: string;
-  headlineItalic: string;
-  copy: string;
-  ctaLabel: string;
-  ctaHref: string;
-  // GLSL Shader 3-color fluid palette (normalized RGB 0..1) + light/dark ink polarity
-  cBase: [number, number, number];
-  cMid: [number, number, number];
-  cHighlight: [number, number, number];
-  ink: string;
-  inkMuted: string;
-  surfaceTint: string;
-  viscosity: number;
-}
-
-const CHAPTERS: ChapterConfig[] = [
-  {
-    id: "arrival",
-    num: "00",
-    label: "Arrival",
-    eyebrow: "ENIX STUDIO · INGENIERÍA CREATIVA & SOFTWARE DESDE CHILE",
-    headlineTop: "Everything begins",
-    headlineItalic: "with a living idea.",
-    copy: "Diseñamos e ingeniamos software a medida, experiencias digitales de estándar internacional y sistemas de crecimiento medible.",
-    ctaLabel: "Iniciar un proyecto",
-    ctaHref: "/contact/",
-    // Warm Porcelain + Liquid Vermilion Silk + Soft Sand Gold
-    cBase: [0.95, 0.92, 0.87],
-    cMid: [0.89, 0.31, 0.14],
-    cHighlight: [0.98, 0.78, 0.56],
-    ink: "#151210",
-    inkMuted: "#4C443D",
-    surfaceTint: "rgba(248, 244, 237, 0.76)",
-    viscosity: 1.0
-  },
-  {
-    id: "industries",
-    num: "01",
-    label: "Industries",
-    eyebrow: "ENIX INDUSTRIES · INDUSTRIA, MINERÍA & EDUCACIÓN",
-    headlineTop: "Tecnología que entiende",
-    headlineItalic: "la operación real.",
-    copy: "Digitalización de faenas, portales de contratistas, plataformas educativas y visualización de operaciones complejas con IA controlada.",
-    ctaLabel: "Explorar Industries",
-    ctaHref: "/solutions/",
-    // Deep Mineral Pine + Jade Current + Warm Copper Glow
-    cBase: [0.05, 0.13, 0.12],
-    cMid: [0.12, 0.44, 0.38],
-    cHighlight: [0.85, 0.47, 0.27],
-    ink: "#F6F3EC",
-    inkMuted: "rgba(246, 243, 236, 0.78)",
-    surfaceTint: "rgba(12, 29, 26, 0.68)",
-    viscosity: 0.72
-  },
-  {
-    id: "factory",
-    num: "02",
-    label: "Factory",
-    eyebrow: "ENIX FACTORY · SOFTWARE A MEDIDA, RESCATE & SPRINTS",
-    headlineTop: "Ingeniería senior",
-    headlineItalic: "sin deuda heredada.",
-    copy: "Aplicaciones web y móviles, integraciones API, rescate de proyectos detenidos y sprints con entregables verificables.",
-    ctaLabel: "Hablar con ingeniería",
-    ctaHref: "/contact/",
-    // Molten Obsidian Charcoal + Brushed Champagne Gold + Terracotta Spark
-    cBase: [0.09, 0.09, 0.1],
-    cMid: [0.34, 0.27, 0.22],
-    cHighlight: [0.91, 0.67, 0.38],
-    ink: "#F7F4EE",
-    inkMuted: "rgba(247, 244, 238, 0.76)",
-    surfaceTint: "rgba(20, 19, 21, 0.68)",
-    viscosity: 1.35
-  },
-  {
-    id: "growth",
-    num: "03",
-    label: "Growth",
-    eyebrow: "ENIX GROWTH · ADQUISICIÓN, SEO TÉCNICO, CRO & CRM",
-    headlineTop: "Crecimiento medible,",
-    headlineItalic: "cero humo creativo.",
-    copy: "Google Ads, Meta Ads, SEO técnico, optimización de conversiones, analítica y automatización comercial integrada a tu operación.",
-    ctaLabel: "Pedir Opportunity Scan",
-    ctaHref: "/contact/",
-    // Warm Editorial Ivory + Acid Lime Current + Deep Moss
-    cBase: [0.94, 0.94, 0.89],
-    cMid: [0.76, 0.92, 0.22],
-    cHighlight: [0.16, 0.41, 0.31],
-    ink: "#121714",
-    inkMuted: "#3E4A43",
-    surfaceTint: "rgba(244, 245, 236, 0.78)",
-    viscosity: 1.5
-  },
-  {
-    id: "partners",
-    num: "04",
-    label: "Partners",
-    eyebrow: "ENIX PARTNERS · MARCA BLANCA PARA AGENCIAS Y CONSULTORAS",
-    headlineTop: "Your clients.",
-    headlineItalic: "Our engineering.",
-    copy: "Operamos bajo NDA como tu brazo de ingeniería creativa, backend, WebGL e IA — respetando 100% tu relación comercial.",
-    ctaLabel: "Activar alianza Partner",
-    ctaHref: "/contact/",
-    // Deep Plum-Burgundy Silk + Warm Rose Clay + Luminous Bone
-    cBase: [0.13, 0.07, 0.1],
-    cMid: [0.68, 0.24, 0.28],
-    cHighlight: [0.96, 0.83, 0.72],
-    ink: "#FAF6F0",
-    inkMuted: "rgba(250, 246, 240, 0.8)",
-    surfaceTint: "rgba(28, 15, 21, 0.68)",
-    viscosity: 1.15
-  }
-];
+import { createEmptyBrief } from "@/lib/project/schema";
+import {
+  getOrInitDraft,
+  makeRequestId,
+  sendCommercialMessage
+} from "@/lib/project/assistant-client";
+import "./living-canvas.css";
 
 const VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -131,24 +22,19 @@ const VERTEX_SHADER = /* glsl */ `
 `;
 
 /**
- * Custom GLSL Domain-Warped Fluid Silk & Optical Interference Fragment Shader
- * ZERO BoxGeometry, ZERO floating cubes — pure procedural screen-space liquid materiality
- * responding dynamically to cursor position, velocity, and chapter chromatic transitions.
+ * Scroll-Choreographed Liquid Obsidian, Molten Vermilion & Optical Silk GLSL Shader.
+ * Reacts continuously to BOTH cursor velocity AND vertical scroll progress (0..1).
  */
 const FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
   varying vec2 vUv;
 
   uniform float uTime;
+  uniform float uScroll;
   uniform vec2 uResolution;
   uniform vec2 uPointer;
   uniform float uPointerEnergy;
-  uniform float uViscosity;
-  uniform vec3 uColorBase;
-  uniform vec3 uColorMid;
-  uniform vec3 uColorHighlight;
 
-  // Hash & 2D smooth value noise
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
   }
@@ -181,75 +67,165 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 uv = (vUv - 0.5) * aspect;
     vec2 ptr = (uPointer - 0.5) * aspect;
 
-    float t = uTime * 0.16 * uViscosity;
+    // Scroll shifts flow vertically & morphs chromatic energy
+    float t = uTime * 0.14;
+    float scrollShift = uScroll * 2.8;
 
-    // Cursor fluid ripple & attraction warp
-    float distToPtr = length(uv - ptr);
-    float ripple = exp(-distToPtr * 3.4) * (0.18 + uPointerEnergy * 0.35);
-    vec2 warpOffset = normalize(uv - ptr + vec2(0.0001)) * ripple * sin(distToPtr * 10.0 - uTime * 3.2) * 0.25;
+    float d = length(uv - ptr);
+    float ripple = exp(-d * 3.2) * (0.16 + uPointerEnergy * 0.42);
+    vec2 warp = normalize(uv - ptr + vec2(0.0001)) * ripple * sin(d * 11.0 - uTime * 3.0) * 0.22;
 
-    vec2 p = uv * 1.45 + warpOffset;
+    vec2 p = uv * 1.4 + vec2(0.0, -scrollShift * 0.45) + warp;
 
-    // Multi-pass IQ domain warping for organic silk folds
     vec2 q = vec2(
-      fbm(p + vec2(0.0, 0.0) + t * 0.45),
-      fbm(p + vec2(5.2, 1.3) - t * 0.35)
+      fbm(p + vec2(0.0, t * 0.4)),
+      fbm(p + vec2(5.2, 1.3) - vec2(t * 0.3, 0.0))
     );
-
     vec2 r = vec2(
-      fbm(p + 3.2 * q + vec2(1.7, 9.2) + t * 0.32),
-      fbm(p + 3.2 * q + vec2(8.3, 2.8) - t * 0.28)
+      fbm(p + 3.4 * q + vec2(1.7, 9.2) + t * 0.28),
+      fbm(p + 3.4 * q + vec2(8.3, 2.8) - t * 0.24)
     );
+    float f = fbm(p + 2.8 * r);
 
-    float f = fbm(p + 2.6 * r);
+    // Rich sculptural obsidian + molten vermilion-copper + pearl highlights evolving with scroll
+    vec3 obsidian = vec3(0.035, 0.032, 0.034);
+    vec3 vermilion = mix(vec3(0.84, 0.22, 0.09), vec3(0.76, 0.41, 0.18), smoothstep(0.2, 0.75, uScroll));
+    vec3 pearl = vec3(0.95, 0.82, 0.70);
 
-    // Sculpted liquid crest ridge lines
-    float crest = smoothstep(0.32, 0.86, f);
-    float silkFold = pow(clamp(length(q) * 0.72, 0.0, 1.0), 1.5);
-    float specWave = smoothstep(0.55, 0.92, sin((f * 6.5 + r.x * 3.2) - uTime * 0.5) * 0.5 + 0.5);
+    float fold = smoothstep(0.28, 0.84, f + ripple * 0.5);
+    float caustic = pow(clamp(sin((f * 7.2 + r.x * 3.8) - uTime * 0.45) * 0.5 + 0.5, 0.0, 1.0), 3.2);
 
-    // Compose rich artistic material from chapter colors
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.24, 0.78, f * 0.95 + ripple * 0.6));
-    col = mix(col, uColorHighlight, clamp(specWave * 0.42 + silkFold * 0.26 + ripple * 0.55, 0.0, 0.82));
+    vec3 col = mix(obsidian, vermilion, fold * 0.72);
+    col = mix(col, pearl, clamp(caustic * 0.34 + ripple * 0.45, 0.0, 0.65));
 
-    // Subtle analog film grain for materiality (never sterile plastic)
-    float grain = (hash(vUv * uResolution + fract(uTime)) - 0.5) * 0.028;
+    // Film grain materiality
+    float grain = (hash(vUv * uResolution + fract(uTime)) - 0.5) * 0.024;
     col += grain;
 
-    // Gentle framing vignette to keep typography crisp
-    float edge = smoothstep(1.18, 0.22, length(uv * vec2(0.75, 0.92)));
-    col = mix(uColorBase, col, 0.35 + 0.65 * edge);
+    // Gentle framing for high text legibility
+    float vig = smoothstep(1.3, 0.15, length(uv * vec2(0.7, 0.85)));
+    col *= (0.55 + 0.45 * vig);
 
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
+const PLATES = [
+  {
+    code: "01 / ENIX INDUSTRIES",
+    title: "Operaciones críticas sin fricción ni planillas.",
+    copy: "Diseñamos e implementamos plataformas sectoriales para industria, minería, contratistas y educación: donde las plantillas fracasan por desconocer el trabajo en terreno.",
+    image: "/playground-assets/plate-industries.jpg",
+    alt: "Macro escultórico industrial en titanio anodizado y acero cepillado",
+    specs: [
+      "Portales de contratistas, órdenes y trazabilidad en planta",
+      "Plataformas educativas / OTEC y admisión automatizada",
+      "Integración con ERP, sistemas legados e IA supervisada"
+    ],
+    primaryLabel: "Cotizar proyecto industrial",
+    primaryHref: "#contacto-directo",
+    secondaryLabel: "Probar demo de pedidos →",
+    secondaryHref: "/demos/order-management/"
+  },
+  {
+    code: "02 / ENIX FACTORY",
+    title: "Tu fábrica de software senior bajo demanda.",
+    copy: "Construimos software a medida, aplicaciones web y móviles, integraciones API críticas y ejecutamos ENIX Rescue cuando un proveedor anterior dejó tu proyecto detenido.",
+    image: "/playground-assets/plate-factory.jpg",
+    alt: "Escultura arquitectónica de vidrio ahumado, cerámica y refracción óptica bermellón",
+    specs: [
+      "Software a medida y arquitectura lista para escalar",
+      "Rescate técnico y modernización de plataformas lentas",
+      "Sprints acotados con entregables verificables cada semana"
+    ],
+    primaryLabel: "Hablar con ingeniería",
+    primaryHref: "#contacto-directo",
+    secondaryLabel: "Estructurar con Steve →",
+    secondaryHref: "#steve-live"
+  },
+  {
+    code: "03 / ENIX GROWTH",
+    title: "Captación medible y ventas. Cero humo.",
+    copy: "Conectamos Google Ads, Meta Ads, SEO técnico de alto rendimiento, landing pages de conversión y CRM en un sistema orientado a reuniones y facturación trazable.",
+    image: "/playground-assets/plate-growth.jpg",
+    alt: "Ondas escultóricas laqueadas en bermellón y marfil sobre negro carbón",
+    specs: [
+      "Google Ads y Meta Ads enfocados en intención de compra",
+      "SEO técnico, Core Web Vitals y arquitectura indexable",
+      "Automatización comercial y ENIX Opportunity Scan"
+    ],
+    primaryLabel: "Pedir Opportunity Scan",
+    primaryHref: "#contacto-directo",
+    secondaryLabel: "Ver soluciones Growth →",
+    secondaryHref: "/marketing/"
+  },
+  {
+    code: "04 / ENIX EXPERIENCES",
+    title: "Experiencias WebGL que imponen autoridad.",
+    copy: "Creamos sitios inmersivos, configuradores 3D, showrooms digitales y visualización interactiva de maquinaria para marcas que no pueden permitirse parecer una más.",
+    image: "/playground-assets/plate-experiences.jpg",
+    alt: "Onda escultórica vertical en vidrio ahumado y cromo líquido con cáusticas cobre",
+    specs: [
+      "Creative coding en Astro, Three.js, GLSL y GSAP",
+      "Configuradores interactivos de productos y catálogos 3D",
+      "Rendimiento real en móvil, SEO intacto y accesibilidad"
+    ],
+    primaryLabel: "Cotizar experiencia inmersiva",
+    primaryHref: "#contacto-directo",
+    secondaryLabel: "Probar simulaciones →",
+    secondaryHref: "/demos/"
+  }
+];
+
+const TOP_POSTERS = [
+  { tag: "SPRINT 01", title: "Discovery Sprint", sub: "Arquitectura, alcance y plan V1 claro", img: "/playground-assets/plate-factory.jpg", href: "#contacto-directo" },
+  { tag: "SPRINT 02", title: "AI Sprint", sub: "Asistentes y automatización con control real", img: "/playground-assets/plate-experiences.jpg", href: "#steve-live" },
+  { tag: "SPRINT 03", title: "Engineering Sprint", sub: "Destrabamos módulos e integraciones críticas", img: "/playground-assets/plate-industries.jpg", href: "#contacto-directo" },
+  { tag: "SPRINT 04", title: "Growth & CRO", sub: "Landing de conversión + Ads + CRM", img: "/playground-assets/plate-growth.jpg", href: "#contacto-directo" },
+  { tag: "INTERVENCIÓN", title: "ENIX Rescue", sub: "Recuperamos proyectos detenidos o lentos", img: "/playground-assets/plate-partners.jpg", href: "#contacto-directo" }
+];
+
+const BOTTOM_POSTERS = [
+  { tag: "DEMO EN VIVO", title: "Agenda & Reservas", sub: "Flujo interactivo comercial sin fricción", img: "/playground-assets/plate-growth.jpg", href: "/demos/bookings/" },
+  { tag: "DEMO EN VIVO", title: "Pedidos Multi-Área", sub: "Ventas, bodega, logística y entrega", img: "/playground-assets/plate-industries.jpg", href: "/demos/order-management/" },
+  { tag: "DEMO EN VIVO", title: "Automatización B2B", sub: "Clasificación IA con aprobación humana", img: "/playground-assets/plate-factory.jpg", href: "/demos/automation/" },
+  { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y ventas", img: "/playground-assets/plate-partners.jpg", href: "#contacto-directo" },
+  { tag: "B2B AGENCIAS", title: "ENIX Partners", sub: "Ingeniería marca blanca bajo NDA", img: "/playground-assets/plate-experiences.jpg", href: "#partners" }
+];
+
 export default function LivingCanvasStage() {
-  const canvasHostRef = useRef<HTMLDivElement | null>(null);
-  const [chapterId, setChapterId] = useState<ChapterId>("arrival");
-  const [paused, setPaused] = useState(false);
-  const [webglFallback, setWebglFallback] = useState(false);
-  const [pointerSkew, setPointerSkew] = useState(0);
-  const chapterRef = useRef<ChapterConfig>(CHAPTERS[0]);
+  const shaderHostRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const scrollProgressRef = useRef(0);
   const pausedRef = useRef(false);
 
-  const chapter = CHAPTERS.find((c) => c.id === chapterId) || CHAPTERS[0];
+  const [paused, setPaused] = useState(false);
+  const [marqueePaused, setMarqueePaused] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
 
-  useEffect(() => {
-    chapterRef.current = chapter;
-  }, [chapter]);
+  // Hero Steve Command Bar state (sends straight to real Steve engine & scrolls to live thread!)
+  const [heroPrompt, setHeroPrompt] = useState("");
+  const [heroSending, setHeroSending] = useState(false);
+
+  // Direct Instant Quote Form state (wired to real /api/project-submit/)
+  const [leadName, setLeadName] = useState("");
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadArea, setLeadArea] = useState("Software a medida / Factory");
+  const [leadNotes, setLeadNotes] = useState("");
+  const [leadHp, setLeadHp] = useState("");
+  const [leadStatus, setLeadStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [leadMsg, setLeadMsg] = useState("");
 
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
 
+  // 1. Mount Persistent Fullscreen GLSL Fluid Shader synced with scroll + pointer
   useEffect(() => {
-    const host = canvasHostRef.current;
+    const host = shaderHostRef.current;
     if (!host) return;
 
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setPaused(true);
       pausedRef.current = true;
@@ -259,27 +235,21 @@ export default function LivingCanvasStage() {
     try {
       renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
     } catch {
-      setWebglFallback(true);
       return;
     }
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    const initChap = chapterRef.current;
     const uniforms = {
-      uTime: { value: 1.5 },
-      uResolution: { value: new THREE.Vector2(host.clientWidth || 1280, host.clientHeight || 800) },
-      uPointer: { value: new THREE.Vector2(0.55, 0.52) },
-      uPointerEnergy: { value: 0.15 },
-      uViscosity: { value: initChap.viscosity },
-      uColorBase: { value: new THREE.Color(...initChap.cBase) },
-      uColorMid: { value: new THREE.Color(...initChap.cMid) },
-      uColorHighlight: { value: new THREE.Color(...initChap.cHighlight) }
+      uTime: { value: 1.8 },
+      uScroll: { value: 0 },
+      uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      uPointer: { value: new THREE.Vector2(0.62, 0.56) },
+      uPointerEnergy: { value: 0.14 }
     };
 
     const geo = new THREE.BufferGeometry();
-    // Single fullscreen triangle (fastest GPU pass, 0 BoxGeometry!)
     geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
     geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
 
@@ -291,9 +261,7 @@ export default function LivingCanvasStage() {
       depthTest: false
     });
 
-    const mesh = new THREE.Mesh(geo, mat);
-    scene.add(mesh);
-
+    scene.add(new THREE.Mesh(geo, mat));
     const canvas = renderer.domElement;
     canvas.style.width = "100%";
     canvas.style.height = "100%";
@@ -301,76 +269,63 @@ export default function LivingCanvasStage() {
     canvas.setAttribute("aria-hidden", "true");
     host.appendChild(canvas);
 
-    const setSize = () => {
-      if (!renderer || !host) return;
-      const w = host.clientWidth || window.innerWidth;
-      const h = host.clientHeight || window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.25 : 1.75);
+    const resize = () => {
+      if (!renderer) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.2 : 1.65);
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       uniforms.uResolution.value.set(w * dpr, h * dpr);
     };
-    setSize();
+    resize();
 
-    const targetPtr = new THREE.Vector2(0.55, 0.52);
-    let energy = 0.15;
+    const targetPtr = new THREE.Vector2(0.62, 0.56);
+    let energy = 0.14;
 
-    const onPointerMove = (e: PointerEvent) => {
-      const w = window.innerWidth || 1;
-      const h = window.innerHeight || 1;
-      const nx = e.clientX / w;
-      const ny = 1 - e.clientY / h;
-      const dx = nx - targetPtr.x;
-      const dy = ny - targetPtr.y;
-      energy = Math.min(1.4, energy + Math.hypot(dx, dy) * 5.2);
+    const onPointer = (e: PointerEvent) => {
+      const nx = e.clientX / Math.max(window.innerWidth, 1);
+      const ny = 1 - e.clientY / Math.max(window.innerHeight, 1);
+      energy = Math.min(1.5, energy + Math.hypot(nx - targetPtr.x, ny - targetPtr.y) * 5.0);
       targetPtr.set(nx, ny);
-      if (!pausedRef.current) {
-        setPointerSkew(Number(((nx - 0.5) * -4).toFixed(2)));
-      }
     };
 
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("resize", setSize);
+    const onScroll = () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      scrollProgressRef.current = progress;
+      setScrollPct(Math.round(progress * 100));
+    };
 
-    const targetBase = new THREE.Color();
-    const targetMid = new THREE.Color();
-    const targetHigh = new THREE.Color();
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", resize);
 
     let rafId: number | null = null;
     let last = performance.now();
 
-    const renderFrame = (now: number) => {
+    const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
-      const c = chapterRef.current;
-      targetBase.setRGB(...c.cBase);
-      targetMid.setRGB(...c.cMid);
-      targetHigh.setRGB(...c.cHighlight);
-
-      const colorLerp = Math.min(1, dt * 3.4);
-      uniforms.uColorBase.value.lerp(targetBase, colorLerp);
-      uniforms.uColorMid.value.lerp(targetMid, colorLerp);
-      uniforms.uColorHighlight.value.lerp(targetHigh, colorLerp);
-      uniforms.uViscosity.value += (c.viscosity - uniforms.uViscosity.value) * colorLerp;
-
+      uniforms.uScroll.value += (scrollProgressRef.current - uniforms.uScroll.value) * Math.min(1, dt * 6);
       if (!pausedRef.current && !document.hidden) {
         uniforms.uTime.value += dt;
-        uniforms.uPointer.value.lerp(targetPtr, Math.min(1, dt * 5.5));
-        energy *= Math.pow(0.25, dt);
+        uniforms.uPointer.value.lerp(targetPtr, Math.min(1, dt * 5));
+        energy *= Math.pow(0.28, dt);
         uniforms.uPointerEnergy.value = energy;
       }
 
       renderer?.render(scene, camera);
-      rafId = requestAnimationFrame(renderFrame);
+      rafId = requestAnimationFrame(tick);
     };
-
-    rafId = requestAnimationFrame(renderFrame);
+    rafId = requestAnimationFrame(tick);
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("resize", setSize);
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", resize);
       geo.dispose();
       mat.dispose();
       renderer?.dispose();
@@ -378,291 +333,527 @@ export default function LivingCanvasStage() {
     };
   }, []);
 
-  return (
-    <div
-      style={{
-        position: "relative",
-        minHeight: "100dvh",
-        width: "100%",
-        overflow: "hidden",
-        color: chapter.ink,
-        background: `rgb(${chapter.cBase.map((v) => Math.round(v * 255)).join(",")})`,
-        transition: "color 420ms ease"
-      }}
-    >
-      {/* Full-bleed GLSL Liquid Silk Shader Canvas */}
-      <div
-        ref={canvasHostRef}
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 0,
-          background: webglFallback
-            ? `radial-gradient(circle at 65% 35%, rgb(${chapter.cMid.map((v) => Math.round(v * 255)).join(",")}), rgb(${chapter.cBase.map((v) => Math.round(v * 255)).join(",")}))`
-            : undefined
-        }}
-      />
+  // 2. GSAP ScrollTrigger Choreography (Scrubbed Ribbons, Expanding Cinema Portal, Plate Parallax)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      {/* Living Composition Shell (Content lives INSIDE the full-bleed canvas — zero boxed layout!) */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 2,
-          minHeight: "100dvh",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "clamp(1.1rem, 2.8vw, 2.25rem) clamp(1.2rem, 3.8vw, 3.25rem)"
-        }}
-      >
-        {/* Top Hairline Floating Rail */}
-        <header
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            paddingBottom: "0.9rem",
-            borderBottom: `1px solid ${chapter.ink}26`
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            {/* Applied Identity ID-02: The Liquid Nexus */}
-            <svg viewBox="0 0 120 120" width="32" height="32" fill="none" aria-hidden="true">
-              <path
-                d="M22 86C14 60 28 24 62 20C88 17 104 34 98 54C93 70 72 72 60 62C47 51 55 34 73 37C51 39 39 58 46 77C53 96 81 102 100 84C92 104 62 112 38 100C30 96 25 91 22 86Z"
-                fill="currentColor"
-              />
-              <circle cx="80" cy="48" r="10" fill={chapter.id === "arrival" ? "#E33D19" : "currentColor"} />
-            </svg>
-            <span style={{ fontFamily: "'Bricolage Grotesque Variable', sans-serif", fontWeight: 800, letterSpacing: "0.14em", fontSize: "1rem" }}>
-              ENIX
-            </span>
-            <a
-              href="/playground/"
-              style={{
-                fontFamily: "'JetBrains Mono Variable', monospace",
-                fontSize: "0.7rem",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: chapter.inkMuted,
-                textDecoration: "none",
-                borderLeft: `1px solid ${chapter.ink}30`,
-                paddingLeft: "0.75rem"
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      // Opposing horizontal kinetic typography ribbons scrubbed by scroll
+      gsap.fromTo(
+        ".lc-ribbon-1",
+        { xPercent: -8 },
+        {
+          xPercent: 8,
+          ease: "none",
+          scrollTrigger: { trigger: ".lc-manifesto-band", start: "top bottom", end: "bottom top", scrub: 1 }
+        }
+      );
+      gsap.fromTo(
+        ".lc-ribbon-2",
+        { xPercent: 8 },
+        {
+          xPercent: -10,
+          ease: "none",
+          scrollTrigger: { trigger: ".lc-manifesto-band", start: "top bottom", end: "bottom top", scrub: 1 }
+        }
+      );
+
+      // Expanding Cinema Portal reveal
+      gsap.fromTo(
+        ".lc-portal-frame",
+        { clipPath: "inset(9% 7% round 26px)", scale: 0.94 },
+        {
+          clipPath: "inset(0% 0% round 16px)",
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: ".lc-portal-section", start: "top 85%", end: "top 18%", scrub: 1 }
+        }
+      );
+
+      // Smooth inner parallax on each full-bleed art plate
+      gsap.utils.toArray<HTMLElement>(".lc-plate").forEach((plate) => {
+        const img = plate.querySelector("img");
+        if (!img) return;
+        gsap.fromTo(
+          img,
+          { yPercent: -8, scale: 1.12 },
+          {
+            yPercent: 6,
+            scale: 1.0,
+            ease: "none",
+            scrollTrigger: { trigger: plate, start: "top bottom", end: "bottom top", scrub: true }
+          }
+        );
+      });
+
+      // Partners monolith parallax
+      gsap.fromTo(
+        ".lc-partners-bg",
+        { yPercent: -10, scale: 1.1 },
+        {
+          yPercent: 6,
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: ".lc-partners-monolith", start: "top bottom", end: "bottom top", scrub: true }
+        }
+      );
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const triggerHeroSteve = async (text: string) => {
+    const clean = text.trim();
+    if (!clean || heroSending) return;
+    setHeroSending(true);
+    try {
+      await sendCommercialMessage({
+        text: clean,
+        pageId: "/playground/living-canvas/",
+        currentDraft: getOrInitDraft(),
+        requestId: makeRequestId()
+      });
+      setHeroPrompt("");
+      document.getElementById("steve-live")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } finally {
+      setHeroSending(false);
+    }
+  };
+
+  const handleDirectQuote = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (leadStatus === "sending") return;
+    const cleanEmail = leadEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setLeadStatus("error");
+      setLeadMsg("Ingresa un correo electrónico válido para responderte.");
+      return;
+    }
+
+    setLeadStatus("sending");
+    setLeadMsg("");
+    try {
+      const brief = createEmptyBrief();
+      brief.title = `[ENIX 3.0 · ${leadArea}] ${leadName.trim() || "Consulta directa"}`;
+      brief.idea = leadNotes.trim() || `Consulta comercial sobre ${leadArea}`;
+      brief.goal = leadArea;
+
+      const res = await fetch("/api/project-submit/", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          quickContact: true,
+          sourcePage: "/playground/living-canvas/",
+          idempotencyKey: `lc-${cleanEmail.toLowerCase()}-${Date.now().toString(36)}`,
+          website: leadHp,
+          contact: { name: leadName.trim() || "Visitante web", email: cleanEmail },
+          brief,
+          notes: `Área: ${leadArea}\n${leadNotes.trim()}`
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setLeadStatus("error");
+        setLeadMsg(data.message || "En local no hay envío real configurado. En producción recibimos tu solicitud por Resend o escribe a hello@enix.studio.");
+        return;
+      }
+      setLeadStatus("ok");
+      setLeadMsg(`Solicitud recibida (${data.referenceId || "confirmada"}). Te contactaremos pronto.`);
+    } catch {
+      setLeadStatus("error");
+      setLeadMsg("Error de conexión. Puedes escribir directamente a hello@enix.studio.");
+    }
+  };
+
+  return (
+    <div ref={rootRef} className="lc-root">
+      {/* Persistent Fullscreen GLSL Living Canvas */}
+      <div ref={shaderHostRef} className="lc-shader-bg" />
+
+      {/* Minimal Floating Top Navigation */}
+      <header className="lc-nav">
+        <a href="/playground/" className="lc-brand">
+          <svg viewBox="0 0 120 120" width="30" height="30" fill="none" aria-hidden="true">
+            <path
+              d="M22 86C14 60 28 24 62 20C88 17 104 34 98 54C93 70 72 72 60 62C47 51 55 34 73 37C51 39 39 58 46 77C53 96 81 102 100 84C92 104 62 112 38 100C30 96 25 91 22 86Z"
+              fill="#FAF6EE"
+            />
+            <circle cx="80" cy="48" r="10" fill="#E8451E" />
+          </svg>
+          <span className="lc-brand-name">ENIX</span>
+        </a>
+
+        <nav className="lc-nav-links" aria-label="Secciones principales">
+          <a href="#disciplinas">Disciplinas</a>
+          <a href="#sprints-wall">Sprints & Demos</a>
+          <a href="#partners">Partners</a>
+          <a href="#steve-live">Steve</a>
+          <a href="/playground/identity/">Identidades</a>
+        </nav>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
+          <button
+            type="button"
+            className="lc-pill-ghost"
+            onClick={() => setPaused((v) => !v)}
+            aria-label={paused ? "Reanudar fondo fluido" : "Pausar fondo fluido"}
+          >
+            {paused ? "▶" : "❚❚"}
+          </button>
+          <a href="#contacto-directo" className="lc-pill-cta">
+            Cotizar proyecto →
+          </a>
+        </div>
+      </header>
+
+      {/* Scroll Progress Needle */}
+      <aside className="lc-scroll-rail" aria-hidden="true">
+        <div className="lc-rail-track">
+          <div className="lc-rail-fill" style={{ height: `${Math.max(8, scrollPct)}%` }} />
+        </div>
+        <span className="lc-rail-pct">{String(scrollPct).padStart(2, "0")}%</span>
+      </aside>
+
+      <main className="lc-content">
+        {/* =================================================================
+            ACT 1 — OPENING HERO (CINEMA WOW + LIVE STEVE COMMAND BAR)
+           ================================================================= */}
+        <section className="lc-hero">
+          <span className="lc-eyebrow">
+            <span className="lc-eyebrow-dot" aria-hidden="true" />
+            ESTUDIO INTERNACIONAL · INGENIERÍA CREATIVA, SOFTWARE Y CRECIMIENTO
+          </span>
+
+          <h1 className="lc-hero-title">
+            <strong>Diseño, software e IA</strong>
+            <em>para liderar tu industria.</em>
+          </h1>
+
+          <p className="lc-hero-lead">
+            Construimos plataformas a medida, experiencias digitales memorables y sistemas de adquisición que generan oportunidades reales — desde Chile para empresas y agencias exigentes.
+          </p>
+
+          {/* Interactive Steve Command Bar right in the Hero */}
+          <div className="lc-steve-bar">
+            <form
+              className="lc-steve-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void triggerHeroSteve(heroPrompt);
               }}
             >
-              ← Playground · Concepto A
-            </a>
+              <div className="lc-steve-mascot" aria-hidden="true">
+                <EnixMascotAnimatedSvg mood={heroSending ? ENIX_MOOD.thinking : ENIX_MOOD.idle} />
+              </div>
+              <input
+                type="text"
+                className="lc-steve-input"
+                value={heroPrompt}
+                onChange={(e) => setHeroPrompt(e.target.value)}
+                placeholder="Cuéntale a Steve qué quieres construir, rescatar o vender más..."
+                aria-label="Cuéntale a Steve tu proyecto"
+              />
+              <button type="submit" className="lc-pill-cta" disabled={heroSending || !heroPrompt.trim()}>
+                {heroSending ? "Pensando..." : "Hablar con Steve →"}
+              </button>
+            </form>
+
+            <div className="lc-steve-chips" aria-label="Accesos rápidos comerciales">
+              <button type="button" className="lc-chip" onClick={() => void triggerHeroSteve("Quiero desarrollar software o una app a medida para mi empresa")}>
+                Software / App a medida
+              </button>
+              <button type="button" className="lc-chip" onClick={() => void triggerHeroSteve("Necesito una web de alto nivel + Google Ads y SEO para captar clientes")}>
+                Web + Captación (Growth)
+              </button>
+              <button type="button" className="lc-chip" onClick={() => void triggerHeroSteve("Tengo un proyecto detenido o lento y necesito rescate técnico")}>
+                Rescatar proyecto (Rescue)
+              </button>
+              <button type="button" className="lc-chip" onClick={() => document.getElementById("partners")?.scrollIntoView({ behavior: "smooth" })}>
+                Soy agencia / Partner NDA
+              </button>
+            </div>
           </div>
 
-          <nav aria-label="Navegación principal" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1.1rem" }}>
-            <a href="/playground/identity/" style={{ color: "inherit", textDecoration: "none", fontSize: "0.86rem", fontWeight: 500 }}>
-              Identidades
-            </a>
-            <a href="/demos/" style={{ color: "inherit", textDecoration: "none", fontSize: "0.86rem", fontWeight: 500 }}>
-              Demos
-            </a>
-            <a href="/create-project/" style={{ color: "inherit", textDecoration: "none", fontSize: "0.86rem", fontWeight: 500 }}>
-              Steve Workspace
-            </a>
-            <a
-              href="/contact/"
-              style={{
-                color: chapter.ink === "#151210" || chapter.ink === "#121714" ? "#FAF7F2" : "#151210",
-                background: chapter.ink,
-                textDecoration: "none",
-                padding: "0.45rem 0.95rem",
-                borderRadius: "999px",
-                fontSize: "0.84rem",
-                fontWeight: 600
-              }}
-            >
-              Contactar
-            </a>
+          <div className="lc-hero-foot">
+            <span className="lc-scroll-cue">↓ HAZ SCROLL PARA VIVIR LA EXPERIENCIA</span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
+              <a href="#contacto-directo" className="lc-pill-ghost">
+                Prefiero hablar directo con un humano →
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* =================================================================
+            ACT 2 — SCROLL-SCRUBBED KINETIC TYPOGRAPHY + EXPANDING PORTAL
+           ================================================================= */}
+        <section className="lc-manifesto-band" aria-label="Manifiesto de diferenciación">
+          <div className="lc-kinetic-ribbon lc-ribbon-1">
+            NO VENDEMOS PLANTILLAS — INGENIAMOS VENTAJA REAL —
+          </div>
+          <div className="lc-kinetic-ribbon lc-ribbon-2 is-outline">
+            — SOFTWARE A MEDIDA · EXPERIENCIAS WEBGL · CRECIMIENTO MEDIBLE —
+          </div>
+        </section>
+
+        <section className="lc-portal-section">
+          <div className="lc-portal-frame">
+            <img
+              src="/playground-assets/plate-experiences.jpg"
+              alt="Escultura en cromo líquido y vidrio ahumado ENIX Studio"
+              className="lc-portal-img"
+              loading="eager"
+            />
+            <div className="lc-portal-scrim">
+              <span className="lc-plate-code">POR QUÉ ENIX STUDIO</span>
+              <h2 style={{ fontFamily: "'Fraunces Variable', serif", fontSize: "clamp(1.85rem, 3.8vw, 3.35rem)", lineHeight: 1.06, margin: "0 0 1rem", maxWidth: "24ch", fontWeight: 500 }}>
+                Tu sitio y tu software deberían cerrar negocios por sí solos.
+              </h2>
+              <p style={{ margin: 0, maxWidth: "56ch", color: "rgba(246, 242, 234, 0.84)", fontSize: "1.05rem", lineHeight: 1.55 }}>
+                Unimos dirección artística de estándar internacional, ingeniería de software senior y marketing basado en datos. Sin terceros improvisados ni diseños que parecen hechos en serie.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* =================================================================
+            ACT 3 — FULL-BLEED CINEMATIC CAPABILITY PLATES (PARALLAX SCROLL)
+           ================================================================= */}
+        <section id="disciplinas" className="lc-plates-wrap">
+          {PLATES.map((plate) => (
+            <article key={plate.code} className="lc-plate">
+              <div className="lc-plate-media">
+                <img src={plate.image} alt={plate.alt} loading="lazy" />
+                <div className="lc-plate-scrim" />
+              </div>
+
+              <div className="lc-plate-body">
+                <div>
+                  <span className="lc-plate-code">{plate.code}</span>
+                  <h2 className="lc-plate-title">{plate.title}</h2>
+                  <p className="lc-plate-copy">{plate.copy}</p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
+                    <a href={plate.primaryHref} className="lc-pill-cta">
+                      {plate.primaryLabel} →
+                    </a>
+                    <a href={plate.secondaryHref} className="lc-pill-ghost">
+                      {plate.secondaryLabel}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="lc-plate-specs">
+                  <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.7rem", letterSpacing: "0.1em", color: "#f3b58e" }}>
+                    QUÉ CONSTRUIMOS Y ENTREGAMOS
+                  </span>
+                  <ul>
+                    {plate.specs.map((spec) => (
+                      <li key={spec}>{spec}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        {/* =================================================================
+            ACT 4 — DEMO-FESTIVAL-STYLE DUAL OPPOSING 9:16 MOTION POSTER WALL
+           ================================================================= */}
+        <section id="sprints-wall" className="lc-marquee-section">
+          <div className="lc-marquee-head">
+            <div>
+              <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.74rem", letterSpacing: "0.12em", color: "#E8451E", fontWeight: 700 }}>
+                SPRINTS ACOTADOS · RESCATE · SIMULACIONES EN VIVO
+              </span>
+              <h2 style={{ fontFamily: "'Bricolage Grotesque Variable', sans-serif", fontSize: "clamp(2.2rem, 4.8vw, 4.2rem)", lineHeight: 0.96, letterSpacing: "-0.04em", margin: "0.5rem 0 0" }}>
+                Empieza rápido. Prueba antes de escalar.
+              </h2>
+            </div>
             <button
               type="button"
-              onClick={() => setPaused((v) => !v)}
-              aria-label={paused ? "Reanudar lienzo fluido" : "Pausar lienzo fluido"}
+              onClick={() => setMarqueePaused((v) => !v)}
               style={{
-                background: chapter.surfaceTint,
-                color: chapter.ink,
-                border: `1px solid ${chapter.ink}35`,
-                padding: "0.4rem 0.75rem",
+                padding: "0.55rem 1rem",
                 borderRadius: "999px",
+                border: "1.5px solid #131110",
+                background: "transparent",
+                color: "#131110",
                 fontFamily: "'JetBrains Mono Variable', monospace",
-                fontSize: "0.7rem",
+                fontSize: "0.74rem",
                 cursor: "pointer"
               }}
             >
-              {paused ? "▶ Reanudar" : "❚❚ Pausar"}
+              {marqueePaused ? "▶ Reanudar galería" : "❚❚ Pausar galería"}
             </button>
-          </nav>
-        </header>
+          </div>
 
-        {/* Center-Stage Floating Artistic Typography Inside the Living Field */}
-        <main
-          style={{
-            marginBlock: "auto",
-            paddingBlock: "clamp(2.5rem, 6vh, 4.5rem)",
-            maxWidth: 1120
-          }}
-        >
-          <p
-            style={{
-              fontFamily: "'JetBrains Mono Variable', monospace",
-              fontSize: "0.76rem",
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              margin: "0 0 1.25rem",
-              color: chapter.inkMuted
-            }}
-          >
-            {chapter.num} // {chapter.eyebrow}
-          </p>
-
-          <h1
-            style={{
-              margin: 0,
-              lineHeight: 0.92,
-              letterSpacing: "-0.04em",
-              transform: paused ? "none" : `skewX(${pointerSkew}deg)`,
-              transition: "transform 220ms ease-out"
-            }}
-          >
-            <span
-              style={{
-                display: "block",
-                fontFamily: "'Bricolage Grotesque Variable', sans-serif",
-                fontWeight: 700,
-                fontSize: "clamp(2.9rem, 7.8vw, 7.2rem)"
-              }}
-            >
-              {chapter.headlineTop}
-            </span>
-            <span
-              style={{
-                display: "block",
-                fontFamily: "'Fraunces Variable', serif",
-                fontStyle: "italic",
-                fontWeight: 400,
-                fontSize: "clamp(3.1rem, 8.2vw, 7.6rem)",
-                paddingLeft: "clamp(0rem, 8vw, 7rem)"
-              }}
-            >
-              {chapter.headlineItalic}
-            </span>
-          </h1>
-
-          <div
-            style={{
-              marginTop: "clamp(1.75rem, 4vh, 2.75rem)",
-              marginLeft: "clamp(0rem, 8vw, 7rem)",
-              maxWidth: "56ch",
-              padding: "1.15rem 1.35rem",
-              background: chapter.surfaceTint,
-              backdropFilter: "blur(10px)",
-              WebkitBackdropFilter: "blur(10px)",
-              borderLeft: `2px solid ${chapter.ink}`
-            }}
-          >
-            <p style={{ margin: "0 0 1.1rem", fontSize: "clamp(1rem, 1.35vw, 1.18rem)", lineHeight: 1.55 }}>
-              {chapter.copy}
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
-              <a
-                href={chapter.ctaHref}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  padding: "0.65rem 1.25rem",
-                  background: chapter.ink,
-                  color: chapter.ink === "#151210" || chapter.ink === "#121714" ? "#FAF7F2" : "#151210",
-                  textDecoration: "none",
-                  borderRadius: "999px",
-                  fontWeight: 600,
-                  fontSize: "0.9rem"
-                }}
-              >
-                {chapter.ctaLabel} →
+          {/* Track 1: Gliding Left */}
+          <div className={`lc-marquee-track dir-left ${marqueePaused ? "is-paused" : ""}`}>
+            {[...TOP_POSTERS, ...TOP_POSTERS].map((item, i) => (
+              <a key={`top-${i}`} href={item.href} className="lc-poster-card">
+                <img src={item.img} alt="" className="lc-poster-bg" loading="lazy" />
+                <div className="lc-poster-overlay" />
+                <div className="lc-poster-top">
+                  <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.68rem", letterSpacing: "0.1em", color: "#f3b58e" }}>
+                    {item.tag}
+                  </span>
+                </div>
+                <div className="lc-poster-bottom">
+                  <strong style={{ display: "block", fontFamily: "'Bricolage Grotesque Variable', sans-serif", fontSize: "1.45rem", lineHeight: 1.05, marginBottom: "0.45rem" }}>
+                    {item.title}
+                  </strong>
+                  <span style={{ display: "block", fontSize: "0.86rem", color: "rgba(250,246,238,0.82)", lineHeight: 1.4 }}>
+                    {item.sub}
+                  </span>
+                </div>
               </a>
-              <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.72rem", color: chapter.inkMuted }}>
-                Mueve el cursor para alterar el fluido GLSL · Cambia de capítulo abajo
+            ))}
+          </div>
+
+          {/* Track 2: Gliding Right */}
+          <div className={`lc-marquee-track dir-right ${marqueePaused ? "is-paused" : ""}`}>
+            {[...BOTTOM_POSTERS, ...BOTTOM_POSTERS].map((item, i) => (
+              <a key={`bot-${i}`} href={item.href} className="lc-poster-card">
+                <img src={item.img} alt="" className="lc-poster-bg" loading="lazy" />
+                <div className="lc-poster-overlay" />
+                <div className="lc-poster-top">
+                  <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.68rem", letterSpacing: "0.1em", color: "#E8FF47" }}>
+                    {item.tag}
+                  </span>
+                </div>
+                <div className="lc-poster-bottom">
+                  <strong style={{ display: "block", fontFamily: "'Bricolage Grotesque Variable', sans-serif", fontSize: "1.45rem", lineHeight: 1.05, marginBottom: "0.45rem" }}>
+                    {item.title}
+                  </strong>
+                  <span style={{ display: "block", fontSize: "0.86rem", color: "rgba(250,246,238,0.82)", lineHeight: 1.4 }}>
+                    {item.sub}
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* =================================================================
+            ACT 5 — PARTNERS ARCHITECTURAL MONOLITH (B2B PRIORITY)
+           ================================================================= */}
+        <section id="partners" className="lc-partners-monolith">
+          <img src="/playground-assets/plate-partners.jpg" alt="Arquitectura minimalista en travertino y bronce" className="lc-partners-bg" loading="lazy" />
+          <div className="lc-partners-scrim" />
+
+          <div style={{ position: "relative", zIndex: 2, maxWidth: 1380, marginInline: "auto", width: "100%", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "2.5rem", alignItems: "end" }}>
+            <div>
+              <span className="lc-plate-code">ENIX PARTNERS · MARCA BLANCA PARA AGENCIAS Y CONSULTORAS</span>
+              <h2 style={{ margin: "0 0 1.25rem", lineHeight: 0.94, letterSpacing: "-0.04em" }}>
+                <span style={{ display: "block", fontFamily: "'Bricolage Grotesque Variable', sans-serif", fontWeight: 700, fontSize: "clamp(2.8rem, 6.2vw, 5.6rem)" }}>
+                  Your clients.
+                </span>
+                <span style={{ display: "block", fontFamily: "'Fraunces Variable', serif", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(3rem, 6.6vw, 6rem)", color: "#f3b58e" }}>
+                  Our engineering.
+                </span>
+              </h2>
+              <p style={{ margin: 0, maxWidth: "50ch", fontSize: "1.1rem", lineHeight: 1.6, color: "rgba(246, 242, 234, 0.88)" }}>
+                ¿Tienes clientes que necesitan software complejo, sitios WebGL, integraciones o rescate técnico? Ejecutamos detrás de tu marca bajo NDA estricto, protegiendo al 100% tu relación comercial.
+              </p>
+            </div>
+
+            <div className="lc-plate-specs">
+              <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.7rem", letterSpacing: "0.1em", color: "#f3b58e" }}>
+                MODELO DE COLABORACIÓN PARTNER
               </span>
+              <ul>
+                <li>Confidencialidad NDA real — nunca competimos por tus cuentas</li>
+                <li>Frontend creativo (Astro/WebGL), Backend, IA y Rescate técnico</li>
+                <li>Por proyecto cerrado o Sprints semanales sin aumentar planilla fija</li>
+              </ul>
+              <div style={{ marginTop: "1.25rem" }}>
+                <a href="#contacto-directo" className="lc-pill-cta" onClick={() => setLeadArea("Alianza Partner (Marca blanca NDA)")}>
+                  Activar alianza Partner →
+                </a>
+              </div>
             </div>
           </div>
-        </main>
+        </section>
 
-        {/* Bottom Command & Chapter Choreography Rail (Active Theory spirit + clear conversion) */}
-        <footer
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            gap: "1.25rem",
-            paddingTop: "1rem",
-            paddingBottom: "3.75rem",
-            borderTop: `1px solid ${chapter.ink}26`
-          }}
-        >
-          <div>
-            <span
-              style={{
-                display: "block",
-                fontFamily: "'JetBrains Mono Variable', monospace",
-                fontSize: "0.7rem",
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                color: chapter.inkMuted,
-                marginBottom: "0.55rem"
-              }}
-            >
-              CAMBIAR ATMÓSFERA Y DISCIPLINA EN VIVO
-            </span>
-            <div role="tablist" aria-label="Capítulos del lienzo vivo ENIX" style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
-              {CHAPTERS.map((ch) => {
-                const active = ch.id === chapterId;
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setChapterId(ch.id)}
-                    style={{
-                      padding: "0.5rem 0.9rem",
-                      borderRadius: "999px",
-                      cursor: "pointer",
-                      fontFamily: "'JetBrains Mono Variable', monospace",
-                      fontSize: "0.74rem",
-                      letterSpacing: "0.06em",
-                      textTransform: "uppercase",
-                      border: `1px solid ${active ? chapter.ink : `${chapter.ink}38`}`,
-                      background: active ? chapter.ink : chapter.surfaceTint,
-                      color: active
-                        ? chapter.ink === "#151210" || chapter.ink === "#121714"
-                          ? "#FAF7F2"
-                          : "#151210"
-                        : chapter.ink
-                    }}
-                  >
-                    {ch.num} {ch.label}
-                  </button>
-                );
-              })}
+        {/* =================================================================
+            ACT 6 — STEVE LIVE STAGE + DIRECT HUMAN QUOTE (ZERO FRICTION)
+           ================================================================= */}
+        <section id="steve-live" className="lc-finale">
+          <div style={{ maxWidth: 1380, marginInline: "auto", marginBottom: "2.5rem" }}>
+            <span className="lc-plate-code">DOS FORMAS DIRECTAS DE AVANZAR HOY</span>
+            <h2 style={{ fontFamily: "'Bricolage Grotesque Variable', sans-serif", fontSize: "clamp(2.2rem, 4.6vw, 4rem)", lineHeight: 0.98, letterSpacing: "-0.04em", margin: 0 }}>
+              Conversa con Steve o cotiza directo con el equipo.
+            </h2>
+          </div>
+
+          <div className="lc-finale-grid">
+            {/* Left: Live Embedded Steve */}
+            <div style={{ minHeight: 500, borderRadius: 14, overflow: "hidden" }}>
+              <SteveLiveDrawer theme="living" embedded={true} pageId="/playground/living-canvas/" />
             </div>
-          </div>
 
-          <div style={{ paddingRight: "clamp(0rem, 18vw, 13.5rem)", fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.74rem", color: chapter.inkMuted }}>
-            GLSL FLUID SHADER · SANTIAGO, CL · <a href="mailto:hello@enix.studio" style={{ color: "inherit" }}>hello@enix.studio</a>
-          </div>
-        </footer>
-      </div>
+            {/* Right: Instant Direct Quote Form (No AI Required!) */}
+            <form id="contacto-directo" onSubmit={handleDirectQuote} className="lc-direct-form-card" noValidate>
+              <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true">
+                <input type="text" tabIndex={-1} value={leadHp} onChange={(e) => setLeadHp(e.target.value)} />
+              </div>
+              <div>
+                <span className="lc-plate-code" style={{ marginBottom: "0.35rem" }}>CONTACTO DIRECTO HUMANO · RESPUESTA PRIORITARIA</span>
+                <h3 style={{ fontFamily: "'Bricolage Grotesque Variable', sans-serif", fontSize: "1.65rem", margin: 0 }}>
+                  Cuéntanos qué necesitas construir
+                </h3>
+              </div>
 
-      {/* Live Steve Persistent Companion (Recognizable, Interactive, Optional) */}
-      <SteveLiveDrawer theme="living" pageId="/playground/living-canvas/" triggerLabel="Pregúntale a Steve" />
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.85rem" }}>
+                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.8rem", color: "rgba(246,242,234,0.72)" }}>
+                  Tu nombre
+                  <input type="text" className="lc-input-dark" value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="Ej. Daniel" />
+                </label>
+                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.8rem", color: "rgba(246,242,234,0.72)" }}>
+                  Correo electrónico *
+                  <input type="email" required className="lc-input-dark" value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} placeholder="nombre@empresa.com" />
+                </label>
+              </div>
+
+              <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.8rem", color: "rgba(246,242,234,0.72)" }}>
+                ¿Qué tipo de proyecto buscas?
+                <select className="lc-input-dark" value={leadArea} onChange={(e) => setLeadArea(e.target.value)}>
+                  <option>Software a medida / Factory</option>
+                  <option>Industria, Minería o Educación (Industries)</option>
+                  <option>Web + Captación / Ads / SEO (Growth)</option>
+                  <option>Experiencia Creativa / WebGL (Experiences)</option>
+                  <option>Alianza Partner (Marca blanca NDA)</option>
+                  <option>Rescate técnico o Sprint acotado</option>
+                  <option>Opportunity Scan (Diagnóstico real)</option>
+                </select>
+              </label>
+
+              <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.8rem", color: "rgba(246,242,234,0.72)" }}>
+                Contexto breve (opcional)
+                <textarea rows={3} className="lc-input-dark" value={leadNotes} onChange={(e) => setLeadNotes(e.target.value)} placeholder="Objetivo, problema actual o link de tu web..." />
+              </label>
+
+              {leadMsg && (
+                <p role={leadStatus === "error" ? "alert" : "status"} style={{ margin: 0, fontSize: "0.88rem", color: leadStatus === "ok" ? "#b6f786" : "#ff9a8a" }}>
+                  {leadMsg}
+                </p>
+              )}
+
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem", marginTop: "auto" }}>
+                <button type="submit" className="lc-pill-cta" disabled={leadStatus === "sending"} style={{ padding: "0.8rem 1.6rem", fontSize: "0.94rem" }}>
+                  {leadStatus === "sending" ? "Enviando..." : "Enviar solicitud al equipo →"}
+                </button>
+                <a href="mailto:hello@enix.studio" style={{ color: "rgba(246,242,234,0.78)", fontSize: "0.84rem", fontFamily: "'JetBrains Mono Variable', monospace" }}>
+                  hello@enix.studio
+                </a>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
