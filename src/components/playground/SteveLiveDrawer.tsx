@@ -224,11 +224,12 @@ export default function SteveLiveDrawer({
 
   const panelBody = (
     <div
+      className="steve-live-panel"
       style={{
         display: "flex",
         flexDirection: "column",
-        height: embedded ? "100%" : "min(580px, 78dvh)",
-        minHeight: embedded ? 520 : undefined,
+        height: embedded ? "min(560px, 72dvh)" : "min(560px, 74dvh)",
+        maxHeight: "74dvh",
         background: palette.bg,
         color: palette.ink,
         border: `1px solid ${palette.border}`,
@@ -327,12 +328,15 @@ export default function SteveLiveDrawer({
         </div>
       </div>
 
-      {/* Messages */}
+      {/* Messages (strict bounded internal scroll — never expands or deforms the page) */}
       <div
         ref={scrollRef}
+        className="steve-live-scroll"
         style={{
           flex: 1,
+          minHeight: 0,
           overflowY: "auto",
+          overscrollBehavior: "contain",
           padding: "1.25rem",
           display: "flex",
           flexDirection: "column",
