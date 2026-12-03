@@ -3,6 +3,7 @@ import { NovvorMessagingProvider } from "./novvor-messaging-provider.ts";
 import type { ConversationProvider, SteveProviderKind } from "./types.ts";
 
 export * from "./types.ts";
+export * from "./reconcile.ts";
 export { EnixStudioProvider } from "./enix-provider.ts";
 export { NovvorMessagingProvider } from "./novvor-messaging-provider.ts";
 
@@ -37,16 +38,14 @@ export function resolveSteveProviderConfig(
 }
 
 export function createSteveProvider(
-  options: { pageId?: string; locale?: "es" | "en"; env?: Record<string, unknown> } = {}
+  options: { env?: Record<string, unknown>; fetchImpl?: typeof fetch } = {}
 ): ConversationProvider {
   const cfg = resolveSteveProviderConfig(options.env);
   if (cfg.activeKind === "novvor-messaging") {
     return new NovvorMessagingProvider({
       apiBaseUrl: cfg.novvorApiBase,
       widgetKey: cfg.novvorWidgetKey,
-      pageId: options.pageId,
-      locale: options.locale,
-      recoveryStorage: "memory"
+      fetchImpl: options.fetchImpl
     });
   }
   return new EnixStudioProvider();

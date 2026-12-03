@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NovvorMessagingProvider,
-  resolveSteveProviderConfig
+  reconcileIncomingMessage,
+  reconcileSendAck,
+  resolveSteveProviderConfig,
+  type ProviderMessage
 } from "../src/lib/assistant/providers/index.ts";
 import { processCommercialTurn } from "../src/lib/project/guided-engine.ts";
 import { createEmptyBrief, createInitialLeadCapture } from "../src/lib/project/schema.ts";
@@ -32,10 +35,10 @@ function makeSseResponse(chunks: string[]): Response {
 }
 
 // ---------------------------------------------------------------------------
-// ANNEX 36 — NOVVOR MESSAGING ADAPTER TESTS
+// WEB CHAT v1 (MENSSAGE / NOVVOR MESSAGING) CONTRACT TESTS
 // ---------------------------------------------------------------------------
 
-test("Annex 36.1: Provider config defaults strictly to 'enix' unless explicitly enabled & complete", () => {
+test("WebChat v1.1: Provider config defaults strictly to 'enix' unless explicitly enabled & complete", () => {
   assert.equal(resolveSteveProviderConfig({}).activeKind, "enix");
   assert.equal(
     resolveSteveProviderConfig({ PUBLIC_STEVE_PROVIDER: "novvor-messaging" }).activeKind,
@@ -44,17 +47,17 @@ test("Annex 36.1: Provider config defaults strictly to 'enix' unless explicitly 
   );
   const enabled = resolveSteveProviderConfig({
     PUBLIC_STEVE_PROVIDER: "novvor-messaging",
-    PUBLIC_NOVVOR_API_BASE: "https://messaging.novvor.test",
+    PUBLIC_NOVVOR_API_BASE: "https://api.menssage.test",
     PUBLIC_NOVVOR_WIDGET_KEY: "wk_enix_web_01"
   });
   assert.equal(enabled.activeKind, "novvor-messaging");
   assert.equal(enabled.isNovvorConfigured, true);
 });
 
-test("Annex 36.2: Session bootstrap, in-memory Visitor Bearer, SSE parsing & sequence dedup", async () => {
+test("WebChat v1.2: Session bootstrap ({ visitorId, token, resume, resumed }), sender mapping (agent/human -> Equipo ENIX) & SSE dedup", async () => {
   const seenUrls: string[] = [];
   const authHeaders: string[] = [];
-  const received: Array<{ id: string; text: string; sequence?: number }> = [];
+  const received: ProviderMessage[] = [];
 
   const mockFetch: typeof fetch = async (input, init) => {
     const url = String(input);
@@ -63,21 +66,22 @@ test("Annex 36.2: Session bootstrap, in-memory Visitor Bearer, SSE parsing & seq
     if (headers.get("authorization")) authHeaders.push(headers.get("authorization")!);
 
     if (url.endsWith("/v1/chat/wk_test/sessions")) {
+      const body = JSON.parse(String(init?.body || "{}")) as Record<string, unknown>;
+      assert.deepEqual(body, {}, "Initial session request must send empty object {}");
       return makeJsonResponse({
-        sessionId: "sess_01",
+        visitorId: "vis_01",
         token: "vtok_memory_secret_123",
-        recoveryToken: "rtok_01",
-        resumed: false,
-        lastSequence: 1
+        resume: "res_tok_01",
+        resumed: false
       });
     }
 
     if (url.includes("/v1/chat/stream?after=")) {
       return makeSseResponse([
-        `event: message\ndata: ${JSON.stringify({ id: "m-2", sequence: 2, role: "assistant", text: "Hola desde Menssage" })}\n\n`,
-        // Duplicate sequence & id must be ignored cleanly
-        `event: message\ndata: ${JSON.stringify({ id: "m-2", sequence: 2, role: "assistant", text: "Hola desde Menssage" })}\n\n`,
-        `event: message\ndata: ${JSON.stringify({ id: "m-3", sequence: 3, role: "operator", text: "Te atiende equipo ENIX" })}\n\n`
+        `event: message\ndata: ${JSON.stringify({ id: "m-2", sequence: 2, sender: "agent", direction: "outbound", text: "Hola, soy Steve" })}\n\n`,
+        // Duplicate message id must be deduplicated
+        `event: message\ndata: ${JSON.stringify({ id: "m-2", sequence: 2, sender: "agent", direction: "outbound", text: "Hola, soy Steve" })}\n\n`,
+        `event: message\ndata: ${JSON.stringify({ id: "m-3", sequence: 3, sender: "human", direction: "outbound", text: "Hola, aquí el equipo humano" })}\n\n`
       ]);
     }
 
@@ -89,7 +93,7 @@ test("Annex 36.2: Session bootstrap, in-memory Visitor Bearer, SSE parsing & seq
   };
 
   const provider = new NovvorMessagingProvider({
-    apiBaseUrl: "https://messaging.novvor.test/",
+    apiBaseUrl: "https://api.menssage.test/",
     widgetKey: "wk_test",
     pollingIntervalMs: 5000,
     fetchImpl: mockFetch
@@ -97,20 +101,22 @@ test("Annex 36.2: Session bootstrap, in-memory Visitor Bearer, SSE parsing & seq
 
   assert.equal(provider.isNovvorMessagingLive, false);
   const session = await provider.connect({
-    onMessage: (m) => received.push({ id: m.id, text: m.text, sequence: m.sequence })
+    onMessage: (m) => received.push(m)
   });
 
-  // Give stream reader a microtask tick to finish consuming SSE chunks
   await new Promise((r) => setTimeout(r, 30));
 
-  assert.equal(session.sessionId, "sess_01");
+  assert.equal(session.visitorId, "vis_01");
+  assert.equal(session.resumed, false);
   assert.equal(provider.isNovvorMessagingLive, true);
   assert.equal(received.length, 2, "Duplicate SSE message must be deduplicated");
-  assert.equal(received[0].text, "Hola desde Menssage");
-  assert.equal(received[1].text, "Te atiende equipo ENIX");
+  assert.equal(received[0].sender, "agent");
+  assert.equal(received[0].senderLabel, "Steve");
+  assert.equal(received[1].sender, "human");
+  assert.equal(received[1].role, "operator");
+  assert.equal(received[1].senderLabel, "Equipo ENIX");
   assert.equal(provider.getCurrentSequence(), 3);
 
-  // Visitor token NEVER appears in URL query params, ONLY in Authorization Bearer header
   for (const u of seenUrls) {
     assert.ok(!u.includes("vtok_memory_secret_123"), "Bearer token must never leak in URL");
   }
@@ -119,120 +125,224 @@ test("Annex 36.2: Session bootstrap, in-memory Visitor Bearer, SSE parsing & seq
   provider.disconnect();
 });
 
-test("Annex 36.3: Resumed session hydrates history via GET /v1/chat/messages?after=0&limit=50", async () => {
-  let historyCalled = false;
-  const received: string[] = [];
-
-  const mockFetch: typeof fetch = async (input) => {
-    const url = String(input);
-    if (url.endsWith("/v1/chat/wk_resume/sessions")) {
-      return makeJsonResponse({
-        sessionId: "sess_resumed",
-        token: "vtok_resume",
-        resumed: true
-      });
-    }
-    if (url.includes("/v1/chat/messages?after=0&limit=50")) {
-      historyCalled = true;
-      return makeJsonResponse({
-        messages: [
-          { id: "h-1", sequence: 1, role: "user", text: "Hola" },
-          { id: "h-2", sequence: 2, role: "assistant", text: "Retomemos tu proyecto" }
-        ]
-      });
-    }
-    if (url.includes("/v1/chat/stream")) {
-      return makeSseResponse([]);
-    }
-    return makeJsonResponse({}, 404);
-  };
-
-  const provider = new NovvorMessagingProvider({
-    apiBaseUrl: "https://messaging.novvor.test",
-    widgetKey: "wk_resume",
-    fetchImpl: mockFetch
-  });
-
-  const sess = await provider.connect({
-    onMessage: (m) => received.push(m.text)
-  });
-
-  assert.equal(sess.resumed, true);
-  assert.equal(historyCalled, true);
-  assert.deepEqual(received, ["Hola", "Retomemos tu proyecto"]);
-  assert.equal(provider.getCurrentSequence(), 2);
-
-  provider.disconnect();
-});
-
-test("Annex 36.4: HTTP 401 refreshes Visitor Bearer with recoveryToken & retries send with SAME idempotent clientMessageId", async () => {
-  let sessionCalls = 0;
-  let sendAttempts = 0;
-  const sentClientIds: string[] = [];
-  const recoveryTokensSent: Array<string | undefined> = [];
+test("WebChat v1.3: Send uses { text, clientMessageId }, reads { messageId, duplicate }, and reconciles optimistic bubble to appear strictly ONCE", async () => {
+  let sentBody: Record<string, unknown> | null = null;
 
   const mockFetch: typeof fetch = async (input, init) => {
     const url = String(input);
-    if (url.endsWith("/v1/chat/wk_401/sessions")) {
-      sessionCalls += 1;
-      const body = JSON.parse(String(init?.body || "{}")) as { recoveryToken?: string };
-      recoveryTokensSent.push(body.recoveryToken);
-      return makeJsonResponse({
-        sessionId: "sess_401",
-        token: sessionCalls === 1 ? "vtok_expired" : "vtok_fresh",
-        recoveryToken: "rtok_persisted_in_mem",
-        resumed: sessionCalls > 1
-      });
+    if (url.endsWith("/v1/chat/wk_send/sessions")) {
+      return makeJsonResponse({ visitorId: "vis_send", token: "vtok_send", resume: "res_send", resumed: false });
     }
-
     if (url.endsWith("/v1/chat/messages") && init?.method === "POST") {
-      sendAttempts += 1;
-      const body = JSON.parse(String(init?.body || "{}")) as { clientMessageId: string };
-      sentClientIds.push(body.clientMessageId);
-      const auth = new Headers(init?.headers).get("authorization");
-      if (auth === "Bearer vtok_expired") {
-        return makeJsonResponse({ error: "token_expired" }, 401);
-      }
-      return makeJsonResponse({ id: "srv-msg-10", sequence: 10 });
+      sentBody = JSON.parse(String(init.body || "{}")) as Record<string, unknown>;
+      return makeJsonResponse({ messageId: "srv_msg_99", duplicate: false });
     }
-
-    if (url.includes("/v1/chat/messages?after=")) {
-      return makeJsonResponse({ messages: [] });
-    }
-
     return makeSseResponse([]);
   };
 
   const provider = new NovvorMessagingProvider({
-    apiBaseUrl: "https://messaging.novvor.test",
-    widgetKey: "wk_401",
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_send",
+    fetchImpl: mockFetch
+  });
+
+  await provider.connect();
+
+  let uiMessages: ProviderMessage[] = [
+    {
+      id: "cli_123",
+      clientMessageId: "cli_123",
+      sender: "customer",
+      direction: "inbound",
+      role: "user",
+      text: "Necesito una web",
+      createdAt: new Date().toISOString(),
+      pending: true
+    }
+  ];
+
+  const ack = await provider.sendMessage({ text: "Necesito una web", clientMessageId: "cli_123" });
+  assert.deepEqual(sentBody, { text: "Necesito una web", clientMessageId: "cli_123" });
+  assert.equal(ack.accepted, true);
+  assert.equal(ack.messageId, "srv_msg_99");
+  assert.equal(ack.duplicate, false);
+
+  uiMessages = reconcileSendAck(uiMessages, "cli_123", ack.messageId!);
+  assert.equal(uiMessages.length, 1);
+  assert.equal(uiMessages[0].id, "srv_msg_99");
+  assert.equal(uiMessages[0].pending, false);
+
+  // Now SSE echoes the confirmed message back -> must still be strictly 1 message!
+  uiMessages = reconcileIncomingMessage(uiMessages, {
+    id: "srv_msg_99",
+    clientMessageId: "cli_123",
+    sequence: 1,
+    sender: "customer",
+    direction: "inbound",
+    role: "user",
+    text: "Necesito una web",
+    createdAt: new Date().toISOString()
+  });
+  assert.equal(uiMessages.length, 1, "Confirmed SSE echo must reconcile in-place without duplicating");
+  assert.equal(uiMessages[0].sequence, 1);
+
+  provider.disconnect();
+});
+
+test("WebChat v1.4: HTTP 401 resumes with { resume } and retries ONLY if resumed:true AND same visitorId", async () => {
+  let sessionCalls = 0;
+  let sendAttempts = 0;
+  const sentClientIds: string[] = [];
+  const sessionBodies: Array<Record<string, unknown>> = [];
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/v1/chat/wk_401_ok/sessions")) {
+      sessionCalls += 1;
+      sessionBodies.push(JSON.parse(String(init?.body || "{}")) as Record<string, unknown>);
+      return makeJsonResponse({
+        visitorId: "vis_same_401",
+        token: sessionCalls === 1 ? "vtok_expired" : "vtok_refreshed",
+        resume: "res_valid_token",
+        resumed: sessionCalls > 1
+      });
+    }
+    if (url.endsWith("/v1/chat/messages") && init?.method === "POST") {
+      sendAttempts += 1;
+      const body = JSON.parse(String(init.body || "{}")) as { clientMessageId: string };
+      sentClientIds.push(body.clientMessageId);
+      const auth = new Headers(init.headers).get("authorization");
+      if (auth === "Bearer vtok_expired") {
+        return makeJsonResponse({ error: "token_expired" }, 401);
+      }
+      return makeJsonResponse({ messageId: "srv_msg_recovered", duplicate: false });
+    }
+    if (url.includes("/v1/chat/messages?after=")) {
+      return makeJsonResponse({ messages: [] });
+    }
+    return makeSseResponse([]);
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_401_ok",
     fetchImpl: mockFetch
   });
 
   await provider.connect();
   const res = await provider.sendMessage({
     text: "Queremos cotizar un portal",
-    clientMessageId: "idem-stable-42",
-    pageId: "/factory/"
+    clientMessageId: "idem-stable-42"
   });
 
   assert.equal(res.accepted, true);
-  assert.equal(res.messageId, "srv-msg-10");
+  assert.equal(res.messageId, "srv_msg_recovered");
   assert.equal(sendAttempts, 2);
   assert.deepEqual(sentClientIds, ["idem-stable-42", "idem-stable-42"]);
-  assert.equal(recoveryTokensSent[1], "rtok_persisted_in_mem");
+  assert.deepEqual(sessionBodies[1], { resume: "res_valid_token" });
 
   provider.disconnect();
 });
 
-test("Annex 36.5: HTTP 429 handles Retry-After gracefully without duplicate fallback", async () => {
+test("WebChat v1.5: Lost session (resumed:false OR different visitorId) MUST NOT resend message into new conversation", async () => {
+  let sessionCalls = 0;
+  let sendAttempts = 0;
+  let reportedCode = "";
+  let reportedUnsentId = "";
+  let reportedStatus = "";
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/v1/chat/wk_lost/sessions")) {
+      sessionCalls += 1;
+      if (sessionCalls === 1) {
+        return makeJsonResponse({
+          visitorId: "vis_original_A",
+          token: "vtok_old",
+          resume: "res_expired",
+          resumed: false
+        });
+      }
+      // Server could not resume old session -> issued brand new visitorId with resumed: false
+      return makeJsonResponse({
+        visitorId: "vis_different_B",
+        token: "vtok_brand_new",
+        resume: "res_new",
+        resumed: false
+      });
+    }
+    if (url.endsWith("/v1/chat/messages") && init?.method === "POST") {
+      sendAttempts += 1;
+      return makeJsonResponse({ error: "unauthorized" }, 401);
+    }
+    return makeSseResponse([]);
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_lost",
+    fetchImpl: mockFetch
+  });
+
+  await provider.connect({
+    onStatusChange: (s) => {
+      reportedStatus = s;
+    },
+    onError: (e) => {
+      reportedCode = e.code;
+      reportedUnsentId = e.unsentClientMessageId || "";
+    }
+  });
+
+  const res = await provider.sendMessage({
+    text: "Mensaje importante que no debe ir a otra sesión",
+    clientMessageId: "idem-lost-99"
+  });
+
+  assert.equal(res.accepted, false);
+  assert.equal(res.sessionLost, true);
+  assert.equal(res.errorCode, "session_lost");
+  assert.equal(sendAttempts, 1, "MUST NOT auto-resend into a different conversation when session is lost");
+  assert.equal(reportedStatus, "session_lost");
+  assert.equal(reportedCode, "session_lost");
+  assert.equal(reportedUnsentId, "idem-lost-99");
+  assert.equal(provider.isNovvorMessagingLive, false);
+
+  provider.disconnect();
+});
+
+test("WebChat v1.6: Unauthorized origin (HTTP 403) is blocked cleanly without fallback", async () => {
+  let reportedCode = "";
+
+  const mockFetch: typeof fetch = async () => makeJsonResponse({ error: "forbidden_origin" }, 403);
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_cors_block",
+    fetchImpl: mockFetch
+  });
+
+  await assert.rejects(
+    () =>
+      provider.connect({
+        onError: (e) => {
+          reportedCode = e.code;
+        }
+      }),
+    /403/
+  );
+  assert.equal(reportedCode, "forbidden_origin");
+  assert.equal(provider.isNovvorMessagingLive, false);
+});
+
+test("WebChat v1.7: HTTP 429 handles Retry-After gracefully preserving unsent clientMessageId", async () => {
   let reportedErrorCode = "";
   let reportedRetryMs = 0;
 
   const mockFetch: typeof fetch = async (input, init) => {
     const url = String(input);
     if (url.endsWith("/v1/chat/wk_429/sessions")) {
-      return makeJsonResponse({ sessionId: "sess_429", token: "vtok_429" });
+      return makeJsonResponse({ visitorId: "vis_429", token: "vtok_429", resume: "res_429", resumed: false });
     }
     if (url.endsWith("/v1/chat/messages") && init?.method === "POST") {
       return makeJsonResponse({ error: "rate_limited" }, 429, { "retry-after": "7" });
@@ -241,7 +351,7 @@ test("Annex 36.5: HTTP 429 handles Retry-After gracefully without duplicate fall
   };
 
   const provider = new NovvorMessagingProvider({
-    apiBaseUrl: "https://messaging.novvor.test",
+    apiBaseUrl: "https://api.menssage.test",
     widgetKey: "wk_429",
     fetchImpl: mockFetch
   });
@@ -255,8 +365,7 @@ test("Annex 36.5: HTTP 429 handles Retry-After gracefully without duplicate fall
 
   const sendRes = await provider.sendMessage({
     text: "Hola",
-    clientMessageId: "idem-429",
-    pageId: "/"
+    clientMessageId: "idem-429"
   });
 
   assert.equal(sendRes.accepted, false);

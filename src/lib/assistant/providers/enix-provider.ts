@@ -10,8 +10,7 @@ import { getOrInitDraft, sendCommercialMessage } from "../../project/assistant-c
 
 /**
  * Default active ENIX Studio provider backed by /api/project-assistant/.
- * Preserves 100% of verified production behavior, server-authoritative history,
- * atomic budget limits, and local guided fallback.
+ * Preserves 100% of verified production behavior when PUBLIC_STEVE_PROVIDER !== "novvor-messaging".
  */
 export class EnixStudioProvider implements ConversationProvider {
   public readonly kind = "enix" as const;
@@ -25,7 +24,7 @@ export class EnixStudioProvider implements ConversationProvider {
     const draft = getOrInitDraft();
     return {
       provider: "enix",
-      sessionId: draft.brief.title || "enix-local-session",
+      visitorId: draft.brief.title || "enix-local-session",
       resumed: draft.messages.length > 0,
       lastSequence: draft.messages.length,
       isNovvorMessagingLive: false
@@ -37,7 +36,10 @@ export class EnixStudioProvider implements ConversationProvider {
     return draft.messages.map((m, index) => ({
       id: m.id,
       sequence: index + 1,
+      sender: m.role === "user" ? "customer" : "agent",
+      direction: m.role === "user" ? "inbound" : "outbound",
       role: m.role === "user" ? "user" : "assistant",
+      senderLabel: m.role === "user" ? undefined : "Steve",
       text: m.text,
       createdAt: m.createdAt
     }));
@@ -47,7 +49,7 @@ export class EnixStudioProvider implements ConversationProvider {
     const currentDraft = getOrInitDraft();
     const res = await sendCommercialMessage({
       text: payload.text,
-      pageId: payload.pageId,
+      pageId: payload.pageId || "/",
       currentDraft,
       requestId: payload.clientMessageId
     });
@@ -56,7 +58,10 @@ export class EnixStudioProvider implements ConversationProvider {
       ? {
           id: lastAssistant.id,
           sequence: res.draft.messages.length,
+          sender: "agent",
+          direction: "outbound",
           role: "assistant",
+          senderLabel: "Steve",
           text: lastAssistant.text,
           createdAt: lastAssistant.createdAt
         }
@@ -69,7 +74,7 @@ export class EnixStudioProvider implements ConversationProvider {
     return {
       accepted: true,
       messageId: payload.clientMessageId,
-      sequence: res.draft.messages.length,
+      duplicate: false,
       immediateReply
     };
   }

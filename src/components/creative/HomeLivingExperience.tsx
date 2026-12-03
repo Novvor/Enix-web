@@ -10,6 +10,7 @@ import {
   makeRequestId,
   sendCommercialMessage
 } from "@/lib/project/assistant-client";
+import { resolveSteveProviderConfig } from "@/lib/assistant/providers";
 import "@/components/playground/living-canvas.css";
 import { localizedHref } from "@/lib/i18n";
 
@@ -616,6 +617,13 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
   const routeToSteve = async (text: string) => {
     const clean = text.trim();
     if (!clean || heroSending) return;
+    const providerCfg = resolveSteveProviderConfig();
+    if (providerCfg.activeKind === "novvor-messaging") {
+      setHeroPrompt("");
+      document.getElementById("steve-live")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.dispatchEvent(new CustomEvent("enix:steve-send", { detail: { text: clean } }));
+      return;
+    }
     setHeroSending(true);
     try {
       await sendCommercialMessage({

@@ -1,50 +1,70 @@
 /**
- * ENIX Studio — Decoupled Conversational Provider Contract (Annex 36)
- * Keeps Steve UI completely independent of whether turns execute against
- * ENIX's audited server backend or NOVVOR Messaging Web Chat.
+ * ENIX Studio — Decoupled Conversational Provider Contract (Annex 36 / Web Chat v1)
+ * Keeps Steve UI independent of whether turns execute against ENIX's server backend
+ * or Menssage (NOVVOR Messaging) Web Chat v1.
  */
 
 export type SteveProviderKind = "enix" | "novvor-messaging";
+
+/** Real Web Chat v1 sender values. */
+export type WebChatSender = "customer" | "agent" | "human" | "system";
+export type WebChatDirection = "inbound" | "outbound";
 
 export interface ProviderMessage {
   id: string;
   clientMessageId?: string;
   sequence?: number;
+  sender: WebChatSender;
+  direction: WebChatDirection;
+  /** UI role derived from sender/direction */
   role: "user" | "assistant" | "operator" | "system";
+  /** Display label for incoming messages ("Steve" for agent, "Equipo ENIX" for human) */
+  senderLabel?: string;
   text: string;
   createdAt: string;
+  /** True while optimistic send awaits server ack */
+  pending?: boolean;
 }
 
 export interface ProviderSession {
   provider: SteveProviderKind;
-  sessionId: string;
+  visitorId: string;
   resumed: boolean;
   lastSequence: number;
-  /** True ONLY when an authenticated NOVVOR Messaging session is verified live. */
+  /** True ONLY when an authenticated Menssage Web Chat v1 session is verified live. */
   isNovvorMessagingLive: boolean;
+}
+
+export interface ProviderErrorEvent {
+  code: "rate_limited" | "session_lost" | "forbidden_origin" | "network_error" | "http_error";
+  message: string;
+  retryAfterMs?: number;
+  /** Preserved text & clientMessageId when an unconfirmed send cannot auto-retry safely. */
+  unsentText?: string;
+  unsentClientMessageId?: string;
 }
 
 export interface ProviderEventCallbacks {
   onMessage?: (message: ProviderMessage) => void;
-  onStatusChange?: (status: "idle" | "connecting" | "streaming" | "polling" | "reconnecting" | "error") => void;
-  onError?: (error: { code: string; message: string; retryAfterMs?: number }) => void;
+  onStatusChange?: (status: "idle" | "connecting" | "streaming" | "polling" | "reconnecting" | "session_lost" | "error") => void;
+  onError?: (error: ProviderErrorEvent) => void;
 }
 
 export interface SendTurnPayload {
   text: string;
   clientMessageId: string;
-  pageId: string;
-  metadata?: Record<string, string | number | boolean>;
+  pageId?: string;
 }
 
 export interface SendTurnResult {
   accepted: boolean;
   messageId?: string;
-  sequence?: number;
+  duplicate?: boolean;
   /** Immediate reply when provider responds synchronously (e.g. ENIX provider). */
   immediateReply?: ProviderMessage;
-  errorCode?: string;
+  errorCode?: ProviderErrorEvent["code"] | "not_connected";
   errorMessage?: string;
+  sessionLost?: boolean;
 }
 
 export interface ConversationProvider {
@@ -53,5 +73,7 @@ export interface ConversationProvider {
   connect(callbacks?: ProviderEventCallbacks): Promise<ProviderSession>;
   sendMessage(payload: SendTurnPayload): Promise<SendTurnResult>;
   fetchHistory(afterSequence?: number, limit?: number): Promise<ProviderMessage[]>;
+  /** Explicit user-initiated reset after a lost session (starts a fresh conversation). */
+  startNewSession?(): Promise<ProviderSession>;
   disconnect(): void;
 }

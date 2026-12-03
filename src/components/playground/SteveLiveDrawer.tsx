@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
 import { ENIX_MOOD, type ENIXMood } from "@/components/mascot/ENIXMascot";
 import QuickReplyPanel from "@/components/assistant/QuickReplyPanel";
@@ -13,6 +13,13 @@ import {
 } from "@/lib/project/assistant-client";
 import { subscribeDraftChanges } from "@/lib/project/storage";
 import type { ProjectDraft } from "@/lib/project/schema";
+import {
+  NovvorMessagingProvider,
+  reconcileIncomingMessage,
+  reconcileSendAck,
+  resolveSteveProviderConfig,
+  type ProviderMessage
+} from "@/lib/assistant/providers";
 
 interface Props {
   theme: "living" | "editorial" | "studio";
@@ -31,19 +38,28 @@ const UI = {
       "Soy agencia y busco ingeniería marca blanca (Partners)",
       "Quiero hablar directo con alguien del equipo"
     ],
-    intro: "Cuéntame qué quieres construir, rescatar o hacer crecer y te propongo un punto de partida concreto. Si prefieres que te escriba alguien del equipo, solo dímelo y te pido tus datos aquí mismo.",
+    intro:
+      "Cuéntame qué quieres construir, rescatar o hacer crecer y te propongo un punto de partida concreto. Si prefieres que te escriba alguien del equipo, solo dímelo y te pido tus datos aquí mismo.",
+    introMenssage:
+      "Cuéntame qué quieres construir, rescatar o hacer crecer. Si prefieres hablar con una persona, pídelo aquí mismo y el Equipo ENIX continuará en esta misma conversación.",
     hello: "Hola, soy",
     thinking: "Steve está pensando...",
+    connecting: "Conectando con mensajería...",
     activeAi: "Asesor comercial activo",
+    liveMenssage: "Conectado en vivo · Steve y Equipo ENIX",
     idleSub: "Cuéntame tu proyecto o pídeme conectarte con el equipo",
     keepChat: "Seguir en el chat",
     leaveData: "Dejar mis datos",
+    requestHuman: "Pedir atención humana",
+    requestHumanPrompt: "Quiero hablar con una persona del equipo de ENIX.",
     viewBrief: "Ver ficha →",
     closeAria: "Cerrar asistente Steve",
     sentTitle: "Mensaje enviado al equipo de ENIX.",
-    sentFallback: (ref: string) => `Recibimos tu solicitud${ref ? ` (Ref. ${ref})` : ""} junto al resumen de esta conversación.`,
+    sentFallback: (ref: string) =>
+      `Recibimos tu solicitud${ref ? ` (Ref. ${ref})` : ""} junto al resumen de esta conversación.`,
     connectTitle: "Te conecto con el equipo de ENIX",
-    connectSub: "Déjame tus datos y les envío tu mensaje junto al resumen de lo que conversamos directo a nuestro correo.",
+    connectSub:
+      "Déjame tus datos y les envío tu mensaje junto al resumen de lo que conversamos directo a nuestro correo.",
     name: "Tu nombre",
     email: "Tu correo electrónico *",
     emailAria: "Tu correo electrónico",
@@ -55,13 +71,22 @@ const UI = {
     placeholder: "Escríbele a Steve tu idea o pide hablar con el equipo...",
     inputAria: "Escribe tu mensaje para Steve",
     send: "Enviar",
-    signature: "Steve · ENIX Studio · Próxima integración con NOVVOR Messaging",
+    signatureEnix: "Steve · ENIX Studio · Próxima integración con NOVVOR Messaging",
+    signatureLive: "Steve · Powered by NOVVOR Messaging",
+    signatureConnecting: "Steve · ENIX Studio · Conectando con NOVVOR Messaging",
     architecture: "Arquitectura →",
     invalidEmail: "Ingresa un correo electrónico válido para poder escribirte.",
     sendError: "No pudimos procesar el mensaje. Intenta de nuevo o escríbenos a hello@enix.studio.",
     submitError: "No pudimos confirmar el envío en este entorno. Puedes escribirnos directamente a hello@enix.studio.",
-    submitOk: (name: string, ref: string) => `Listo${name ? `, ${name}` : ""}. Enviamos tu mensaje y el resumen al correo del equipo de ENIX${ref ? ` (Ref. ${ref})` : ""}.`,
-    trigger: "Hablar con Steve"
+    submitOk: (name: string, ref: string) =>
+      `Listo${name ? `, ${name}` : ""}. Enviamos tu mensaje y el resumen al correo del equipo de ENIX${ref ? ` (Ref. ${ref})` : ""}.`,
+    trigger: "Hablar con Steve",
+    sessionLostTitle: "La sesión anterior expiró",
+    sessionLostBody:
+      "No reenviamos tu mensaje automáticamente para evitar abrir otra conversación sin tu permiso. Tu texto sigue guardado en el campo de entrada.",
+    startNewSession: "Iniciar nueva conversación",
+    retrySend: "Reintentar envío",
+    sendingBubble: "Enviando..."
   },
   en: {
     starters: [
@@ -70,19 +95,28 @@ const UI = {
       "I'm an agency looking for white-label engineering (Partners)",
       "I'd like to talk directly to someone on the team"
     ],
-    intro: "Tell me what you want to build, rescue or grow and I'll propose a concrete starting point. If you'd rather hear from someone on the team, just say so and I'll take your details right here.",
+    intro:
+      "Tell me what you want to build, rescue or grow and I'll propose a concrete starting point. If you'd rather hear from someone on the team, just say so and I'll take your details right here.",
+    introMenssage:
+      "Tell me what you want to build, rescue or grow. If you prefer to talk to a person, just ask right here and Equipo ENIX will join this same conversation.",
     hello: "Hi, I'm",
     thinking: "Steve is thinking...",
+    connecting: "Connecting to messaging...",
     activeAi: "Commercial advisor active",
+    liveMenssage: "Connected live · Steve & Equipo ENIX",
     idleSub: "Tell me about your project or ask me to connect you with the team",
     keepChat: "Back to chat",
     leaveData: "Leave my details",
+    requestHuman: "Request human support",
+    requestHumanPrompt: "I'd like to talk to a person from the ENIX team.",
     viewBrief: "View brief →",
     closeAria: "Close Steve assistant",
     sentTitle: "Message sent to the ENIX team.",
-    sentFallback: (ref: string) => `We received your request${ref ? ` (Ref. ${ref})` : ""} along with a summary of this conversation.`,
+    sentFallback: (ref: string) =>
+      `We received your request${ref ? ` (Ref. ${ref})` : ""} along with a summary of this conversation.`,
     connectTitle: "Let me connect you with the ENIX team",
-    connectSub: "Leave your details and I'll send your message plus a summary of our conversation straight to our inbox.",
+    connectSub:
+      "Leave your details and I'll send your message plus a summary of our conversation straight to our inbox.",
     name: "Your name",
     email: "Your email *",
     emailAria: "Your email",
@@ -94,21 +128,25 @@ const UI = {
     placeholder: "Tell Steve your idea or ask to talk to the team...",
     inputAria: "Write your message to Steve",
     send: "Send",
-    signature: "Steve · ENIX Studio · Upcoming NOVVOR Messaging integration",
+    signatureEnix: "Steve · ENIX Studio · Upcoming NOVVOR Messaging integration",
+    signatureLive: "Steve · Powered by NOVVOR Messaging",
+    signatureConnecting: "Steve · ENIX Studio · Connecting to NOVVOR Messaging",
     architecture: "Architecture →",
     invalidEmail: "Please enter a valid email so we can reply.",
     sendError: "We couldn't process your message. Try again or email hello@enix.studio.",
     submitError: "We couldn't confirm delivery in this environment. You can email us directly at hello@enix.studio.",
-    submitOk: (name: string, ref: string) => `Done${name ? `, ${name}` : ""}. We sent your message and summary to the ENIX team${ref ? ` (Ref. ${ref})` : ""}.`,
-    trigger: "Talk to Steve"
+    submitOk: (name: string, ref: string) =>
+      `Done${name ? `, ${name}` : ""}. We sent your message and summary to the ENIX team${ref ? ` (Ref. ${ref})` : ""}.`,
+    trigger: "Talk to Steve",
+    sessionLostTitle: "Previous session expired",
+    sessionLostBody:
+      "We didn't resend your message automatically to avoid opening a separate conversation without your consent. Your text is preserved below.",
+    startNewSession: "Start new conversation",
+    retrySend: "Retry send",
+    sendingBubble: "Sending..."
   }
 } as const;
 
-/**
- * Steve — Predominant, unified commercial assistant.
- * Guides the visitor naturally AND seamlessly collects name, email, and message
- * right inside the chat whenever the visitor asks to speak with the team or wants a quote.
- */
 export default function SteveLiveDrawer({
   theme,
   initialOpen = false,
@@ -119,15 +157,19 @@ export default function SteveLiveDrawer({
 }: Props) {
   const ui = UI[lang];
   const STARTERS = ui.starters;
+
+  const providerConfig = resolveSteveProviderConfig();
+  const isMenssageMode = providerConfig.activeKind === "novvor-messaging";
+
   const [open, setOpen] = useState(initialOpen || embedded);
-  const [draft, setDraft] = useState<ProjectDraft | null>(null);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const [pendingText, setPendingText] = useState<string | null>(null);
-  const [mode, setMode] = useState<"ai" | "guided" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Seamless in-chat handoff fields (when Steve offers to send data to ENIX email)
+  // --- ENIX default provider state ---
+  const [draft, setDraft] = useState<ProjectDraft | null>(null);
+  const [pendingText, setPendingText] = useState<string | null>(null);
+  const [mode, setMode] = useState<"ai" | "guided" | null>(null);
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [contactNote, setContactNote] = useState("");
@@ -135,11 +177,22 @@ export default function SteveLiveDrawer({
   const [contactFeedback, setContactFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [forceHandoff, setForceHandoff] = useState(false);
 
+  // --- Menssage (Web Chat v1) provider state ---
+  const menssageProviderRef = useRef<NovvorMessagingProvider | null>(null);
+  const [menssageMessages, setMenssageMessages] = useState<ProviderMessage[]>([]);
+  const [menssageStatus, setMenssageStatus] = useState<
+    "idle" | "connecting" | "streaming" | "polling" | "reconnecting" | "session_lost" | "error"
+  >("idle");
+  const [menssageLive, setMenssageLive] = useState(false);
+  const [pendingRetry, setPendingRetry] = useState<{ text: string; clientMessageId: string } | null>(null);
+
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const idemKeyRef = useRef<string>(makeRequestId());
 
+  // ENIX draft subscription (only when in default ENIX mode)
   useEffect(() => {
+    if (isMenssageMode) return;
     const initial = getOrInitDraft();
     setDraft(initial);
     if (initial.leadCapture?.capturedEmail) {
@@ -152,42 +205,208 @@ export default function SteveLiveDrawer({
         setContactEmail((prev) => prev || updated.leadCapture?.capturedEmail || "");
       }
     });
-  }, []);
+  }, [isMenssageMode]);
+
+  // Menssage Web Chat v1 connection lifecycle (only when novvor-messaging is active & panel open)
+  const ensureMenssageConnected = useCallback(async (): Promise<NovvorMessagingProvider | null> => {
+    if (!isMenssageMode) return null;
+    if (menssageProviderRef.current?.isNovvorMessagingLive) {
+      return menssageProviderRef.current;
+    }
+
+    if (!menssageProviderRef.current) {
+      menssageProviderRef.current = new NovvorMessagingProvider({
+        apiBaseUrl: providerConfig.novvorApiBase,
+        widgetKey: providerConfig.novvorWidgetKey
+      });
+    }
+
+    const provider = menssageProviderRef.current;
+    setError(null);
+    setMenssageStatus("connecting");
+
+    try {
+      const session = await provider.connect({
+        onMessage: (incoming) => {
+          setMenssageMessages((prev) => reconcileIncomingMessage(prev, incoming));
+        },
+        onStatusChange: (st) => {
+          setMenssageStatus(st);
+          if (st === "session_lost" || st === "error") {
+            setMenssageLive(false);
+          }
+        },
+        onError: (err) => {
+          setError(err.message);
+          if (err.code === "session_lost") {
+            setMenssageStatus("session_lost");
+            setMenssageLive(false);
+          }
+          if (err.unsentText && err.unsentClientMessageId) {
+            setPendingRetry({ text: err.unsentText, clientMessageId: err.unsentClientMessageId });
+            setInput((prev) => prev || err.unsentText || "");
+          }
+        }
+      });
+      setMenssageLive(session.isNovvorMessagingLive);
+      return provider;
+    } catch (e) {
+      setMenssageLive(false);
+      setMenssageStatus("error");
+      const msg = e instanceof Error && e.message.includes("403")
+        ? "Origen no autorizado para conectarse al canal de mensajería."
+        : ui.sendError;
+      setError(msg);
+      return null;
+    }
+  }, [isMenssageMode, providerConfig.novvorApiBase, providerConfig.novvorWidgetKey, ui.sendError]);
+
+  useEffect(() => {
+    if (!isMenssageMode || !open) return;
+    void ensureMenssageConnected();
+    return () => {
+      menssageProviderRef.current?.disconnect();
+    };
+  }, [isMenssageMode, open, ensureMenssageConnected]);
+
+  const sendMenssageTurn = useCallback(
+    async (rawText: string, reuseClientMessageId?: string) => {
+      const text = rawText.trim();
+      if (!text || isSending) return;
+
+      if (menssageStatus === "session_lost") {
+        setError(ui.sessionLostBody);
+        return;
+      }
+
+      setError(null);
+      setIsSending(true);
+
+      const provider = await ensureMenssageConnected();
+      if (!provider) {
+        setIsSending(false);
+        return;
+      }
+
+      const clientMessageId =
+        reuseClientMessageId ||
+        (pendingRetry && pendingRetry.text === text ? pendingRetry.clientMessageId : makeRequestId());
+
+      const optimistic: ProviderMessage = {
+        id: clientMessageId,
+        clientMessageId,
+        sender: "customer",
+        direction: "inbound",
+        role: "user",
+        text,
+        createdAt: new Date().toISOString(),
+        pending: true
+      };
+
+      setInput("");
+      setMenssageMessages((prev) => {
+        const exists = prev.some((m) => m.clientMessageId === clientMessageId);
+        return exists ? prev : [...prev, optimistic];
+      });
+
+      const res = await provider.sendMessage({ text, clientMessageId, pageId });
+
+      if (res.accepted && res.messageId) {
+        setPendingRetry(null);
+        setMenssageMessages((prev) => reconcileSendAck(prev, clientMessageId, res.messageId!));
+      } else {
+        // Remove unconfirmed optimistic bubble and keep text + same clientMessageId so visitor controls retry/reset
+        setMenssageMessages((prev) => prev.filter((m) => m.clientMessageId !== clientMessageId));
+        setPendingRetry({ text, clientMessageId });
+        setInput(text);
+        if (res.sessionLost) {
+          setMenssageStatus("session_lost");
+          setMenssageLive(false);
+        }
+        setError(res.errorMessage || ui.sendError);
+      }
+
+      setIsSending(false);
+    },
+    [ensureMenssageConnected, isSending, menssageStatus, pageId, pendingRetry, ui.sendError, ui.sessionLostBody]
+  );
+
+  const handleStartNewMenssageSession = async () => {
+    const provider = menssageProviderRef.current;
+    if (!provider) return;
+    setError(null);
+    setMenssageMessages([]);
+    setPendingRetry(null);
+    setMenssageStatus("connecting");
+    try {
+      const session = await provider.startNewSession();
+      setMenssageLive(session.isNovvorMessagingLive);
+    } catch {
+      setMenssageStatus("error");
+      setMenssageLive(false);
+      setError(ui.sendError);
+    }
+  };
+
+  const sendMessage = useCallback(
+    async (rawText: string) => {
+      if (isMenssageMode) {
+        await sendMenssageTurn(rawText);
+        return;
+      }
+
+      const text = rawText.trim();
+      if (!text || isSending) return;
+      const currentDraft = draft || getOrInitDraft();
+      setError(null);
+      setInput("");
+      setPendingText(text);
+      setIsSending(true);
+      try {
+        const res = await sendCommercialMessage({
+          text,
+          pageId,
+          currentDraft,
+          requestId: makeRequestId()
+        });
+        setDraft(res.draft);
+        const lastMode = res.draft.messages[res.draft.messages.length - 1]?.mode;
+        setMode(lastMode === "ai" ? "ai" : "guided");
+        if (
+          /(hablar con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacten|dejar mis datos|quiero cotizar|quiero contratar|talk.*team|talk.*human)/i.test(
+            text
+          )
+        ) {
+          setForceHandoff(true);
+        }
+      } catch {
+        setError(ui.sendError);
+      } finally {
+        setPendingText(null);
+        setIsSending(false);
+      }
+    },
+    [draft, isMenssageMode, isSending, pageId, sendMenssageTurn, ui.sendError]
+  );
+
+  // Listen for Hero bar dispatches (`enix:steve-send`) when embedded on Home
+  useEffect(() => {
+    if (!embedded) return;
+    const onExternalSend = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ text?: string }>).detail;
+      if (detail?.text) {
+        void sendMessage(detail.text);
+      }
+    };
+    window.addEventListener("enix:steve-send", onExternalSend);
+    return () => window.removeEventListener("enix:steve-send", onExternalSend);
+  }, [embedded, sendMessage]);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [draft?.messages.length, pendingText, isSending, open, forceHandoff, contactFeedback]);
-
-  const sendMessage = async (rawText: string) => {
-    const text = rawText.trim();
-    if (!text || isSending) return;
-    const currentDraft = draft || getOrInitDraft();
-    setError(null);
-    setInput("");
-    setPendingText(text);
-    setIsSending(true);
-    try {
-      const res = await sendCommercialMessage({
-        text,
-        pageId,
-        currentDraft,
-        requestId: makeRequestId()
-      });
-      setDraft(res.draft);
-      const lastMode = res.draft.messages[res.draft.messages.length - 1]?.mode;
-      setMode(lastMode === "ai" ? "ai" : "guided");
-      if (/(hablar con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacten|dejar mis datos|quiero cotizar|quiero contratar)/i.test(text)) {
-        setForceHandoff(true);
-      }
-    } catch {
-      setError(ui.sendError);
-    } finally {
-      setPendingText(null);
-      setIsSending(false);
-    }
-  };
+  }, [draft?.messages.length, menssageMessages.length, pendingText, isSending, open, forceHandoff, contactFeedback, menssageStatus]);
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -196,7 +415,7 @@ export default function SteveLiveDrawer({
 
   const handleHandoffSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!draft || contactSubmitting) return;
+    if (isMenssageMode || !draft || contactSubmitting) return;
     const cleanEmail = contactEmail.trim();
     if (!isValidClientEmail(cleanEmail)) {
       setContactFeedback({ type: "err", text: ui.invalidEmail });
@@ -206,7 +425,6 @@ export default function SteveLiveDrawer({
     setContactSubmitting(true);
     setContactFeedback(null);
 
-    // Enrich brief cleanly with optional name/note before calling verified submitInlineContact
     const enrichedDraft: ProjectDraft = {
       ...draft,
       brief: {
@@ -243,21 +461,27 @@ export default function SteveLiveDrawer({
     }
   };
 
-  const mood: ENIXMood = isSending
-    ? ENIX_MOOD.thinking
-    : draft?.messages.length
-      ? ENIX_MOOD.ready
-      : ENIX_MOOD.idle;
-
-  const messages = draft?.messages || [];
-  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
-  const isSubmitted = draft?.leadCapture?.status === "submitted";
+  const enixMessages = draft?.messages || [];
+  const lastAssistant = !isMenssageMode
+    ? [...enixMessages].reverse().find((m) => m.role === "assistant")
+    : undefined;
+  const isSubmitted = !isMenssageMode && draft?.leadCapture?.status === "submitted";
+  // NEVER show the legacy email handoff form when running on Menssage Web Chat v1
   const showHandoffCard =
+    !isMenssageMode &&
     !isSubmitted &&
     (forceHandoff ||
       Boolean(lastAssistant?.offerContact) ||
       draft?.leadCapture?.status === "offered" ||
       Boolean(draft?.leadCapture?.capturedEmail));
+
+  const visibleCount = isMenssageMode ? menssageMessages.length : enixMessages.length;
+
+  const mood: ENIXMood = isSending || menssageStatus === "connecting"
+    ? ENIX_MOOD.thinking
+    : visibleCount > 0
+      ? ENIX_MOOD.ready
+      : ENIX_MOOD.idle;
 
   const isLivingDark = theme === "living";
 
@@ -265,6 +489,8 @@ export default function SteveLiveDrawer({
     ? {
         bg: "rgba(17, 15, 15, 0.94)",
         surface: "rgba(255, 255, 255, 0.045)",
+        humanSurface: "rgba(16, 185, 129, 0.14)",
+        humanBorder: "rgba(110, 231, 183, 0.45)",
         ink: "#FFFFFF",
         muted: "rgba(255, 255, 255, 0.68)",
         border: "rgba(255, 255, 255, 0.16)",
@@ -278,6 +504,8 @@ export default function SteveLiveDrawer({
       ? {
           bg: "#F6F2E9",
           surface: "rgba(0,0,0,0.045)",
+          humanSurface: "rgba(16, 185, 129, 0.12)",
+          humanBorder: "#059669",
           ink: "#141414",
           muted: "#4F4A42",
           border: "#141414",
@@ -290,6 +518,8 @@ export default function SteveLiveDrawer({
       : {
           bg: "#FAF7F0",
           surface: "rgba(0,0,0,0.045)",
+          humanSurface: "rgba(16, 185, 129, 0.12)",
+          humanBorder: "#059669",
           ink: "#1B1917",
           muted: "#57524B",
           border: "rgba(27, 25, 23, 0.22)",
@@ -300,9 +530,28 @@ export default function SteveLiveDrawer({
           inputInk: "#141414"
         };
 
+  const subtitleText = isMenssageMode
+    ? menssageStatus === "connecting"
+      ? ui.connecting
+      : menssageLive
+        ? ui.liveMenssage
+        : ui.idleSub
+    : isSending
+      ? ui.thinking
+      : mode === "ai"
+        ? ui.activeAi
+        : ui.idleSub;
+
+  const signatureText = isMenssageMode
+    ? menssageLive
+      ? ui.signatureLive
+      : ui.signatureConnecting
+    : ui.signatureEnix;
+
   const panelBody = (
     <div
       className="steve-live-panel"
+      data-provider={providerConfig.activeKind}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -345,21 +594,16 @@ export default function SteveLiveDrawer({
             <strong style={{ display: "block", fontSize: "0.98rem", lineHeight: 1.15 }}>
               Steve · ENIX Studio
             </strong>
-            <span style={{ fontSize: "0.78rem", color: palette.muted }}>
-              {isSending
-                ? ui.thinking
-                : mode === "ai"
-                  ? ui.activeAi
-                  : ui.idleSub}
-            </span>
+            <span style={{ fontSize: "0.78rem", color: palette.muted }}>{subtitleText}</span>
           </div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          {!isSubmitted && (
+          {isMenssageMode ? (
             <button
               type="button"
-              onClick={() => setForceHandoff((v) => !v)}
+              disabled={isSending || menssageStatus === "session_lost"}
+              onClick={() => void sendMenssageTurn(ui.requestHumanPrompt)}
               style={{
                 border: `1px solid ${palette.border}`,
                 background: "transparent",
@@ -370,22 +614,42 @@ export default function SteveLiveDrawer({
                 cursor: "pointer"
               }}
             >
-              {showHandoffCard ? ui.keepChat : ui.leaveData}
+              {ui.requestHuman}
             </button>
+          ) : (
+            !isSubmitted && (
+              <button
+                type="button"
+                onClick={() => setForceHandoff((v) => !v)}
+                style={{
+                  border: `1px solid ${palette.border}`,
+                  background: "transparent",
+                  color: palette.ink,
+                  padding: "0.35rem 0.75rem",
+                  borderRadius: "999px",
+                  fontSize: "0.74rem",
+                  cursor: "pointer"
+                }}
+              >
+                {showHandoffCard ? ui.keepChat : ui.leaveData}
+              </button>
+            )
           )}
-          <a
-            href="/create-project/"
-            style={{
-              fontSize: "0.74rem",
-              fontFamily: "'JetBrains Mono Variable', monospace",
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              color: "#f6bf9a",
-              textDecoration: "none"
-            }}
-          >
-            {ui.viewBrief}
-          </a>
+          {!isMenssageMode && (
+            <a
+              href="/create-project/"
+              style={{
+                fontSize: "0.74rem",
+                fontFamily: "'JetBrains Mono Variable', monospace",
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                color: "#f6bf9a",
+                textDecoration: "none"
+              }}
+            >
+              {ui.viewBrief}
+            </a>
+          )}
           {!embedded && (
             <button
               type="button"
@@ -421,10 +685,10 @@ export default function SteveLiveDrawer({
           gap: "0.9rem"
         }}
       >
-        {messages.length === 0 && !pendingText ? (
+        {visibleCount === 0 && !pendingText ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.58, color: palette.ink }}>
-              {ui.hello} <strong>Steve</strong>. {ui.intro}
+              {ui.hello} <strong>Steve</strong>. {isMenssageMode ? ui.introMenssage : ui.intro}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
               {STARTERS.map((s) => (
@@ -448,9 +712,70 @@ export default function SteveLiveDrawer({
               ))}
             </div>
           </div>
+        ) : isMenssageMode ? (
+          <>
+            {menssageMessages.map((m) => {
+              const isVisitor = m.sender === "customer" || m.role === "user";
+              const isHuman = m.sender === "human" || m.role === "operator";
+              return (
+                <div
+                  key={m.id}
+                  data-sender={m.sender}
+                  style={{
+                    alignSelf: isVisitor ? "flex-end" : "flex-start",
+                    maxWidth: "85%",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.25rem"
+                  }}
+                >
+                  {!isVisitor && m.senderLabel && (
+                    <span
+                      style={{
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
+                        fontFamily: "'JetBrains Mono Variable', monospace",
+                        color: isHuman ? "#6ee7b7" : "#f6bf9a",
+                        paddingInline: "0.2rem"
+                      }}
+                    >
+                      {m.senderLabel}
+                    </span>
+                  )}
+                  <div
+                    style={{
+                      padding: "0.75rem 1rem",
+                      borderRadius: isLivingDark ? "14px" : "4px",
+                      fontSize: "0.94rem",
+                      lineHeight: 1.55,
+                      background: isVisitor
+                        ? palette.userBubbleBg
+                        : isHuman
+                          ? palette.humanSurface
+                          : palette.surface,
+                      color: isVisitor ? palette.userBubbleInk : palette.ink,
+                      border: isVisitor
+                        ? "none"
+                        : `1px solid ${isHuman ? palette.humanBorder : palette.border}`,
+                      opacity: m.pending ? 0.72 : 1
+                    }}
+                  >
+                    {m.text}
+                    {m.pending && (
+                      <span style={{ display: "block", fontSize: "0.7rem", opacity: 0.8, marginTop: "0.2rem" }}>
+                        {ui.sendingBubble}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </>
         ) : (
           <>
-            {messages.map((m) => (
+            {enixMessages.map((m) => (
               <div
                 key={m.id}
                 style={{
@@ -502,8 +827,69 @@ export default function SteveLiveDrawer({
           </>
         )}
 
-        {/* Confirmed Handoff Banner */}
-        {(isSubmitted || contactFeedback?.type === "ok") && (
+        {/* Menssage Session Lost explicit user decision banner */}
+        {isMenssageMode && menssageStatus === "session_lost" && (
+          <div
+            role="alert"
+            style={{
+              padding: "0.95rem 1.1rem",
+              borderRadius: "12px",
+              border: "1px solid rgba(246, 184, 142, 0.45)",
+              background: "rgba(232, 69, 30, 0.14)",
+              color: "#fff",
+              fontSize: "0.88rem",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.65rem"
+            }}
+          >
+            <strong>{ui.sessionLostTitle}</strong>
+            <span style={{ color: "rgba(255,255,255,0.84)", lineHeight: 1.45 }}>{ui.sessionLostBody}</span>
+            <div>
+              <button
+                type="button"
+                onClick={() => void handleStartNewMenssageSession()}
+                style={{
+                  padding: "0.52rem 1rem",
+                  borderRadius: "999px",
+                  border: "none",
+                  background: palette.accent,
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  fontSize: "0.82rem",
+                  cursor: "pointer"
+                }}
+              >
+                {ui.startNewSession}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Menssage transient retry button (same clientMessageId, same session) */}
+        {isMenssageMode && pendingRetry && menssageStatus !== "session_lost" && !isSending && (
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            <button
+              type="button"
+              onClick={() => void sendMenssageTurn(pendingRetry.text, pendingRetry.clientMessageId)}
+              style={{
+                padding: "0.45rem 0.9rem",
+                borderRadius: "999px",
+                border: `1px solid ${palette.accent}`,
+                background: "rgba(232, 69, 30, 0.18)",
+                color: "#ffffff",
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                cursor: "pointer"
+              }}
+            >
+              {ui.retrySend}
+            </button>
+          </div>
+        )}
+
+        {/* Confirmed Handoff Banner (ENIX mode only) */}
+        {!isMenssageMode && (isSubmitted || contactFeedback?.type === "ok") && (
           <div
             role="status"
             style={{
@@ -517,12 +903,11 @@ export default function SteveLiveDrawer({
             }}
           >
             <strong>{ui.sentTitle}</strong>{" "}
-            {contactFeedback?.text ||
-              ui.sentFallback(draft?.leadCapture?.referenceId || "")}
+            {contactFeedback?.text || ui.sentFallback(draft?.leadCapture?.referenceId || "")}
           </div>
         )}
 
-        {/* Seamless In-Chat Handoff Form (Steve collects data to send directly to ENIX email) */}
+        {/* Legacy Email Handoff Form (ENIX mode only — removed in Menssage mode) */}
         {showHandoffCard && (
           <form
             onSubmit={handleHandoffSubmit}
@@ -540,9 +925,7 @@ export default function SteveLiveDrawer({
               <strong style={{ display: "block", fontSize: "0.94rem", marginBottom: "0.2rem" }}>
                 {ui.connectTitle}
               </strong>
-              <span style={{ fontSize: "0.82rem", color: palette.muted }}>
-                {ui.connectSub}
-              </span>
+              <span style={{ fontSize: "0.82rem", color: palette.muted }}>{ui.connectSub}</span>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "0.65rem" }}>
@@ -622,9 +1005,7 @@ export default function SteveLiveDrawer({
                 type="button"
                 onClick={() => {
                   setForceHandoff(false);
-                  if (draft) {
-                    setDraft(declineInlineContact(draft));
-                  }
+                  if (draft) setDraft(declineInlineContact(draft));
                   inputRef.current?.focus();
                 }}
                 style={{
@@ -643,7 +1024,7 @@ export default function SteveLiveDrawer({
           </form>
         )}
 
-        {error && (
+        {error && menssageStatus !== "session_lost" && (
           <p role="alert" style={{ margin: 0, fontSize: "0.84rem", color: "#ff9b8a" }}>
             {error}
           </p>
@@ -680,7 +1061,7 @@ export default function SteveLiveDrawer({
         />
         <button
           type="submit"
-          disabled={isSending || !input.trim()}
+          disabled={isSending || !input.trim() || (isMenssageMode && menssageStatus === "session_lost")}
           style={{
             padding: "0.72rem 1.25rem",
             borderRadius: isLivingDark ? "999px" : "2px",
@@ -690,14 +1071,14 @@ export default function SteveLiveDrawer({
             fontWeight: 600,
             fontSize: "0.88rem",
             cursor: "pointer",
-            opacity: isSending || !input.trim() ? 0.55 : 1
+            opacity: isSending || !input.trim() || (isMenssageMode && menssageStatus === "session_lost") ? 0.55 : 1
           }}
         >
           {ui.send}
         </button>
       </form>
 
-      {/* Honest subtle architecture signature (Annex 36: never claim "Powered by" until live verified) */}
+      {/* Honest subtle architecture signature */}
       <div
         style={{
           padding: "0.42rem 1rem",
@@ -713,8 +1094,11 @@ export default function SteveLiveDrawer({
           letterSpacing: "0.02em"
         }}
       >
-        <span>{ui.signature}</span>
-        <a href={lang === "en" ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/#novvor-messaging"} style={{ color: "#f6bf9a", textDecoration: "none", whiteSpace: "nowrap" }}>
+        <span>{signatureText}</span>
+        <a
+          href={lang === "en" ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/#novvor-messaging"}
+          style={{ color: "#f6bf9a", textDecoration: "none", whiteSpace: "nowrap" }}
+        >
           {ui.architecture}
         </a>
       </div>

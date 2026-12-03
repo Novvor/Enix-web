@@ -49,6 +49,10 @@
 
 ## Known Limitations / Pending External Authorization
 
-- **NOVVOR Messaging live connection:** Adapter is implemented, unit-tested against mocked Web endpoints, and disabled by default (`PUBLIC_STEVE_PROVIDER=enix`) until an authorized production endpoint + `widgetKey` are provisioned and verified end-to-end.
+- **Menssage (NOVVOR Messaging) Preview & Staging Accreditation:**
+  - `SteveLiveDrawer` and the Home Hero bar are now wired to `NovvorMessagingProvider` (Web Chat v1 contract: `POST /v1/chat/:widgetKey/sessions` -> `{ visitorId, token, resume, resumed }`, `POST /v1/chat/messages` `{ text, clientMessageId }` -> `{ messageId, duplicate }`, `sender`/`direction` mapping `human` -> **Equipo ENIX**, `agent` -> **Steve**, optimistic reconciliation, strict same-conversation retry guard, zero email form & zero silent fallback in Menssage mode).
+  - Remains disabled by default (`PUBLIC_STEVE_PROVIDER=enix`) until Preview is configured on both sides:
+    1. **ENIX Preview (`vercel.json` + env):** add the exact Menssage API origin to `Content-Security-Policy` `connect-src 'self' <EXACT_MENSSAGE_ORIGIN>` and set `PUBLIC_STEVE_PROVIDER=novvor-messaging`, `PUBLIC_NOVVOR_API_BASE`, and `PUBLIC_NOVVOR_WIDGET_KEY` (public widget key only).
+    2. **Menssage Channel CORS:** allow only the exact Preview origin; keep `https://enix.studio` disabled until explicit authorization.
 - **Physical Safari / iOS device verification:** Live visual QA ran in Chromium; real iOS Safari / macOS Safari hardware verification remains recommended prior to production rollout.
 - **Production deployment:** Pending explicit owner sign-off to merge/deploy.
