@@ -348,11 +348,11 @@
 
 .lc-scene-slot {
   position: relative;
-  height: 128dvh;
+  height: 220dvh;
 }
 
 .lc-scene-slot:last-child {
-  height: 105dvh;
+  height: 185dvh;
 }
 
 .lc-scene {
