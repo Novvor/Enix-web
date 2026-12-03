@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
 import { ENIX_MOOD, type ENIXMood } from "@/components/mascot/ENIXMascot";
 import QuickReplyPanel from "@/components/assistant/QuickReplyPanel";
-import InlineContactCard from "@/components/assistant/InlineContactCard";
 import "@/components/assistant/assistant.css";
 import {
+  declineInlineContact,
   getOrInitDraft,
+  isValidClientEmail,
   makeRequestId,
-  sendCommercialMessage
+  sendCommercialMessage,
+  submitInlineContact
 } from "@/lib/project/assistant-client";
 import { subscribeDraftChanges } from "@/lib/project/storage";
 import type { ProjectDraft } from "@/lib/project/schema";
@@ -21,15 +23,16 @@ interface Props {
 }
 
 const STARTERS = [
-  "Quiero digitalizar mi operación industrial",
-  "Busco equipo de ingeniería marca blanca (Partners)",
-  "Necesito una web + captación de clientes"
+  "Quiero desarrollar software o una app a medida",
+  "Necesito una web + captación de clientes (Growth)",
+  "Soy agencia y busco ingeniería marca blanca (Partners)",
+  "Quiero hablar directo con alguien del equipo"
 ];
 
 /**
- * Steve — Persistent, recognizable, real commercial companion inside Creative Playground.
- * Wired to the REAL recovered draft store, guided engine, /api/project-assistant/, and /api/project-submit/.
- * Never blocks direct human contact.
+ * Steve — Predominant, unified commercial assistant.
+ * Guides the visitor naturally AND seamlessly collects name, email, and message
+ * right inside the chat whenever the visitor asks to speak with the team or wants a quote.
  */
 export default function SteveLiveDrawer({
   theme,
@@ -45,19 +48,39 @@ export default function SteveLiveDrawer({
   const [pendingText, setPendingText] = useState<string | null>(null);
   const [mode, setMode] = useState<"ai" | "guided" | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Seamless in-chat handoff fields (when Steve offers to send data to ENIX email)
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactNote, setContactNote] = useState("");
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactFeedback, setContactFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [forceHandoff, setForceHandoff] = useState(false);
+
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const idemKeyRef = useRef<string>(makeRequestId());
 
   useEffect(() => {
-    setDraft(getOrInitDraft());
-    return subscribeDraftChanges((next) => setDraft(next || getOrInitDraft()));
+    const initial = getOrInitDraft();
+    setDraft(initial);
+    if (initial.leadCapture?.capturedEmail) {
+      setContactEmail(initial.leadCapture.capturedEmail);
+    }
+    return subscribeDraftChanges((next) => {
+      const updated = next || getOrInitDraft();
+      setDraft(updated);
+      if (updated.leadCapture?.capturedEmail) {
+        setContactEmail((prev) => prev || updated.leadCapture?.capturedEmail || "");
+      }
+    });
   }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [draft?.messages.length, pendingText, isSending, open]);
+  }, [draft?.messages.length, pendingText, isSending, open, forceHandoff, contactFeedback]);
 
   const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
@@ -77,6 +100,9 @@ export default function SteveLiveDrawer({
       setDraft(res.draft);
       const lastMode = res.draft.messages[res.draft.messages.length - 1]?.mode;
       setMode(lastMode === "ai" ? "ai" : "guided");
+      if (/(hablar con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacten|dejar mis datos|quiero cotizar|quiero contratar)/i.test(text)) {
+        setForceHandoff(true);
+      }
     } catch {
       setError("No pudimos procesar el mensaje. Intenta de nuevo o escríbenos a hello@enix.studio.");
     } finally {
@@ -90,6 +116,55 @@ export default function SteveLiveDrawer({
     void sendMessage(input);
   };
 
+  const handleHandoffSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!draft || contactSubmitting) return;
+    const cleanEmail = contactEmail.trim();
+    if (!isValidClientEmail(cleanEmail)) {
+      setContactFeedback({ type: "err", text: "Ingresa un correo electrónico válido para poder escribirte." });
+      return;
+    }
+
+    setContactSubmitting(true);
+    setContactFeedback(null);
+
+    // Enrich brief cleanly with optional name/note before calling verified submitInlineContact
+    const enrichedDraft: ProjectDraft = {
+      ...draft,
+      brief: {
+        ...draft.brief,
+        idea: contactNote.trim()
+          ? [draft.brief.idea, `Nota para el equipo: ${contactNote.trim()}`].filter(Boolean).join("\n")
+          : draft.brief.idea,
+        title: contactName.trim()
+          ? `${draft.brief.title || "Consulta ENIX"} — ${contactName.trim()}`
+          : draft.brief.title
+      }
+    };
+
+    const result = await submitInlineContact({
+      draft: enrichedDraft,
+      email: cleanEmail,
+      sourcePage: pageId,
+      idempotencyKey: idemKeyRef.current
+    });
+
+    setContactSubmitting(false);
+    if (result.ok) {
+      setDraft(result.draft);
+      setForceHandoff(false);
+      setContactFeedback({
+        type: "ok",
+        text: `Listo${contactName.trim() ? `, ${contactName.trim()}` : ""}. Enviamos tu mensaje y el resumen al correo del equipo de ENIX${result.referenceId ? ` (Ref. ${result.referenceId})` : ""}.`
+      });
+    } else {
+      setContactFeedback({
+        type: "err",
+        text: result.message || "No pudimos confirmar el envío en este entorno. Puedes escribirnos directamente a hello@enix.studio."
+      });
+    }
+  };
+
   const mood: ENIXMood = isSending
     ? ENIX_MOOD.thinking
     : draft?.messages.length
@@ -98,53 +173,67 @@ export default function SteveLiveDrawer({
 
   const messages = draft?.messages || [];
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
-  const showContactCard =
-    Boolean(lastAssistant?.offerContact) ||
-    draft?.leadCapture?.status === "offered" ||
-    draft?.leadCapture?.status === "submitted" ||
-    Boolean(draft?.leadCapture?.capturedEmail);
+  const isSubmitted = draft?.leadCapture?.status === "submitted";
+  const showHandoffCard =
+    !isSubmitted &&
+    (forceHandoff ||
+      Boolean(lastAssistant?.offerContact) ||
+      draft?.leadCapture?.status === "offered" ||
+      Boolean(draft?.leadCapture?.capturedEmail));
 
-  const palette =
-    theme === "living"
+  const isLivingDark = theme === "living";
+
+  const palette = isLivingDark
+    ? {
+        bg: "rgba(17, 15, 15, 0.94)",
+        surface: "rgba(255, 255, 255, 0.045)",
+        ink: "#FFFFFF",
+        muted: "rgba(255, 255, 255, 0.68)",
+        border: "rgba(255, 255, 255, 0.16)",
+        accent: "#E8451E",
+        userBubbleBg: "#E8451E",
+        userBubbleInk: "#FFFFFF",
+        inputBg: "#0C0B0B",
+        inputInk: "#FFFFFF"
+      }
+    : theme === "editorial"
       ? {
-          bg: "rgba(248, 245, 239, 0.96)",
-          ink: "#161412",
-          muted: "#59534c",
-          border: "rgba(22, 20, 18, 0.16)",
-          accent: "#D9381E",
-          pillBg: "#161412",
-          pillInk: "#F8F5EF"
+          bg: "#F6F2E9",
+          surface: "rgba(0,0,0,0.045)",
+          ink: "#141414",
+          muted: "#4F4A42",
+          border: "#141414",
+          accent: "#1B3BFF",
+          userBubbleBg: "#141414",
+          userBubbleInk: "#E8FF47",
+          inputBg: "#FFFFFF",
+          inputInk: "#141414"
         }
-      : theme === "editorial"
-        ? {
-            bg: "#F6F2E9",
-            ink: "#141414",
-            muted: "#4F4A42",
-            border: "#141414",
-            accent: "#1B3BFF",
-            pillBg: "#141414",
-            pillInk: "#E8FF47"
-          }
-        : {
-            bg: "#FAF7F0",
-            ink: "#1B1917",
-            muted: "#57524B",
-            border: "rgba(27, 25, 23, 0.22)",
-            accent: "#C84B24",
-            pillBg: "#1B1917",
-            pillInk: "#FAF7F0"
-          };
+      : {
+          bg: "#FAF7F0",
+          surface: "rgba(0,0,0,0.045)",
+          ink: "#1B1917",
+          muted: "#57524B",
+          border: "rgba(27, 25, 23, 0.22)",
+          accent: "#C84B24",
+          userBubbleBg: "#1B1917",
+          userBubbleInk: "#FAF7F0",
+          inputBg: "#FFFFFF",
+          inputInk: "#141414"
+        };
 
   const panelBody = (
     <div
       style={{
         display: "flex",
         flexDirection: "column",
-        height: embedded ? "100%" : "min(560px, 76dvh)",
+        height: embedded ? "100%" : "min(580px, 78dvh)",
+        minHeight: embedded ? 520 : undefined,
         background: palette.bg,
         color: palette.ink,
-        border: `1.5px solid ${palette.border}`,
-        boxShadow: embedded ? "none" : "0 24px 64px -18px rgba(0,0,0,0.28)",
+        border: `1px solid ${palette.border}`,
+        borderRadius: isLivingDark ? "18px" : "0px",
+        boxShadow: embedded ? "0 32px 90px -28px rgba(0,0,0,0.68)" : "0 24px 64px -18px rgba(0,0,0,0.34)",
         overflow: "hidden"
       }}
     >
@@ -155,38 +244,65 @@ export default function SteveLiveDrawer({
           alignItems: "center",
           justifyContent: "space-between",
           gap: "0.75rem",
-          padding: "0.85rem 1rem",
+          padding: "1rem 1.25rem",
           borderBottom: `1px solid ${palette.border}`
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
-          <div style={{ width: 34, height: 34, flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              flexShrink: 0,
+              borderRadius: "50%",
+              background: isLivingDark ? "rgba(232, 69, 30, 0.16)" : "transparent",
+              border: isLivingDark ? "1px solid rgba(232, 69, 30, 0.42)" : "none",
+              padding: isLivingDark ? 3 : 0
+            }}
+          >
             <EnixMascotAnimatedSvg mood={mood} />
           </div>
           <div>
-            <strong style={{ display: "block", fontSize: "0.94rem", lineHeight: 1.1 }}>
-              Steve · ENIX
+            <strong style={{ display: "block", fontSize: "0.98rem", lineHeight: 1.15 }}>
+              Steve · ENIX Studio
             </strong>
-            <span style={{ fontSize: "0.74rem", color: palette.muted }}>
+            <span style={{ fontSize: "0.78rem", color: palette.muted }}>
               {isSending
                 ? "Steve está pensando..."
                 : mode === "ai"
-                  ? "Asesor comercial IA activo"
-                  : "Asesor comercial interactivo"}
+                  ? "Asesor comercial activo"
+                  : "Cuéntame tu proyecto o pídeme conectarte con el equipo"}
             </span>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          {!isSubmitted && (
+            <button
+              type="button"
+              onClick={() => setForceHandoff((v) => !v)}
+              style={{
+                border: `1px solid ${palette.border}`,
+                background: "transparent",
+                color: palette.ink,
+                padding: "0.35rem 0.75rem",
+                borderRadius: "999px",
+                fontSize: "0.74rem",
+                cursor: "pointer"
+              }}
+            >
+              {showHandoffCard ? "Seguir en el chat" : "Dejar mis datos"}
+            </button>
+          )}
           <a
             href="/create-project/"
             style={{
-              fontSize: "0.72rem",
+              fontSize: "0.74rem",
               fontFamily: "'JetBrains Mono Variable', monospace",
               textTransform: "uppercase",
               letterSpacing: "0.06em",
-              color: palette.accent,
-              textDecoration: "none",
-              borderBottom: `1px solid ${palette.accent}`
+              color: "#f6bf9a",
+              textDecoration: "none"
             }}
           >
             Ver ficha →
@@ -217,18 +333,18 @@ export default function SteveLiveDrawer({
         style={{
           flex: 1,
           overflowY: "auto",
-          padding: "1rem",
+          padding: "1.25rem",
           display: "flex",
           flexDirection: "column",
-          gap: "0.75rem"
+          gap: "0.9rem"
         }}
       >
         {messages.length === 0 && !pendingText ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <p style={{ margin: 0, fontSize: "0.92rem", lineHeight: 1.5 }}>
-              Hola, soy <strong>Steve</strong>. Cuéntame qué quieres construir, rescatar o hacer crecer y te propongo un punto de partida concreto — sin formularios largos.
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+            <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.58, color: palette.ink }}>
+              Hola, soy <strong>Steve</strong>. Cuéntame qué quieres construir, rescatar o hacer crecer y te propongo un punto de partida concreto. Si prefieres que te escriba alguien del equipo, solo dímelo y te pido tus datos aquí mismo.
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
               {STARTERS.map((s) => (
                 <button
                   key={s}
@@ -236,9 +352,10 @@ export default function SteveLiveDrawer({
                   onClick={() => void sendMessage(s)}
                   style={{
                     textAlign: "left",
-                    padding: "0.5rem 0.7rem",
-                    fontSize: "0.8rem",
-                    background: "transparent",
+                    padding: "0.55rem 0.85rem",
+                    borderRadius: isLivingDark ? "999px" : "2px",
+                    fontSize: "0.84rem",
+                    background: palette.surface,
                     color: palette.ink,
                     border: `1px solid ${palette.border}`,
                     cursor: "pointer"
@@ -256,12 +373,13 @@ export default function SteveLiveDrawer({
                 key={m.id}
                 style={{
                   alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                  maxWidth: "88%",
-                  padding: "0.65rem 0.85rem",
-                  fontSize: "0.88rem",
-                  lineHeight: 1.5,
-                  background: m.role === "user" ? palette.pillBg : "rgba(0,0,0,0.045)",
-                  color: m.role === "user" ? palette.pillInk : palette.ink,
+                  maxWidth: "85%",
+                  padding: "0.75rem 1rem",
+                  borderRadius: isLivingDark ? "14px" : "4px",
+                  fontSize: "0.94rem",
+                  lineHeight: 1.55,
+                  background: m.role === "user" ? palette.userBubbleBg : palette.surface,
+                  color: m.role === "user" ? palette.userBubbleInk : palette.ink,
                   border: m.role === "assistant" ? `1px solid ${palette.border}` : "none"
                 }}
               >
@@ -272,11 +390,12 @@ export default function SteveLiveDrawer({
               <div
                 style={{
                   alignSelf: "flex-end",
-                  maxWidth: "88%",
-                  padding: "0.65rem 0.85rem",
-                  fontSize: "0.88rem",
-                  background: palette.pillBg,
-                  color: palette.pillInk,
+                  maxWidth: "85%",
+                  padding: "0.75rem 1rem",
+                  borderRadius: isLivingDark ? "14px" : "4px",
+                  fontSize: "0.94rem",
+                  background: palette.userBubbleBg,
+                  color: palette.userBubbleInk,
                   opacity: 0.75
                 }}
               >
@@ -284,7 +403,7 @@ export default function SteveLiveDrawer({
               </div>
             )}
             {isSending && (
-              <div style={{ fontSize: "0.8rem", color: palette.muted, fontStyle: "italic" }}>
+              <div style={{ fontSize: "0.84rem", color: palette.muted, fontStyle: "italic" }}>
                 Steve está pensando...
               </div>
             )}
@@ -298,18 +417,152 @@ export default function SteveLiveDrawer({
                 onRequestOther={() => inputRef.current?.focus()}
               />
             )}
-            {showContactCard && draft && (
-              <InlineContactCard
-                draft={draft}
-                sourcePage={pageId}
-                onDraftUpdated={(updated) => setDraft(updated)}
-                onContinueChat={() => inputRef.current?.focus()}
-              />
-            )}
           </>
         )}
+
+        {/* Confirmed Handoff Banner */}
+        {(isSubmitted || contactFeedback?.type === "ok") && (
+          <div
+            role="status"
+            style={{
+              padding: "0.95rem 1.1rem",
+              borderRadius: "12px",
+              border: "1px solid rgba(134, 239, 172, 0.45)",
+              background: "rgba(22, 101, 52, 0.25)",
+              color: "#dcfce7",
+              fontSize: "0.9rem",
+              lineHeight: 1.5
+            }}
+          >
+            <strong>Mensaje enviado al equipo de ENIX.</strong>{" "}
+            {contactFeedback?.text ||
+              `Recibimos tu solicitud${draft?.leadCapture?.referenceId ? ` (Ref. ${draft.leadCapture.referenceId})` : ""} junto al resumen de esta conversación.`}
+          </div>
+        )}
+
+        {/* Seamless In-Chat Handoff Form (Steve collects data to send directly to ENIX email) */}
+        {showHandoffCard && (
+          <form
+            onSubmit={handleHandoffSubmit}
+            style={{
+              padding: "1.1rem",
+              borderRadius: "14px",
+              border: `1px solid ${isLivingDark ? "rgba(232, 69, 30, 0.45)" : palette.border}`,
+              background: isLivingDark ? "rgba(232, 69, 30, 0.08)" : "#FFFFFF",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.75rem"
+            }}
+          >
+            <div>
+              <strong style={{ display: "block", fontSize: "0.94rem", marginBottom: "0.2rem" }}>
+                Te conecto con el equipo de ENIX
+              </strong>
+              <span style={{ fontSize: "0.82rem", color: palette.muted }}>
+                Déjame tus datos y les envío tu mensaje junto al resumen de lo que conversamos directo a nuestro correo.
+              </span>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "0.65rem" }}>
+              <input
+                type="text"
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder="Tu nombre"
+                aria-label="Tu nombre"
+                style={{
+                  padding: "0.65rem 0.85rem",
+                  borderRadius: "8px",
+                  border: `1px solid ${palette.border}`,
+                  background: palette.inputBg,
+                  color: palette.inputInk,
+                  fontSize: "0.88rem"
+                }}
+              />
+              <input
+                type="email"
+                required
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="Tu correo electrónico *"
+                aria-label="Tu correo electrónico"
+                style={{
+                  padding: "0.65rem 0.85rem",
+                  borderRadius: "8px",
+                  border: `1px solid ${palette.border}`,
+                  background: palette.inputBg,
+                  color: palette.inputInk,
+                  fontSize: "0.88rem"
+                }}
+              />
+            </div>
+
+            <input
+              type="text"
+              value={contactNote}
+              onChange={(e) => setContactNote(e.target.value)}
+              placeholder="¿Algún detalle adicional o plazo? (opcional)"
+              aria-label="Detalle adicional opcional"
+              style={{
+                padding: "0.65rem 0.85rem",
+                borderRadius: "8px",
+                border: `1px solid ${palette.border}`,
+                background: palette.inputBg,
+                color: palette.inputInk,
+                fontSize: "0.88rem"
+              }}
+            />
+
+            {contactFeedback?.type === "err" && (
+              <p role="alert" style={{ margin: 0, fontSize: "0.82rem", color: "#ff9b8a" }}>
+                {contactFeedback.text}
+              </p>
+            )}
+
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.65rem" }}>
+              <button
+                type="submit"
+                disabled={contactSubmitting}
+                style={{
+                  padding: "0.62rem 1.2rem",
+                  borderRadius: "999px",
+                  border: "none",
+                  background: palette.accent,
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "0.86rem",
+                  cursor: "pointer"
+                }}
+              >
+                {contactSubmitting ? "Enviando..." : "Enviar al equipo de ENIX →"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setForceHandoff(false);
+                  if (draft) {
+                    setDraft(declineInlineContact(draft));
+                  }
+                  inputRef.current?.focus();
+                }}
+                style={{
+                  padding: "0.55rem 0.9rem",
+                  borderRadius: "999px",
+                  border: `1px solid ${palette.border}`,
+                  background: "transparent",
+                  color: palette.muted,
+                  fontSize: "0.8rem",
+                  cursor: "pointer"
+                }}
+              >
+                Seguir conversando
+              </button>
+            </div>
+          </form>
+        )}
+
         {error && (
-          <p role="alert" style={{ margin: 0, fontSize: "0.82rem", color: "#b91c1c" }}>
+          <p role="alert" style={{ margin: 0, fontSize: "0.84rem", color: "#ff9b8a" }}>
             {error}
           </p>
         )}
@@ -320,8 +573,8 @@ export default function SteveLiveDrawer({
         onSubmit={handleSubmit}
         style={{
           display: "flex",
-          gap: "0.5rem",
-          padding: "0.75rem",
+          gap: "0.6rem",
+          padding: "0.85rem 1rem",
           borderTop: `1px solid ${palette.border}`
         }}
       >
@@ -330,15 +583,16 @@ export default function SteveLiveDrawer({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Cuéntale a Steve qué necesitas..."
+          placeholder="Escríbele a Steve tu idea o pide hablar con el equipo..."
           aria-label="Escribe tu mensaje para Steve"
           style={{
             flex: 1,
-            padding: "0.6rem 0.75rem",
+            padding: "0.72rem 0.9rem",
+            borderRadius: isLivingDark ? "999px" : "2px",
             border: `1px solid ${palette.border}`,
-            background: "#ffffff",
-            color: "#141414",
-            fontSize: "0.88rem",
+            background: palette.inputBg,
+            color: palette.inputInk,
+            fontSize: "0.92rem",
             minWidth: 0
           }}
         />
@@ -346,12 +600,13 @@ export default function SteveLiveDrawer({
           type="submit"
           disabled={isSending || !input.trim()}
           style={{
-            padding: "0.6rem 1rem",
+            padding: "0.72rem 1.25rem",
+            borderRadius: isLivingDark ? "999px" : "2px",
             background: palette.accent,
             color: "#ffffff",
             border: "none",
             fontWeight: 600,
-            fontSize: "0.84rem",
+            fontSize: "0.88rem",
             cursor: "pointer",
             opacity: isSending || !input.trim() ? 0.55 : 1
           }}
@@ -367,7 +622,7 @@ export default function SteveLiveDrawer({
   return (
     <div style={{ position: "fixed", right: "1.25rem", bottom: "1.25rem", zIndex: 90 }}>
       {open ? (
-        <div style={{ width: "min(390px, calc(100vw - 2rem))" }}>{panelBody}</div>
+        <div style={{ width: "min(410px, calc(100vw - 2rem))" }}>{panelBody}</div>
       ) : (
         <button
           type="button"
@@ -377,8 +632,8 @@ export default function SteveLiveDrawer({
             alignItems: "center",
             gap: "0.65rem",
             padding: "0.55rem 1.05rem 0.55rem 0.6rem",
-            background: palette.pillBg,
-            color: palette.pillInk,
+            background: "#161412",
+            color: "#F8F5EF",
             border: `1.5px solid ${palette.border}`,
             borderRadius: "999px",
             cursor: "pointer",

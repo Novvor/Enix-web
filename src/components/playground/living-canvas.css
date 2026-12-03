@@ -614,77 +614,89 @@
 }
 
 /* ==========================================================================
-   ACT 6 — STEVE LIVE + DIRECT INSTANT QUOTE FINALE
+   ACT 6 — UNIFIED STEVE CONVERSION STAGE + SIMPLE ARCHITECTURAL FOOTER
    ========================================================================== */
 .lc-finale {
   position: relative;
   z-index: 12;
-  padding: clamp(4.5rem, 9vh, 7.5rem) clamp(1.25rem, 4.5vw, 4rem);
+  padding: clamp(5rem, 10vh, 8rem) clamp(1.25rem, 4.5vw, 4rem) clamp(4rem, 7vh, 5.5rem);
   background: #0a0909;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.lc-finale-grid {
-  max-width: 1380px;
+.lc-steve-stage-wrap {
+  max-width: 920px;
   margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(1.75rem, 4vw, 3.5rem);
-  align-items: stretch;
-}
-
-.lc-direct-form-card {
-  background: rgba(24, 22, 20, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 14px;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 2rem;
 }
 
-.lc-input-dark {
-  width: 100%;
-  background: #0d0c0b;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 8px;
-  color: #ffffff;
-  padding: 0.78rem 0.95rem;
-  font-size: 0.95rem;
+.lc-footer {
+  position: relative;
+  z-index: 12;
+  background: #070606;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 2.5rem clamp(1.25rem, 4.5vw, 4rem);
 }
 
-.lc-input-dark:focus {
-  outline: 2px solid #e8451e;
-  outline-offset: 1px;
-}
-
-/* Ensure InlineContactCard buttons stay styled inside PlaygroundLayout */
-.inline-contact-card .btn-primary {
-  display: inline-flex;
+.lc-footer-inner {
+  max-width: 1380px;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.62rem 1.05rem;
-  border-radius: 999px;
-  border: none;
-  background: #e8451e;
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.84rem;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 1.5rem;
 }
 
-.inline-contact-card .btn-ghost {
-  display: inline-flex;
+.lc-footer-links {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid rgba(22, 20, 18, 0.22);
-  background: transparent;
-  color: #161412;
+  gap: 1.5rem;
+}
+
+.lc-footer-links a {
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: color 150ms ease;
+}
+
+.lc-footer-links a:hover {
+  color: #ffffff;
+}
+
+.lc-footer-meta {
   font-size: 0.82rem;
-  cursor: pointer;
+  color: rgba(255, 255, 255, 0.56);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.lc-footer-meta a {
+  color: rgba(255, 255, 255, 0.84);
+  text-decoration: none;
+}
+
+/* Dark-surface styling for Steve's QuickReplyPanel inside Living Canvas */
+.lc-finale .qr-panel {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.lc-finale .qr-chip {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.lc-finale .qr-chip:hover {
+  border-color: #e8451e;
+  background: rgba(232, 69, 30, 0.22);
 }
 
 @media (max-width: 960px) {
@@ -699,8 +711,7 @@
     height: auto;
     min-height: 92dvh;
   }
-  .lc-scene-inner,
-  .lc-finale-grid {
+  .lc-scene-inner {
     grid-template-columns: 1fr;
   }
   .lc-nav-links {

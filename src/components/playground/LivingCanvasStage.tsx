@@ -5,7 +5,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
 import { ENIX_MOOD } from "@/components/mascot/ENIXMascot";
 import SteveLiveDrawer from "./SteveLiveDrawer";
-import { createEmptyBrief } from "@/lib/project/schema";
 import {
   getOrInitDraft,
   makeRequestId,
@@ -23,8 +22,6 @@ const VERTEX_SHADER = /* glsl */ `
 
 /**
  * Scroll-Choreographed Liquid Obsidian, Molten Vermilion & Optical Silk GLSL Shader.
- * Reacts continuously to cursor velocity & vertical scroll progress (0..1),
- * and honors prefers-reduced-motion automatically without UI clutter.
  */
 const FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
@@ -116,8 +113,8 @@ interface FullScreenScene {
   image: string;
   alt: string;
   specs?: string[];
-  primaryLabel?: string;
-  primaryHref?: string;
+  primaryLabel: string;
+  primaryPrompt: string;
   secondaryLabel?: string;
   secondaryHref?: string;
   chapterHint: string;
@@ -132,10 +129,10 @@ const FULLSCREEN_SCENES: FullScreenScene[] = [
     copy: "Unimos dirección artística de estándar internacional, ingeniería de software senior y marketing basado en datos. Sin terceros improvisados ni diseños que parecen hechos en serie.",
     image: "/playground-assets/plate-experiences.jpg",
     alt: "Escultura en cromo líquido y vidrio ahumado ENIX Studio",
-    primaryLabel: "Ver cómo trabajamos",
-    primaryHref: "#scene-industries",
-    secondaryLabel: "Hablar con el equipo →",
-    secondaryHref: "#contacto-directo",
+    primaryLabel: "Empezar con Steve",
+    primaryPrompt: "Quiero evaluar un nuevo proyecto digital con ENIX Studio",
+    secondaryLabel: "Explorar disciplinas ↓",
+    secondaryHref: "#scene-industries",
     chapterHint: "01 / 05 · EXPANSIÓN DE PORTAL AL SCROLL"
   },
   {
@@ -152,7 +149,7 @@ const FULLSCREEN_SCENES: FullScreenScene[] = [
       "Integración con ERP, sistemas legados e IA supervisada"
     ],
     primaryLabel: "Cotizar proyecto industrial",
-    primaryHref: "#contacto-directo",
+    primaryPrompt: "Quiero cotizar una plataforma o sistema para industria / educación",
     secondaryLabel: "Probar demo de pedidos →",
     secondaryHref: "/demos/order-management/",
     chapterHint: "02 / 05 · DESPLAZAMIENTO MECÁNICO LATERAL"
@@ -170,10 +167,10 @@ const FULLSCREEN_SCENES: FullScreenScene[] = [
       "Rescate técnico y modernización de plataformas lentas",
       "Sprints acotados con entregables verificables cada semana"
     ],
-    primaryLabel: "Hablar con ingeniería",
-    primaryHref: "#contacto-directo",
-    secondaryLabel: "Estructurar con Steve →",
-    secondaryHref: "#steve-live",
+    primaryLabel: "Evaluar desarrollo o rescate",
+    primaryPrompt: "Quiero cotizar software a medida o rescatar un proyecto detenido",
+    secondaryLabel: "Ver simulaciones →",
+    secondaryHref: "/demos/",
     chapterHint: "03 / 05 · ENFOQUE ÓPTICO Y BARRIDO LÁSER"
   },
   {
@@ -190,7 +187,7 @@ const FULLSCREEN_SCENES: FullScreenScene[] = [
       "Automatización comercial y ENIX Opportunity Scan"
     ],
     primaryLabel: "Pedir Opportunity Scan",
-    primaryHref: "#contacto-directo",
+    primaryPrompt: "Quiero solicitar un Opportunity Scan y estrategia de captación Growth",
     secondaryLabel: "Ver soluciones Growth →",
     secondaryHref: "/marketing/",
     chapterHint: "04 / 05 · IMPULSO DIAGONAL ASCENDENTE"
@@ -209,7 +206,7 @@ const FULLSCREEN_SCENES: FullScreenScene[] = [
       "Rendimiento real en móvil, SEO intacto y accesibilidad"
     ],
     primaryLabel: "Cotizar experiencia inmersiva",
-    primaryHref: "#contacto-directo",
+    primaryPrompt: "Quiero cotizar un sitio web inmersivo o experiencia WebGL 3D",
     secondaryLabel: "Probar simulaciones →",
     secondaryHref: "/demos/",
     chapterHint: "05 / 05 · PERSPECTIVA ESCULTÓRICA"
@@ -217,18 +214,18 @@ const FULLSCREEN_SCENES: FullScreenScene[] = [
 ];
 
 const TOP_POSTERS = [
-  { tag: "SPRINT 01", title: "Discovery Sprint", sub: "Arquitectura, alcance y plan V1 claro", img: "/playground-assets/plate-factory.jpg", href: "#contacto-directo" },
-  { tag: "SPRINT 02", title: "AI Sprint", sub: "Asistentes y automatización con control real", img: "/playground-assets/plate-experiences.jpg", href: "#steve-live" },
-  { tag: "SPRINT 03", title: "Engineering Sprint", sub: "Destrabamos módulos e integraciones críticas", img: "/playground-assets/plate-industries.jpg", href: "#contacto-directo" },
-  { tag: "SPRINT 04", title: "Growth & CRO", sub: "Landing de conversión + Ads + CRM", img: "/playground-assets/plate-growth.jpg", href: "#contacto-directo" },
-  { tag: "INTERVENCIÓN", title: "ENIX Rescue", sub: "Recuperamos proyectos detenidos o lentos", img: "/playground-assets/plate-partners.jpg", href: "#contacto-directo" }
+  { tag: "SPRINT 01", title: "Discovery Sprint", sub: "Arquitectura, alcance y plan V1 claro", img: "/playground-assets/plate-factory.jpg", prompt: "Me interesa un Discovery Sprint para definir mi proyecto" },
+  { tag: "SPRINT 02", title: "AI Sprint", sub: "Asistentes y automatización con control real", img: "/playground-assets/plate-experiences.jpg", prompt: "Me interesa un AI Sprint para automatizar procesos o atención" },
+  { tag: "SPRINT 03", title: "Engineering Sprint", sub: "Destrabamos módulos e integraciones críticas", img: "/playground-assets/plate-industries.jpg", prompt: "Necesito un Engineering Sprint para resolver un módulo o integración" },
+  { tag: "SPRINT 04", title: "Growth & CRO", sub: "Landing de conversión + Ads + CRM", img: "/playground-assets/plate-growth.jpg", prompt: "Me interesa un Growth Sprint para captar más clientes" },
+  { tag: "INTERVENCIÓN", title: "ENIX Rescue", sub: "Recuperamos proyectos detenidos o lentos", img: "/playground-assets/plate-partners.jpg", prompt: "Necesito ENIX Rescue para rescatar un proyecto detenido o lento" }
 ];
 
 const BOTTOM_POSTERS = [
   { tag: "DEMO EN VIVO", title: "Agenda & Reservas", sub: "Flujo interactivo comercial sin fricción", img: "/playground-assets/plate-growth.jpg", href: "/demos/bookings/" },
   { tag: "DEMO EN VIVO", title: "Pedidos Multi-Área", sub: "Ventas, bodega, logística y entrega", img: "/playground-assets/plate-industries.jpg", href: "/demos/order-management/" },
   { tag: "DEMO EN VIVO", title: "Automatización B2B", sub: "Clasificación IA con aprobación humana", img: "/playground-assets/plate-factory.jpg", href: "/demos/automation/" },
-  { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y ventas", img: "/playground-assets/plate-partners.jpg", href: "#contacto-directo" },
+  { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y ventas", img: "/playground-assets/plate-partners.jpg", href: "#steve-live" },
   { tag: "B2B AGENCIAS", title: "ENIX Partners", sub: "Ingeniería marca blanca bajo NDA", img: "/playground-assets/plate-experiences.jpg", href: "#partners" }
 ];
 
@@ -241,16 +238,7 @@ export default function LivingCanvasStage() {
   const [heroPrompt, setHeroPrompt] = useState("");
   const [heroSending, setHeroSending] = useState(false);
 
-  // Direct Instant Quote Form state
-  const [leadName, setLeadName] = useState("");
-  const [leadEmail, setLeadEmail] = useState("");
-  const [leadArea, setLeadArea] = useState("Software a medida / Factory");
-  const [leadNotes, setLeadNotes] = useState("");
-  const [leadHp, setLeadHp] = useState("");
-  const [leadStatus, setLeadStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
-  const [leadMsg, setLeadMsg] = useState("");
-
-  // 1. Persistent Fullscreen GLSL Fluid Shader (honors OS prefers-reduced-motion cleanly)
+  // 1. Persistent Fullscreen GLSL Fluid Shader
   useEffect(() => {
     const host = shaderHostRef.current;
     if (!host) return;
@@ -358,14 +346,13 @@ export default function LivingCanvasStage() {
     };
   }, []);
 
-  // 2. Unique Per-Card Full-Screen Scroll Animations with GSAP ScrollTrigger!
+  // 2. Unique Per-Card Full-Screen Scroll Animations with GSAP ScrollTrigger
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      // Opposing horizontal kinetic typography ribbons
       gsap.fromTo(
         ".lc-ribbon-1",
         { xPercent: -8 },
@@ -385,7 +372,6 @@ export default function LivingCanvasStage() {
         }
       );
 
-      // Unique scroll-scrubbed animation for EACH full-screen 100vw x 100vh chapter!
       const slots = gsap.utils.toArray<HTMLElement>(".lc-scene-slot");
       slots.forEach((slot, idx) => {
         const sceneEl = slot.querySelector<HTMLElement>(".lc-scene");
@@ -397,7 +383,6 @@ export default function LivingCanvasStage() {
 
         if (!sceneEl || !img) return;
 
-        // Top progress laser draws across screen as you travel through each full-screen chapter
         if (laser) {
           gsap.fromTo(
             laser,
@@ -410,9 +395,7 @@ export default function LivingCanvasStage() {
           );
         }
 
-        // Distinct visual animation per card driven by scroll!
         if (animType === "iris") {
-          // Scene 00: Portal iris expansion from clipped window to full 100vw x 100vh + deep zoom
           gsap.fromTo(
             sceneEl,
             { clipPath: "inset(10% 8% round 24px)" },
@@ -432,7 +415,6 @@ export default function LivingCanvasStage() {
             }
           );
         } else if (animType === "pan-right") {
-          // Scene 01 (Industries): Horizontal precision mechanical sweep + lateral slide-in
           gsap.fromTo(
             img,
             { scale: 1.2, xPercent: -5 },
@@ -456,7 +438,6 @@ export default function LivingCanvasStage() {
             );
           }
         } else if (animType === "depth-laser") {
-          // Scene 02 (Factory): Dramatic optical depth zoom + vertical glass slide
           gsap.fromTo(
             img,
             { scale: 1.28, yPercent: 8 },
@@ -480,7 +461,6 @@ export default function LivingCanvasStage() {
             );
           }
         } else if (animType === "surge-up") {
-          // Scene 03 (Growth): Sweeping diagonal upward kinetic surge
           gsap.fromTo(
             img,
             { scale: 1.22, yPercent: 10, xPercent: -4 },
@@ -506,7 +486,6 @@ export default function LivingCanvasStage() {
             );
           }
         } else if (animType === "tilt-sculpt") {
-          // Scene 04 (Experiences): Sculptural perspective rotation + zoom settle
           gsap.fromTo(
             img,
             { scale: 1.26, rotation: -3 },
@@ -519,7 +498,6 @@ export default function LivingCanvasStage() {
           );
         }
 
-        // Depth recession effect as the NEXT full-screen card curtains over this one
         if (idx < slots.length - 1) {
           gsap.to(sceneEl, {
             scale: 0.93,
@@ -535,7 +513,6 @@ export default function LivingCanvasStage() {
         }
       });
 
-      // Partners monolith parallax
       gsap.fromTo(
         ".lc-partners-bg",
         { yPercent: -10, scale: 1.12 },
@@ -551,7 +528,7 @@ export default function LivingCanvasStage() {
     return () => ctx.revert();
   }, []);
 
-  const triggerHeroSteve = async (text: string) => {
+  const routeToSteve = async (text: string) => {
     const clean = text.trim();
     if (!clean || heroSending) return;
     setHeroSending(true);
@@ -569,67 +546,21 @@ export default function LivingCanvasStage() {
     }
   };
 
-  const handleDirectQuote = async (e: React.SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (leadStatus === "sending") return;
-    const cleanEmail = leadEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
-      setLeadStatus("error");
-      setLeadMsg("Ingresa un correo electrónico válido para responderte.");
-      return;
-    }
-
-    setLeadStatus("sending");
-    setLeadMsg("");
-    try {
-      const brief = createEmptyBrief();
-      brief.title = `[ENIX 3.0 · ${leadArea}] ${leadName.trim() || "Consulta directa"}`;
-      brief.idea = leadNotes.trim() || `Consulta comercial sobre ${leadArea}`;
-      brief.goal = leadArea;
-
-      const res = await fetch("/api/project-submit/", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          quickContact: true,
-          sourcePage: "/playground/living-canvas/",
-          idempotencyKey: `lc-${cleanEmail.toLowerCase()}-${Date.now().toString(36)}`,
-          website: leadHp,
-          contact: { name: leadName.trim() || "Visitante web", email: cleanEmail },
-          brief,
-          notes: `Área: ${leadArea}\n${leadNotes.trim()}`
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setLeadStatus("error");
-        setLeadMsg(data.message || "En local no hay envío real configurado. En producción recibimos tu solicitud por Resend o escribe a hello@enix.studio.");
-        return;
-      }
-      setLeadStatus("ok");
-      setLeadMsg(`Solicitud recibida (${data.referenceId || "confirmada"}). Te contactaremos pronto.`);
-    } catch {
-      setLeadStatus("error");
-      setLeadMsg("Error de conexión. Puedes escribir directamente a hello@enix.studio.");
-    }
-  };
-
   return (
     <div ref={rootRef} className="lc-root">
       {/* Persistent Fullscreen GLSL Living Canvas */}
       <div ref={shaderHostRef} className="lc-shader-bg" />
 
-      {/* Minimal Floating Top Navigation (No clutter, no pause button) */}
+      {/* Minimal Floating Top Navigation with Adapted Existing ENIX Logo */}
       <header className="lc-nav">
-        <a href="/playground/" className="lc-brand">
-          <svg viewBox="0 0 120 120" width="30" height="30" fill="none" aria-hidden="true">
-            <path
-              d="M22 86C14 60 28 24 62 20C88 17 104 34 98 54C93 70 72 72 60 62C47 51 55 34 73 37C51 39 39 58 46 77C53 96 81 102 100 84C92 104 62 112 38 100C30 96 25 91 22 86Z"
-              fill="#FFFFFF"
-            />
-            <circle cx="80" cy="48" r="10" fill="#E8451E" />
-          </svg>
-          <span className="lc-brand-name">ENIX</span>
+        <a href="/playground/" className="lc-brand" aria-label="ENIX Studio">
+          <img
+            src="/brand/enix-logo-dark.svg"
+            alt="ENIX Studio"
+            width="118"
+            height="32"
+            style={{ height: 30, width: "auto" }}
+          />
         </a>
 
         <nav className="lc-nav-links" aria-label="Secciones principales">
@@ -637,10 +568,9 @@ export default function LivingCanvasStage() {
           <a href="#sprints-wall">Sprints & Demos</a>
           <a href="#partners">Partners</a>
           <a href="#steve-live">Steve</a>
-          <a href="/playground/identity/">Identidades</a>
         </nav>
 
-        <a href="#contacto-directo" className="lc-pill-cta">
+        <a href="#steve-live" className="lc-pill-cta">
           Cotizar proyecto →
         </a>
       </header>
@@ -655,7 +585,7 @@ export default function LivingCanvasStage() {
 
       <main className="lc-content">
         {/* =================================================================
-            ACT 1 — OPENING HERO (CRISP TYPOGRAPHY + LIVE STEVE COMMAND BAR)
+            ACT 1 — OPENING HERO (SINGLE PREDOMINANT STEVE EXPERIENCE)
            ================================================================= */}
         <section className="lc-hero">
           <span className="lc-eyebrow">
@@ -677,7 +607,7 @@ export default function LivingCanvasStage() {
               className="lc-steve-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                void triggerHeroSteve(heroPrompt);
+                void routeToSteve(heroPrompt);
               }}
             >
               <div className="lc-steve-mascot" aria-hidden="true">
@@ -697,13 +627,13 @@ export default function LivingCanvasStage() {
             </form>
 
             <div className="lc-steve-chips" aria-label="Accesos rápidos comerciales">
-              <button type="button" className="lc-chip" onClick={() => void triggerHeroSteve("Quiero desarrollar software o una app a medida para mi empresa")}>
+              <button type="button" className="lc-chip" onClick={() => void routeToSteve("Quiero desarrollar software o una app a medida para mi empresa")}>
                 Software / App a medida
               </button>
-              <button type="button" className="lc-chip" onClick={() => void triggerHeroSteve("Necesito una web de alto nivel + Google Ads y SEO para captar clientes")}>
+              <button type="button" className="lc-chip" onClick={() => void routeToSteve("Necesito una web de alto nivel + Google Ads y SEO para captar clientes")}>
                 Web + Captación (Growth)
               </button>
-              <button type="button" className="lc-chip" onClick={() => void triggerHeroSteve("Tengo un proyecto detenido o lento y necesito rescate técnico")}>
+              <button type="button" className="lc-chip" onClick={() => void routeToSteve("Tengo un proyecto detenido o lento y necesito rescate técnico")}>
                 Rescatar proyecto (Rescue)
               </button>
               <button type="button" className="lc-chip" onClick={() => document.getElementById("partners")?.scrollIntoView({ behavior: "smooth" })}>
@@ -713,10 +643,7 @@ export default function LivingCanvasStage() {
           </div>
 
           <div className="lc-hero-foot">
-            <span className="lc-scroll-cue">↓ HAZ SCROLL PARA VIVIR LA EXPERIENCIA</span>
-            <a href="#contacto-directo" className="lc-pill-ghost">
-              Prefiero hablar directo con un humano →
-            </a>
+            <span className="lc-scroll-cue">↓ HAZ SCROLL PARA EXPLORAR</span>
           </div>
         </section>
 
@@ -734,7 +661,6 @@ export default function LivingCanvasStage() {
 
         {/* =================================================================
             ACT 3 — TRUE 100vw x 100dvh FULL-SCREEN SCROLL SCENES
-            Each full-screen chapter has its own distinct GSAP scroll animation!
            ================================================================= */}
         <section className="lc-fullscreen-stack" aria-label="Capítulos interactivos de ENIX Studio">
           {FULLSCREEN_SCENES.map((scene, index) => (
@@ -763,11 +689,13 @@ export default function LivingCanvasStage() {
                     <h2 className="lc-plate-title">{scene.title}</h2>
                     <p className="lc-plate-copy">{scene.copy}</p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-                      {scene.primaryLabel && scene.primaryHref && (
-                        <a href={scene.primaryHref} className="lc-pill-cta">
-                          {scene.primaryLabel} →
-                        </a>
-                      )}
+                      <button
+                        type="button"
+                        className="lc-pill-cta"
+                        onClick={() => void routeToSteve(scene.primaryPrompt)}
+                      >
+                        {scene.primaryLabel} →
+                      </button>
                       {scene.secondaryLabel && scene.secondaryHref && (
                         <a href={scene.secondaryHref} className="lc-pill-ghost">
                           {scene.secondaryLabel}
@@ -798,7 +726,7 @@ export default function LivingCanvasStage() {
         </section>
 
         {/* =================================================================
-            ACT 4 — DEMO-FESTIVAL-STYLE DUAL OPPOSING 9:16 MOTION POSTER WALL
+            ACT 4 — DUAL OPPOSING 9:16 MOTION POSTER WALL
            ================================================================= */}
         <section id="sprints-wall" className="lc-marquee-section">
           <div className="lc-marquee-head">
@@ -810,10 +738,17 @@ export default function LivingCanvasStage() {
             </h2>
           </div>
 
-          {/* Track 1: Gliding Left (pauses naturally on hover) */}
           <div className="lc-marquee-track dir-left">
             {[...TOP_POSTERS, ...TOP_POSTERS].map((item, i) => (
-              <a key={`top-${i}`} href={item.href} className="lc-poster-card">
+              <a
+                key={`top-${i}`}
+                href="#steve-live"
+                className="lc-poster-card"
+                onClick={(e) => {
+                  e.preventDefault();
+                  void routeToSteve(item.prompt);
+                }}
+              >
                 <img src={item.img} alt="" className="lc-poster-bg" loading="lazy" />
                 <div className="lc-poster-overlay" />
                 <div className="lc-poster-top">
@@ -833,7 +768,6 @@ export default function LivingCanvasStage() {
             ))}
           </div>
 
-          {/* Track 2: Gliding Right */}
           <div className="lc-marquee-track dir-right">
             {[...BOTTOM_POSTERS, ...BOTTOM_POSTERS].map((item, i) => (
               <a key={`bot-${i}`} href={item.href} className="lc-poster-card">
@@ -890,88 +824,68 @@ export default function LivingCanvasStage() {
                 <li>Por proyecto cerrado o Sprints semanales sin aumentar planilla fija</li>
               </ul>
               <div style={{ marginTop: "1.35rem" }}>
-                <a href="#contacto-directo" className="lc-pill-cta" onClick={() => setLeadArea("Alianza Partner (Marca blanca NDA)")}>
+                <button
+                  type="button"
+                  className="lc-pill-cta"
+                  onClick={() => void routeToSteve("Soy agencia y quiero activar una alianza marca blanca ENIX Partners bajo NDA")}
+                >
                   Activar alianza Partner →
-                </a>
+                </button>
               </div>
             </div>
           </div>
         </section>
 
         {/* =================================================================
-            ACT 6 — STEVE LIVE STAGE + DIRECT HUMAN QUOTE
+            ACT 6 — SINGLE PREDOMINANT STEVE STAGE
            ================================================================= */}
         <section id="steve-live" className="lc-finale">
-          <div style={{ maxWidth: 1380, marginInline: "auto", marginBottom: "2.5rem" }}>
-            <span className="lc-plate-code">DOS FORMAS DIRECTAS DE AVANZAR HOY</span>
-            <h2 style={{ fontFamily: "'Space Grotesk Variable', sans-serif", fontSize: "clamp(2.2rem, 4.4vw, 3.8rem)", lineHeight: 1.02, letterSpacing: "-0.035em", margin: 0, fontWeight: 700, color: "#FFFFFF" }}>
-              Conversa con Steve o cotiza directo con el equipo.
-            </h2>
-          </div>
-
-          <div className="lc-finale-grid">
-            <div style={{ minHeight: 500, borderRadius: 14, overflow: "hidden" }}>
-              <SteveLiveDrawer theme="living" embedded={true} pageId="/playground/living-canvas/" />
+          <div className="lc-steve-stage-wrap">
+            <div>
+              <span className="lc-plate-code">STEVE · TU PUNTO DE ENTRADA A ENIX STUDIO</span>
+              <h2 style={{ fontFamily: "'Space Grotesk Variable', sans-serif", fontSize: "clamp(2.2rem, 4.4vw, 3.6rem)", lineHeight: 1.04, letterSpacing: "-0.035em", margin: "0 0 0.75rem", fontWeight: 700, color: "#FFFFFF" }}>
+                Cuéntanos tu proyecto y armamos el siguiente paso.
+              </h2>
+              <p style={{ margin: 0, color: "rgba(255,255,255,0.78)", fontSize: "1.04rem", lineHeight: 1.55, maxWidth: "60ch" }}>
+                Steve ordena tu idea en segundos, te propone un punto de partida concreto y, cuando quieras avanzar con nuestro equipo, toma tus datos y nos envía todo directo al correo.
+              </p>
             </div>
 
-            <form id="contacto-directo" onSubmit={handleDirectQuote} className="lc-direct-form-card" noValidate>
-              <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true">
-                <input type="text" tabIndex={-1} value={leadHp} onChange={(e) => setLeadHp(e.target.value)} />
-              </div>
-              <div>
-                <span className="lc-plate-code" style={{ marginBottom: "0.35rem" }}>CONTACTO DIRECTO HUMANO · RESPUESTA PRIORITARIA</span>
-                <h3 style={{ fontFamily: "'Space Grotesk Variable', sans-serif", fontSize: "1.65rem", margin: 0, color: "#FFFFFF" }}>
-                  Cuéntanos qué necesitas construir
-                </h3>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.85rem" }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.84rem", color: "rgba(255,255,255,0.82)" }}>
-                  Tu nombre
-                  <input type="text" className="lc-input-dark" value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="Ej. Daniel" />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.84rem", color: "rgba(255,255,255,0.82)" }}>
-                  Correo electrónico *
-                  <input type="email" required className="lc-input-dark" value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} placeholder="nombre@empresa.com" />
-                </label>
-              </div>
-
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.84rem", color: "rgba(255,255,255,0.82)" }}>
-                ¿Qué tipo de proyecto buscas?
-                <select className="lc-input-dark" value={leadArea} onChange={(e) => setLeadArea(e.target.value)}>
-                  <option>Software a medida / Factory</option>
-                  <option>Industria, Minería o Educación (Industries)</option>
-                  <option>Web + Captación / Ads / SEO (Growth)</option>
-                  <option>Experiencia Creativa / WebGL (Experiences)</option>
-                  <option>Alianza Partner (Marca blanca NDA)</option>
-                  <option>Rescate técnico o Sprint acotado</option>
-                  <option>Opportunity Scan (Diagnóstico real)</option>
-                </select>
-              </label>
-
-              <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.84rem", color: "rgba(255,255,255,0.82)" }}>
-                Contexto breve (opcional)
-                <textarea rows={3} className="lc-input-dark" value={leadNotes} onChange={(e) => setLeadNotes(e.target.value)} placeholder="Objetivo, problema actual o link de tu web..." />
-              </label>
-
-              {leadMsg && (
-                <p role={leadStatus === "error" ? "alert" : "status"} style={{ margin: 0, fontSize: "0.88rem", color: leadStatus === "ok" ? "#b6f786" : "#ff9a8a" }}>
-                  {leadMsg}
-                </p>
-              )}
-
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem", marginTop: "auto" }}>
-                <button type="submit" className="lc-pill-cta" disabled={leadStatus === "sending"} style={{ padding: "0.8rem 1.6rem", fontSize: "0.94rem" }}>
-                  {leadStatus === "sending" ? "Enviando..." : "Enviar solicitud al equipo →"}
-                </button>
-                <a href="mailto:hello@enix.studio" style={{ color: "rgba(255,255,255,0.85)", fontSize: "0.86rem", fontFamily: "'JetBrains Mono Variable', monospace" }}>
-                  hello@enix.studio
-                </a>
-              </div>
-            </form>
+            <SteveLiveDrawer theme="living" embedded={true} pageId="/playground/living-canvas/" />
           </div>
         </section>
       </main>
+
+      {/* =================================================================
+          SIMPLE, REFINED FOOTER WITH ADAPTED EXISTING ENIX LOGO
+         ================================================================= */}
+      <footer className="lc-footer">
+        <div className="lc-footer-inner">
+          <a href="/playground/" className="lc-brand" aria-label="ENIX Studio">
+            <img
+              src="/brand/enix-logo-dark.svg"
+              alt="ENIX Studio"
+              width="104"
+              height="28"
+              style={{ height: 26, width: "auto" }}
+            />
+          </a>
+
+          <nav className="lc-footer-links" aria-label="Enlaces del pie de página">
+            <a href="#scene-industries">Disciplinas</a>
+            <a href="#sprints-wall">Sprints & Demos</a>
+            <a href="#partners">Partners</a>
+            <a href="#steve-live">Steve</a>
+            <a href="/privacy/">Privacidad</a>
+          </nav>
+
+          <div className="lc-footer-meta">
+            <a href="mailto:hello@enix.studio">hello@enix.studio</a>
+            <span>·</span>
+            <span>Santiago de Chile · © {new Date().getFullYear()} ENIX Studio</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

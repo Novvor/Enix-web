@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 112" width="420" height="112" fill="none" role="img" aria-label="ENIX Studio">
+  <defs>
+    <!-- Faithful dark-background adaptation of ENIX's iconic 3-bar vermilion emblem -->
+    <linearGradient id="enixBarA" x1="8" y1="8" x2="104" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5A2C"/>
+      <stop offset="58%" stop-color="#E62B14"/>
+      <stop offset="100%" stop-color="#6B2E36"/>
+    </linearGradient>
+    <linearGradient id="enixBarB" x1="8" y1="42" x2="104" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF3D14"/>
+      <stop offset="52%" stop-color="#FF5C1E"/>
+      <stop offset="100%" stop-color="#D9200C"/>
+    </linearGradient>
+    <linearGradient id="enixBarC" x1="8" y1="76" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F24614"/>
+      <stop offset="56%" stop-color="#7E2B2A"/>
+      <stop offset="100%" stop-color="#FF3314"/>
+    </linearGradient>
+    <linearGradient id="enixFoldShade" x1="40" y1="0" x2="86" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A151D" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#1A151D" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Iconic 3-Bar ENIX Symbol (exact rounded-leaf opposing corners from existing enix-logo.png) -->
+  <g>
+    <!-- Top bar: top-left & bottom-right rounded -->
+    <path d="M8 34C8 18 19 8 36 8H104C104 24 93 34 76 34H8Z" fill="url(#enixBarA)"/>
+    <path d="M52 34C64 28 73 19 76 8H104C104 24 93 34 76 34H52Z" fill="#E83014" fill-opacity="0.72"/>
+    <path d="M36 8H76C73 19 64 28 52 34H32C46 28 55 19 58 8H36Z" fill="url(#enixFoldShade)"/>
+
+    <!-- Middle bar: top-left & bottom-right rounded -->
+    <path d="M8 69C8 53 19 43 36 43H104C104 59 93 69 76 69H8Z" fill="url(#enixBarB)"/>
+    <path d="M44 69C47 56 56 47 70 43H104C104 59 93 69 76 69H44Z" fill="#FF3A12" fill-opacity="0.78"/>
+    <path d="M44 69C47 56 56 47 70 43H56C44 47 36 56 33 69H44Z" fill="#231928" fill-opacity="0.38"/>
+
+    <!-- Bottom bar: bottom-left & top-right rounded (mirrored curve like original) -->
+    <path d="M8 78H76C93 78 104 88 104 104H36C19 104 8 94 8 78Z" fill="url(#enixBarC)"/>
+    <path d="M58 78H76C93 78 104 88 104 104H74C71 91 64 83 58 78Z" fill="#FF2E12" fill-opacity="0.88"/>
+  </g>
+
+  <!-- Crisp White Geometric Lowercase "enix" Wordmark (faithful proportions adapted for dark obsidian) -->
+  <g fill="#FFFFFF">
+    <!-- e -->
+    <path d="M167 24C144.5 24 128 40.8 128 63.5C128 86.2 144.8 103 168.5 103C184.8 103 197.4 95.8 203.2 84.5L195.2 79.8C190.6 88.6 180.8 94.4 168.5 94.4C150.4 94.4 138.2 82.4 137.4 66.8H205.4C205.8 64.8 206 62.6 206 60.5C206 39.2 190.2 24 167 24ZM137.6 58.6C139.2 43.2 150.6 32.4 166.8 32.4C183.4 32.4 195 43.2 196.4 58.6H137.6Z"/>
+    <!-- n -->
+    <path d="M261.5 24C244.8 24 231.5 34.4 227.5 49.5V26H218.5V101H227.7V60.2C227.7 42.6 240.2 32.6 257.2 32.6C273.2 32.6 283.2 42.2 283.2 58.6V101H292.4V57.2C292.4 36.2 279.6 24 261.5 24Z"/>
+    <!-- i -->
+    <circle cx="322.5" cy="11.5" r="6.5"/>
+    <rect x="318" y="26" width="9.2" height="75"/>
+    <!-- x -->
+    <path d="M412 26H401.2L377.8 56.6L354.4 26H343.6L372.4 63.2L342.4 101H353.2L377.8 69.4L402.4 101H413.2L383.2 63.2L412 26Z"/>
+  </g>
+</svg>

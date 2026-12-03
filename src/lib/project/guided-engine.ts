@@ -939,7 +939,7 @@ export function isDecliningContactText(text: string): boolean {
 }
 
 export function hasImmediateContactIntent(text: string): boolean {
-  return /(quiero cotizar|cotizar\s+(una?|un|mi|el|la)\b|quiero contratar|me interesa\b|hablemos\b|hablar con el equipo|cotizar con el equipo|quiero que me contacten|enviar mi ficha|solicitar evaluaci[oó]n|c[oó]mo empezamos|listo para enviar|pasemos a cotizar)/i.test(
+  return /(quiero cotizar|cotizar\s+(una?|un|mi|el|la)\b|quiero contratar|me interesa\b|hablemos\b|hablar con (el equipo|un humano|una persona|alguien|un asesor|un especialista|un ejecutivo)|cotizar con el equipo|quiero que me contacten|enviar mi ficha|solicitar evaluaci[oó]n|c[oó]mo empezamos|listo para enviar|pasemos a cotizar)/i.test(
     text.trim()
   );
 }
