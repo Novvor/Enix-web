@@ -458,51 +458,18 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
         if (animType === "iris") {
           gsap.fromTo(
             sceneEl,
-            { clipPath: "inset(8% 6% round 22px)" },
+            { clipPath: "inset(10% 7% round 28px)" },
             {
               clipPath: "inset(0% 0% round 0px)",
               ease: "none",
-              scrollTrigger: { trigger: slot, start: "top 90%", end: "top 18%", scrub: 1 }
+              scrollTrigger: { trigger: slot, start: "top 92%", end: "top 15%", scrub: 0.8 }
             }
           );
           gsap.fromTo(
             img,
-            { scale: 1.22 },
+            { scale: 1.28 },
             {
-              scale: 1.02,
-              ease: "none",
-              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
-            }
-          );
-        } else if (animType === "pan-right") {
-          gsap.fromTo(
-            img,
-            { scale: 1.18, xPercent: -4 },
-            {
-              scale: 1.04,
-              xPercent: 4,
-              ease: "none",
-              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
-            }
-          );
-          if (specsBlock) {
-            gsap.fromTo(
-              specsBlock,
-              { x: 48 },
-              {
-                x: 0,
-                ease: "none",
-                scrollTrigger: { trigger: slot, start: "top 75%", end: "top 20%", scrub: 1 }
-              }
-            );
-          }
-        } else if (animType === "depth-laser") {
-          gsap.fromTo(
-            img,
-            { scale: 1.24, yPercent: 7 },
-            {
-              scale: 1.0,
-              yPercent: -5,
+              scale: 1.03,
               ease: "none",
               scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
@@ -510,59 +477,169 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
           if (copyBlock) {
             gsap.fromTo(
               copyBlock,
-              { y: 48 },
+              { y: 64 },
               {
                 y: 0,
                 ease: "none",
-                scrollTrigger: { trigger: slot, start: "top 78%", end: "top 22%", scrub: 1 }
+                scrollTrigger: { trigger: slot, start: "top 85%", end: "top 18%", scrub: 0.8 }
+              }
+            );
+          }
+        } else if (animType === "pan-right") {
+          gsap.fromTo(
+            img,
+            { scale: 1.24, xPercent: -7 },
+            {
+              scale: 1.05,
+              xPercent: 6,
+              ease: "none",
+              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
+            }
+          );
+          if (copyBlock) {
+            gsap.fromTo(
+              copyBlock,
+              { x: -42, y: 28 },
+              {
+                x: 0,
+                y: 0,
+                ease: "none",
+                scrollTrigger: { trigger: slot, start: "top 82%", end: "top 18%", scrub: 0.8 }
+              }
+            );
+          }
+          if (specsBlock) {
+            gsap.fromTo(
+              specsBlock,
+              { x: 76, y: 24 },
+              {
+                x: 0,
+                y: 0,
+                ease: "none",
+                scrollTrigger: { trigger: slot, start: "top 80%", end: "top 18%", scrub: 0.8 }
+              }
+            );
+          }
+        } else if (animType === "depth-laser") {
+          gsap.fromTo(
+            sceneEl,
+            { clipPath: "inset(12% 3% 0% 3% round 24px)" },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 0px)",
+              ease: "none",
+              scrollTrigger: { trigger: slot, start: "top 90%", end: "top 18%", scrub: 0.8 }
+            }
+          );
+          gsap.fromTo(
+            img,
+            { scale: 1.28, yPercent: 10 },
+            {
+              scale: 1.02,
+              yPercent: -8,
+              ease: "none",
+              scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
+            }
+          );
+          if (copyBlock) {
+            gsap.fromTo(
+              copyBlock,
+              { y: 68 },
+              {
+                y: 0,
+                ease: "none",
+                scrollTrigger: { trigger: slot, start: "top 82%", end: "top 20%", scrub: 0.8 }
+              }
+            );
+          }
+          if (specsBlock) {
+            gsap.fromTo(
+              specsBlock,
+              { y: 96, scale: 0.94 },
+              {
+                y: 0,
+                scale: 1,
+                ease: "none",
+                scrollTrigger: { trigger: slot, start: "top 80%", end: "top 18%", scrub: 0.8 }
               }
             );
           }
         } else if (animType === "surge-up") {
           gsap.fromTo(
             img,
-            { scale: 1.2, yPercent: 9, xPercent: -3 },
+            { scale: 1.26, yPercent: 12, xPercent: -5 },
             {
-              scale: 1.03,
-              yPercent: -7,
-              xPercent: 3,
+              scale: 1.04,
+              yPercent: -9,
+              xPercent: 5,
               ease: "none",
               scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
           );
+          if (copyBlock) {
+            gsap.fromTo(
+              copyBlock,
+              { y: 54 },
+              {
+                y: 0,
+                ease: "none",
+                scrollTrigger: { trigger: slot, start: "top 82%", end: "top 18%", scrub: 0.8 }
+              }
+            );
+          }
           if (specsBlock) {
             gsap.fromTo(
               specsBlock,
-              { y: 56, scale: 0.96 },
+              { y: 84, scale: 0.92 },
               {
                 y: 0,
                 scale: 1,
                 ease: "none",
-                scrollTrigger: { trigger: slot, start: "top 75%", end: "top 20%", scrub: 1 }
+                scrollTrigger: { trigger: slot, start: "top 78%", end: "top 18%", scrub: 0.8 }
               }
             );
           }
         } else if (animType === "tilt-sculpt") {
           gsap.fromTo(
-            img,
-            { scale: 1.22, rotation: -2.5 },
+            sceneEl,
+            { clipPath: "inset(8% 5% round 26px)" },
             {
-              scale: 1.02,
-              rotation: 1.2,
+              clipPath: "inset(0% 0% round 0px)",
+              ease: "none",
+              scrollTrigger: { trigger: slot, start: "top 90%", end: "top 18%", scrub: 0.8 }
+            }
+          );
+          gsap.fromTo(
+            img,
+            { scale: 1.28, rotation: -4.2 },
+            {
+              scale: 1.04,
+              rotation: 2.2,
               ease: "none",
               scrollTrigger: { trigger: slot, start: "top bottom", end: "bottom top", scrub: true }
             }
           );
+          if (copyBlock) {
+            gsap.fromTo(
+              copyBlock,
+              { y: 56 },
+              {
+                y: 0,
+                ease: "none",
+                scrollTrigger: { trigger: slot, start: "top 82%", end: "top 18%", scrub: 0.8 }
+              }
+            );
+          }
         }
 
         if (idx < slots.length - 1) {
           gsap.to(sceneEl, {
-            scale: 0.965,
-            yPercent: -3,
+            scale: 0.91,
+            yPercent: -6,
+            borderRadius: "28px",
             ease: "none",
             scrollTrigger: {
               trigger: slots[idx + 1],
-              start: "top 65%",
+              start: "top 85%",
               end: "top top",
               scrub: true
             }

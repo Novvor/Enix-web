@@ -348,11 +348,11 @@
 
 .lc-scene-slot {
   position: relative;
-  height: 118dvh;
+  height: 128dvh;
 }
 
 .lc-scene-slot:last-child {
-  height: 102dvh;
+  height: 105dvh;
 }
 
 .lc-scene {
@@ -364,7 +364,9 @@
   background: #090808;
   display: flex;
   align-items: flex-end;
-  will-change: transform;
+  box-shadow: 0 -24px 64px -18px rgba(0, 0, 0, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  will-change: transform, clip-path;
 }
 
 .lc-scene-media {
