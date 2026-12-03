@@ -16,6 +16,7 @@ const ALLOWED_ORIGINS = [
   "https://enix.studio",
   "http://localhost:4321",
   "http://localhost:4322",
+  "http://localhost:4324",
   "http://127.0.0.1:4322"
 ];
 

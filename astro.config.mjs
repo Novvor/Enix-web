@@ -5,6 +5,7 @@ import vercel from "@astrojs/vercel";
 
 const EXCLUDED_SITEMAP_PATHS = [
   "/create-project/",
+  "/playground",
   "/api/",
   "/404",
   "/crear-proyecto",
