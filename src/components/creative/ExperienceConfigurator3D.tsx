@@ -432,7 +432,7 @@ export default function ExperienceConfigurator3D() {
 
           {/* Material Swatches */}
           <div>
-            <span className="lc-mono-tag" style={{ fontSize: "0.68rem" }}>01 · MATERIAL PBR</span>
+            <span className="lc-mono-tag" style={{ fontSize: "0.68rem" }}>MATERIAL PBR</span>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.55rem", marginTop: "0.65rem" }}>
               {MATERIALS.map((mat) => {
                 const active = mat.id === materialKey;
@@ -475,7 +475,7 @@ export default function ExperienceConfigurator3D() {
 
           {/* Lighting Moods */}
           <div>
-            <span className="lc-mono-tag" style={{ fontSize: "0.68rem" }}>02 · ILUMINACIÓN DE ESTUDIO</span>
+            <span className="lc-mono-tag" style={{ fontSize: "0.68rem" }}>ILUMINACIÓN DE ESTUDIO</span>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.65rem" }}>
               {(Object.keys(LIGHTING) as LightingKey[]).map((key) => {
                 const active = key === lightingKey;
@@ -505,7 +505,7 @@ export default function ExperienceConfigurator3D() {
           {/* Parametric Torsion Control */}
           <label style={{ display: "grid", gap: "0.5rem" }}>
             <span style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", color: "rgba(255,255,255,0.82)" }}>
-              <span className="lc-mono-tag" style={{ fontSize: "0.68rem" }}>03 · CURVATURA PARAMÉTRICA</span>
+              <span className="lc-mono-tag" style={{ fontSize: "0.68rem" }}>CURVATURA PARAMÉTRICA</span>
               <strong style={{ fontFamily: "var(--font-mono)", color: "#f6bf9a" }}>{twist.toFixed(1)}x</strong>
             </span>
             <input

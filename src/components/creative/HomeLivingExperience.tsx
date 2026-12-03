@@ -89,7 +89,7 @@ const COPY: Record<Lang, HomeCopy> = {
       {
         id: "scene-why",
         animType: "iris",
-        code: "00 / POR QUÉ ENIX STUDIO",
+        code: "POR QUÉ ENIX STUDIO",
         title: "Tu sitio y tu software deberían cerrar negocios por sí solos.",
         copy: "Unimos dirección artística internacional, ingeniería de software senior, sistemas agénticos de IA y crecimiento medible bajo un solo techo.",
         image: `${P}plate-experiences.jpg`,
@@ -98,12 +98,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/work/",
         secondaryLabel: "Conocer el estudio →",
         secondaryHref: "/studio/",
-        chapterHint: "01 / 05 · VISIÓN DEL ESTUDIO"
+        chapterHint: "VISIÓN DEL ESTUDIO"
       },
       {
         id: "scene-industries",
         animType: "pan-right",
-        code: "01 / ENIX INDUSTRIES",
+        code: "ENIX INDUSTRIES",
         title: "Operaciones críticas sin fricción ni planillas.",
         copy: "Plataformas sectoriales para industria, minería, contratistas y educación: diseñadas para el trabajo real en terreno y operación compleja.",
         image: `${P}plate-industries.jpg`,
@@ -117,12 +117,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/industries/",
         secondaryLabel: "Probar demo de pedidos →",
         secondaryHref: "/demos/order-management/",
-        chapterHint: "02 / 05 · INDUSTRIES"
+        chapterHint: "INDUSTRIES"
       },
       {
         id: "scene-factory",
         animType: "depth-laser",
-        code: "02 / ENIX FACTORY",
+        code: "ENIX FACTORY",
         title: "Tu fábrica de software senior y sistemas agénticos.",
         copy: "Software a medida, apps web y móviles, APIs críticas, sistemas multiagente en producción y ENIX Rescue para recuperar proyectos detenidos.",
         image: `${P}plate-factory.jpg`,
@@ -136,12 +136,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/factory/",
         secondaryLabel: "Explorar Agentic Systems →",
         secondaryHref: "/factory/agentic-systems/",
-        chapterHint: "03 / 05 · FACTORY & AGENTIC AI"
+        chapterHint: "FACTORY & AGENTIC AI"
       },
       {
         id: "scene-growth",
         animType: "surge-up",
-        code: "03 / ENIX GROWTH",
+        code: "ENIX GROWTH",
         title: "Captación medible y ventas. Cero humo.",
         copy: "Google Ads, Meta Ads, SEO técnico de alto rendimiento, CRO, analítica y CRM conectados en un sistema comercial orientado a ingresos.",
         image: `${P}plate-growth.jpg`,
@@ -155,12 +155,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/growth/",
         secondaryLabel: "Pedir Opportunity Scan →",
         secondaryHref: "/opportunity-scan/",
-        chapterHint: "04 / 05 · GROWTH ENGINE"
+        chapterHint: "GROWTH ENGINE"
       },
       {
         id: "scene-experiences",
         animType: "tilt-sculpt",
-        code: "04 / ENIX EXPERIENCES",
+        code: "ENIX EXPERIENCES",
         title: "Experiencias WebGL que imponen autoridad.",
         copy: "Sitios inmersivos, configuradores 3D, showrooms digitales y visualización de maquinaria para empresas que compiten en serio.",
         image: `${P}plate-experiences.jpg`,
@@ -174,7 +174,7 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/experiences/",
         secondaryLabel: "Entrar a ENIX Lab →",
         secondaryHref: "/lab/",
-        chapterHint: "05 / 05 · CREATIVE EXPERIENCES"
+        chapterHint: "CREATIVE EXPERIENCES"
       }
     ],
     topPosters: [
@@ -239,7 +239,7 @@ const COPY: Record<Lang, HomeCopy> = {
       {
         id: "scene-why",
         animType: "iris",
-        code: "00 / WHY ENIX STUDIO",
+        code: "WHY ENIX STUDIO",
         title: "Your website and software should close deals on their own.",
         copy: "We bring international art direction, senior software engineering, agentic AI systems and measurable growth under one roof.",
         image: `${P}plate-experiences.jpg`,
@@ -248,12 +248,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/work/",
         secondaryLabel: "Meet the studio →",
         secondaryHref: "/studio/",
-        chapterHint: "01 / 05 · STUDIO VISION"
+        chapterHint: "STUDIO VISION"
       },
       {
         id: "scene-industries",
         animType: "pan-right",
-        code: "01 / ENIX INDUSTRIES",
+        code: "ENIX INDUSTRIES",
         title: "Critical operations without friction or spreadsheets.",
         copy: "Sector platforms for industry, mining, contractors and education — built for real field work and complex operations.",
         image: `${P}plate-industries.jpg`,
@@ -267,12 +267,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/industries/",
         secondaryLabel: "Try the orders demo →",
         secondaryHref: "/demos/order-management/",
-        chapterHint: "02 / 05 · INDUSTRIES"
+        chapterHint: "INDUSTRIES"
       },
       {
         id: "scene-factory",
         animType: "depth-laser",
-        code: "02 / ENIX FACTORY",
+        code: "ENIX FACTORY",
         title: "Your senior software and agentic systems factory.",
         copy: "Custom software, web and mobile apps, critical APIs, multi-agent systems in production and ENIX Rescue to revive stalled projects.",
         image: `${P}plate-factory.jpg`,
@@ -286,12 +286,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/factory/",
         secondaryLabel: "Explore Agentic Systems →",
         secondaryHref: "/factory/agentic-systems/",
-        chapterHint: "03 / 05 · FACTORY & AGENTIC AI"
+        chapterHint: "FACTORY & AGENTIC AI"
       },
       {
         id: "scene-growth",
         animType: "surge-up",
-        code: "03 / ENIX GROWTH",
+        code: "ENIX GROWTH",
         title: "Measurable acquisition and sales. Zero fluff.",
         copy: "Google Ads, Meta Ads, high-performance technical SEO, CRO, analytics and CRM connected into one revenue-focused system.",
         image: `${P}plate-growth.jpg`,
@@ -305,12 +305,12 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/growth/",
         secondaryLabel: "Request an Opportunity Scan →",
         secondaryHref: "/opportunity-scan/",
-        chapterHint: "04 / 05 · GROWTH ENGINE"
+        chapterHint: "GROWTH ENGINE"
       },
       {
         id: "scene-experiences",
         animType: "tilt-sculpt",
-        code: "04 / ENIX EXPERIENCES",
+        code: "ENIX EXPERIENCES",
         title: "WebGL experiences that command authority.",
         copy: "Immersive websites, 3D configurators, digital showrooms and machinery visualization for companies that compete seriously.",
         image: `${P}plate-experiences.jpg`,
@@ -324,7 +324,7 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryHref: "/experiences/",
         secondaryLabel: "Enter ENIX Lab →",
         secondaryHref: "/lab/",
-        chapterHint: "05 / 05 · CREATIVE EXPERIENCES"
+        chapterHint: "CREATIVE EXPERIENCES"
       }
     ],
     topPosters: [

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
-import { ENIX_MOOD, type ENIXMood } from "@/components/mascot/ENIXMascot";
+import { ENIX_MOOD } from "@/components/mascot/ENIXMascot";
 import QuickReplyPanel from "@/components/assistant/QuickReplyPanel";
 import "@/components/assistant/assistant.css";
 import {
@@ -56,22 +56,22 @@ const UI = {
     introMenssage:
       "Cuéntame qué quieres construir, rescatar o hacer crecer. Si prefieres hablar con una persona, pídelo aquí mismo y el Equipo ENIX continuará en esta misma conversación.",
     hello: "Hola, soy",
-    thinking: "Steve está pensando...",
-    connecting: "Conectando con mensajería...",
+    thinking: "Pensando…",
+    connecting: "Conectando…",
     reconnecting: "Reconectando…",
-    activeAi: "Asesor comercial activo",
-    liveMenssage: "Conectado en vivo · Steve y Equipo ENIX",
-    idleSub: "Cuéntame tu proyecto o pídeme conectarte con el equipo",
-    keepChat: "Seguir en el chat",
-    leaveData: "Dejar mis datos",
-    requestHuman: "Pedir atención humana",
+    activeAi: "En línea",
+    liveMenssage: "En vivo",
+    idleSub: "En línea",
+    keepChat: "Volver al chat",
+    leaveData: "Dejar datos",
+    requestHuman: "Hablar con el equipo",
     requestHumanPrompt: "Quiero hablar con una persona del equipo de ENIX.",
     viewBrief: "Ver ficha →",
     closeAria: "Cerrar asistente Steve",
-    sentTitle: "Mensaje enviado al equipo de ENIX.",
+    sentTitle: "Mensaje enviado al equipo.",
     sentFallback: (ref: string) =>
       `Recibimos tu solicitud${ref ? ` (Ref. ${ref})` : ""} junto al resumen de esta conversación.`,
-    connectTitle: "Te conecto con el equipo de ENIX",
+    connectTitle: "Te conecto con el equipo",
     connectSub:
       "Déjame tus datos y les envío tu mensaje junto al resumen de lo que conversamos directo a nuestro correo.",
     name: "Tu nombre",
@@ -80,14 +80,13 @@ const UI = {
     note: "¿Algún detalle adicional o plazo? (opcional)",
     noteAria: "Detalle adicional opcional",
     sending: "Enviando...",
-    sendTeam: "Enviar al equipo de ENIX →",
+    sendTeam: "Enviar al equipo →",
     keepTalking: "Seguir conversando",
-    placeholder: "Escríbele a Steve tu idea o pide hablar con el equipo...",
+    placeholder: "Escribe tu consulta...",
     inputAria: "Escribe tu mensaje para Steve",
     send: "Enviar",
-    signatureEnix: "Steve · ENIX Studio · Próxima integración con NOVVOR Messaging",
-    signatureLive: "Steve · Powered by NOVVOR Messaging",
-    signatureConnecting: "Steve · ENIX Studio · Conectando con NOVVOR Messaging",
+    poweredPrefix: "Con tecnología de",
+    poweredBrand: "NOVVOR Messaging",
     architecture: "Arquitectura →",
     invalidEmail: "Ingresa un correo electrónico válido para poder escribirte.",
     sendError: "No pudimos procesar el mensaje. Intenta de nuevo o escríbenos a hello@enix.studio.",
@@ -115,22 +114,22 @@ const UI = {
     introMenssage:
       "Tell me what you want to build, rescue or grow. If you prefer to talk to a person, just ask right here and Equipo ENIX will join this same conversation.",
     hello: "Hi, I'm",
-    thinking: "Steve is thinking...",
-    connecting: "Connecting to messaging...",
+    thinking: "Thinking…",
+    connecting: "Connecting…",
     reconnecting: "Reconnecting…",
-    activeAi: "Commercial advisor active",
-    liveMenssage: "Connected live · Steve & Equipo ENIX",
-    idleSub: "Tell me about your project or ask me to connect you with the team",
+    activeAi: "Online",
+    liveMenssage: "Live",
+    idleSub: "Online",
     keepChat: "Back to chat",
-    leaveData: "Leave my details",
-    requestHuman: "Request human support",
+    leaveData: "Leave details",
+    requestHuman: "Talk to the team",
     requestHumanPrompt: "I'd like to talk to a person from the ENIX team.",
     viewBrief: "View brief →",
     closeAria: "Close Steve assistant",
-    sentTitle: "Message sent to the ENIX team.",
+    sentTitle: "Message sent to the team.",
     sentFallback: (ref: string) =>
       `We received your request${ref ? ` (Ref. ${ref})` : ""} along with a summary of this conversation.`,
-    connectTitle: "Let me connect you with the ENIX team",
+    connectTitle: "Connect with the team",
     connectSub:
       "Leave your details and I'll send your message plus a summary of our conversation straight to our inbox.",
     name: "Your name",
@@ -139,14 +138,13 @@ const UI = {
     note: "Any extra detail or timeline? (optional)",
     noteAria: "Optional extra detail",
     sending: "Sending...",
-    sendTeam: "Send to the ENIX team →",
+    sendTeam: "Send to the team →",
     keepTalking: "Keep talking",
-    placeholder: "Tell Steve your idea or ask to talk to the team...",
+    placeholder: "Write your message...",
     inputAria: "Write your message to Steve",
     send: "Send",
-    signatureEnix: "Steve · ENIX Studio · Upcoming NOVVOR Messaging integration",
-    signatureLive: "Steve · Powered by NOVVOR Messaging",
-    signatureConnecting: "Steve · ENIX Studio · Connecting to NOVVOR Messaging",
+    poweredPrefix: "Powered by",
+    poweredBrand: "NOVVOR Messaging",
     architecture: "Architecture →",
     invalidEmail: "Please enter a valid email so we can reply.",
     sendError: "We couldn't process your message. Try again or email hello@enix.studio.",
@@ -432,29 +430,22 @@ export default function SteveLiveDrawer({
 
   const visibleCount = isMenssageMode ? menssageMessages.length : enixMessages.length;
 
-  const mood: ENIXMood =
-    isSending || menssageStatus === "connecting" || menssageStatus === "reconnecting"
-      ? ENIX_MOOD.thinking
-      : visibleCount > 0
-        ? ENIX_MOOD.ready
-        : ENIX_MOOD.idle;
-
   const isLivingDark = theme === "living";
 
   const palette = isLivingDark
     ? {
-        bg: "rgba(17, 15, 15, 0.94)",
-        surface: "rgba(255, 255, 255, 0.045)",
+        bg: "#110F0F",
+        surface: "rgba(255, 255, 255, 0.05)",
         humanSurface: "rgba(16, 185, 129, 0.14)",
         humanBorder: "rgba(110, 231, 183, 0.45)",
         systemSurface: "rgba(255, 255, 255, 0.06)",
         ink: "#FFFFFF",
         muted: "rgba(255, 255, 255, 0.68)",
-        border: "rgba(255, 255, 255, 0.16)",
+        border: "rgba(255, 255, 255, 0.14)",
         accent: "#E8451E",
         userBubbleBg: "#E8451E",
         userBubbleInk: "#FFFFFF",
-        inputBg: "#0C0B0B",
+        inputBg: "#0A0909",
         inputInk: "#FFFFFF"
       }
     : theme === "editorial"
@@ -505,12 +496,6 @@ export default function SteveLiveDrawer({
         ? ui.activeAi
         : ui.idleSub;
 
-  const signatureText = isMenssageMode
-    ? menssageLive
-      ? ui.signatureLive
-      : ui.signatureConnecting
-    : ui.signatureEnix;
-
   // Compact live announcement text for screen readers (never re-reads whole transcript)
   const liveStatusAnnouncement = isMenssageMode
     ? menssageStatus === "reconnecting"
@@ -550,40 +535,37 @@ export default function SteveLiveDrawer({
           flexShrink: 0
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.7rem", minWidth: 0 }}>
-          <div
+        <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", minWidth: 0 }}>
+          <span
+            aria-hidden="true"
             style={{
-              width: 36,
-              height: 36,
-              flexShrink: 0,
+              width: 8,
+              height: 8,
               borderRadius: "50%",
-              background: isLivingDark ? "rgba(232, 69, 30, 0.16)" : "transparent",
-              border: isLivingDark ? "1px solid rgba(232, 69, 30, 0.42)" : "none",
-              padding: isLivingDark ? 3 : 0
+              flexShrink: 0,
+              background:
+                isMenssageMode && menssageStatus === "session_lost"
+                  ? "#f87171"
+                  : isSending || menssageStatus === "connecting" || menssageStatus === "reconnecting"
+                    ? "#f59e0b"
+                    : "#34d399"
+            }}
+          />
+          <strong style={{ fontSize: "1rem", fontWeight: 700, letterSpacing: "-0.015em", lineHeight: 1.15 }}>
+            Steve
+          </strong>
+          <span
+            style={{
+              fontSize: "0.75rem",
+              color: palette.muted,
+              whiteSpace: "nowrap"
             }}
           >
-            <EnixMascotAnimatedSvg mood={mood} />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <strong style={{ display: "block", fontSize: "0.96rem", lineHeight: 1.15 }}>
-              Steve · ENIX Studio
-            </strong>
-            <span
-              style={{
-                display: "block",
-                fontSize: "0.76rem",
-                color: palette.muted,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis"
-              }}
-            >
-              {subtitleText}
-            </span>
-          </div>
+            {subtitleText}
+          </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexShrink: 0 }}>
           {isMenssageMode ? (
             <button
               type="button"
@@ -593,9 +575,11 @@ export default function SteveLiveDrawer({
                 border: `1px solid ${palette.border}`,
                 background: "transparent",
                 color: palette.ink,
-                padding: "0.35rem 0.72rem",
+                padding: "0.36rem 0.78rem",
                 borderRadius: "999px",
-                fontSize: "0.73rem",
+                fontSize: "0.75rem",
+                fontWeight: 500,
+                whiteSpace: "nowrap",
                 cursor: menssageStatus === "session_lost" ? "not-allowed" : "pointer",
                 opacity: menssageStatus === "session_lost" ? 0.5 : 1
               }}
@@ -611,30 +595,17 @@ export default function SteveLiveDrawer({
                   border: `1px solid ${palette.border}`,
                   background: "transparent",
                   color: palette.ink,
-                  padding: "0.35rem 0.72rem",
+                  padding: "0.36rem 0.78rem",
                   borderRadius: "999px",
-                  fontSize: "0.73rem",
+                  fontSize: "0.75rem",
+                  fontWeight: 500,
+                  whiteSpace: "nowrap",
                   cursor: "pointer"
                 }}
               >
                 {showHandoffCard ? ui.keepChat : ui.leaveData}
               </button>
             )
-          )}
-          {!isMenssageMode && (
-            <a
-              href="/create-project/"
-              style={{
-                fontSize: "0.73rem",
-                fontFamily: "'JetBrains Mono Variable', monospace",
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-                color: "#f6bf9a",
-                textDecoration: "none"
-              }}
-            >
-              {ui.viewBrief}
-            </a>
           )}
           {!embedded && (
             <button
@@ -643,10 +614,13 @@ export default function SteveLiveDrawer({
               aria-label={ui.closeAria}
               style={{
                 border: `1px solid ${palette.border}`,
+                borderRadius: "8px",
                 background: "transparent",
                 color: palette.ink,
                 width: 30,
                 height: 30,
+                fontSize: "1rem",
+                lineHeight: 1,
                 cursor: "pointer"
               }}
             >
@@ -1154,30 +1128,50 @@ export default function SteveLiveDrawer({
         </button>
       </form>
 
-      {/* Honest subtle architecture signature */}
+      {/* Clean powered-by footer */}
       <div
         style={{
-          padding: "0.4rem 1rem",
+          padding: "0.52rem 1.05rem",
           borderTop: `1px solid ${palette.border}`,
-          background: isLivingDark ? "rgba(0,0,0,0.34)" : "rgba(0,0,0,0.03)",
+          background: isLivingDark ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.025)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "0.5rem",
-          fontSize: "0.68rem",
-          fontFamily: "'JetBrains Mono Variable', monospace",
+          gap: "0.75rem",
+          fontSize: "0.74rem",
           color: palette.muted,
-          letterSpacing: "0.02em",
           flexShrink: 0
         }}
       >
-        <span>{signatureText}</span>
         <a
           href={lang === "en" ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/#novvor-messaging"}
-          style={{ color: "#f6bf9a", textDecoration: "none", whiteSpace: "nowrap" }}
+          style={{
+            color: palette.muted,
+            textDecoration: "none",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.3rem",
+            whiteSpace: "nowrap"
+          }}
         >
-          {ui.architecture}
+          <span>{ui.poweredPrefix}</span>
+          <strong style={{ color: palette.ink, fontWeight: 600, letterSpacing: "-0.01em" }}>
+            {ui.poweredBrand}
+          </strong>
         </a>
+        {!isMenssageMode && (
+          <a
+            href="/create-project/"
+            style={{
+              color: "#f6bf9a",
+              textDecoration: "none",
+              fontWeight: 500,
+              whiteSpace: "nowrap"
+            }}
+          >
+            {ui.viewBrief}
+          </a>
+        )}
       </div>
     </div>
   );

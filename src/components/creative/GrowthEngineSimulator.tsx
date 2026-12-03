@@ -142,10 +142,7 @@ export default function GrowthEngineSimulator({ lang = "es" }: { lang?: "es" | "
                   transition: "all 150ms ease"
                 }}
               >
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", color: isCurrent ? "#f6bf9a" : "rgba(255,255,255,0.48)" }}>
-                  STAGE {item.code}
-                </span>
-                <strong style={{ display: "block", marginTop: "0.35rem", fontSize: "0.96rem" }}>{item.name}</strong>
+                <strong style={{ display: "block", fontSize: "0.96rem" }}>{item.name}</strong>
               </button>
             );
           })}
@@ -164,7 +161,7 @@ export default function GrowthEngineSimulator({ lang = "es" }: { lang?: "es" | "
           }}
         >
           <div>
-            <span className="lc-mono-tag">STAGE {stage.code} · {stage.system}</span>
+            <span className="lc-mono-tag">{stage.system}</span>
             <h3 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.45rem, 2.6vw, 2rem)", marginTop: "0.55rem", color: "#fff" }}>
               {stage.name}
             </h3>

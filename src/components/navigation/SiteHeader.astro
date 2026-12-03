@@ -126,7 +126,6 @@ const altLangLabel = isEn ? "ES" : "EN";
         <div class="enix-exp-core-list">
           {coreDisciplines.map((d) => (
             <a href={d.href} class="enix-exp-core-item">
-              <span class="enix-exp-code">{d.code}</span>
               <div>
                 <strong>{d.label}</strong>
                 <span>{d.desc}</span>
@@ -462,7 +461,7 @@ const altLangLabel = isEn ? "ES" : "EN";
 
   .enix-exp-core-item {
     display: grid;
-    grid-template-columns: 44px 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 1rem;
     padding: 1.15rem 0.5rem;

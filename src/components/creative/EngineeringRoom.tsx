@@ -167,19 +167,7 @@ export default function EngineeringRoom({ lang = "es" }: { lang?: "es" | "en" })
                 transition: "all 150ms ease"
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
-                <span
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "0.78rem",
-                    fontWeight: 700,
-                    color: active ? "#e8451e" : "rgba(255,255,255,0.45)"
-                  }}
-                >
-                  {item.index}
-                </span>
-                <span style={{ fontWeight: 600, fontSize: "0.98rem" }}>{item.name}</span>
-              </div>
+              <span style={{ fontWeight: 600, fontSize: "0.98rem" }}>{item.name}</span>
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: active ? "#f6bf9a" : "rgba(255,255,255,0.38)" }}>
                 {active ? "ACTIVE" : "INSPECT"}
               </span>
@@ -204,7 +192,7 @@ export default function EngineeringRoom({ lang = "es" }: { lang?: "es" | "en" })
         <div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
             <span className="lc-mono-tag">
-              STRATUM {current.index} / 0{layers.length}
+              {current.name}
             </span>
             <span className="lc-chip-pill">ENGINEERING SPEC</span>
           </div>

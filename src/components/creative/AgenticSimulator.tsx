@@ -524,13 +524,14 @@ export default function AgenticSimulator({ lang = "es" }: { lang?: "es" | "en" }
                   transition: "all 150ms ease"
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "var(--font-mono)", fontSize: "0.68rem", color: isCurrent ? "#f6bf9a" : isPast ? "#6ee7b7" : "rgba(255,255,255,0.48)" }}>
-                  <span>STEP {node.code}</span>
-                  <span>{isPast ? "✓" : isCurrent ? "●" : "○"}</span>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                  <strong style={{ fontSize: "0.86rem", lineHeight: 1.3 }}>
+                    {node.stage}
+                  </strong>
+                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", flexShrink: 0, color: isCurrent ? "#f6bf9a" : isPast ? "#6ee7b7" : "rgba(255,255,255,0.48)" }}>
+                    {isPast ? "✓" : isCurrent ? "●" : "○"}
+                  </span>
                 </div>
-                <strong style={{ display: "block", marginTop: "0.35rem", fontSize: "0.86rem", lineHeight: 1.3 }}>
-                  {node.stage}
-                </strong>
               </button>
             );
           })}
@@ -549,7 +550,7 @@ export default function AgenticSimulator({ lang = "es" }: { lang?: "es" | "en" }
         >
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.65rem" }}>
             <span className="lc-mono-tag">
-              STEP {step.code} / 10 · {step.actor}
+              {step.actor}
             </span>
             <span
               style={{
