@@ -557,12 +557,12 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
 
         if (idx < slots.length - 1) {
           gsap.to(sceneEl, {
-            scale: 0.94,
-            filter: "brightness(0.48)",
+            scale: 0.965,
+            yPercent: -3,
             ease: "none",
             scrollTrigger: {
               trigger: slots[idx + 1],
-              start: "top bottom",
+              start: "top 65%",
               end: "top top",
               scrub: true
             }
