@@ -376,6 +376,195 @@ test("WebChat v1.7: HTTP 429 handles Retry-After gracefully preserving unsent cl
   provider.disconnect();
 });
 
+test("WebChat v1.8: disconnect() invalidates live state and reopen connect() restores SSE from last sequence cursor", async () => {
+  let streamCalls = 0;
+  const streamAfterCursors: string[] = [];
+  const received: ProviderMessage[] = [];
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/v1/chat/wk_reopen/sessions")) {
+      const body = JSON.parse(String(init?.body || "{}")) as { resume?: string };
+      return makeJsonResponse({
+        visitorId: "vis_reopen_1",
+        token: body.resume ? "vtok_reopen_2" : "vtok_reopen_1",
+        resume: "res_reopen_tok",
+        resumed: Boolean(body.resume)
+      });
+    }
+    if (url.includes("/v1/chat/messages?after=")) {
+      return makeJsonResponse({ messages: [] });
+    }
+    if (url.includes("/v1/chat/stream?after=")) {
+      streamCalls += 1;
+      streamAfterCursors.push(new URL(url).searchParams.get("after") || "");
+      if (streamCalls === 1) {
+        return makeSseResponse([
+          `data: ${JSON.stringify({ id: "m-1", sequence: 1, sender: "agent", direction: "outbound", text: "Primera respuesta" })}\n\n`
+        ]);
+      }
+      return makeSseResponse([
+        `data: ${JSON.stringify({ id: "m-2", sequence: 2, sender: "human", direction: "outbound", text: "Respuesta tras reabrir" })}\n\n`
+      ]);
+    }
+    return makeJsonResponse({}, 404);
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_reopen",
+    pollingIntervalMs: 5000,
+    fetchImpl: mockFetch
+  });
+
+  await provider.connect({ onMessage: (m) => received.push(m) });
+  await new Promise((r) => setTimeout(r, 25));
+  assert.equal(provider.isNovvorMessagingLive, true);
+  assert.equal(received.length, 1);
+  assert.equal(provider.getCurrentSequence(), 1);
+
+  // Close drawer -> disconnect() MUST invalidate live state
+  provider.disconnect();
+  assert.equal(provider.isNovvorMessagingLive, false);
+
+  // Reopen drawer -> connect() MUST reopen SSE resuming from sequence=1 and receive new messages
+  const reopened = await provider.connect({ onMessage: (m) => received.push(m) });
+  await new Promise((r) => setTimeout(r, 25));
+  assert.equal(reopened.resumed, true);
+  assert.equal(reopened.isNovvorMessagingLive, true);
+  assert.equal(streamCalls, 2);
+  assert.deepEqual(streamAfterCursors, ["0", "1"]);
+  assert.equal(received.length, 2);
+  assert.equal(received[1].senderLabel, "Equipo ENIX");
+
+  provider.disconnect();
+});
+
+test("WebChat v1.9: Reopen connect() rejects mismatched visitorId or resumed:false until explicit startNewSession()", async () => {
+  let sessionCalls = 0;
+  let streamCalls = 0;
+  let reportedStatus = "";
+
+  const mockFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/v1/chat/wk_reopen_lost/sessions")) {
+      sessionCalls += 1;
+      if (sessionCalls === 1) {
+        return makeJsonResponse({ visitorId: "vis_A", token: "tok_A", resume: "res_A", resumed: false });
+      }
+      if (sessionCalls === 2) {
+        // Server lost session on reopen and returned a different visitorId with resumed: false
+        return makeJsonResponse({ visitorId: "vis_B", token: "tok_B", resume: "res_B", resumed: false });
+      }
+      // Explicit startNewSession()
+      return makeJsonResponse({ visitorId: "vis_C", token: "tok_C", resume: "res_C", resumed: false });
+    }
+    if (url.includes("/v1/chat/stream")) {
+      streamCalls += 1;
+      return makeSseResponse([]);
+    }
+    return makeJsonResponse({ messages: [] });
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_reopen_lost",
+    fetchImpl: mockFetch
+  });
+
+  await provider.connect({ onStatusChange: (s) => { reportedStatus = s; } });
+  assert.equal(provider.getVisitorId(), "vis_A");
+  provider.disconnect();
+
+  // Reopen gets resumed:false + vis_B -> MUST NOT switch to vis_B or open SSE
+  const reopenRes = await provider.connect({ onStatusChange: (s) => { reportedStatus = s; } });
+  assert.equal(reopenRes.isNovvorMessagingLive, false);
+  assert.equal(reportedStatus, "session_lost");
+  assert.equal(provider.getVisitorId(), "vis_A", "Must NOT overwrite visitorId on failed reopen");
+  assert.equal(streamCalls, 1, "Must NOT open SSE for unauthorized new visitor");
+
+  // Only explicit user action startNewSession() opens a fresh conversation
+  const fresh = await provider.startNewSession();
+  assert.equal(fresh.isNovvorMessagingLive, true);
+  assert.equal(fresh.visitorId, "vis_C");
+
+  provider.disconnect();
+});
+
+test("WebChat v1.10: Customer question stays before Steve reply even if ack lacks sequence and SSE echoes out of order", async () => {
+  let uiMessages: ProviderMessage[] = [];
+  let emitSse: ((chunks: string[]) => void) | null = null;
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/v1/chat/wk_order/sessions")) {
+      return makeJsonResponse({ visitorId: "vis_ord", token: "tok_ord", resume: "res_ord", resumed: false });
+    }
+    if (url.endsWith("/v1/chat/messages") && init?.method === "POST") {
+      return makeJsonResponse({ messageId: "srv_q1", duplicate: false });
+    }
+    if (url.includes("/v1/chat/stream")) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          emitSse = (chunks: string[]) => {
+            for (const c of chunks) controller.enqueue(encoder.encode(c));
+            controller.close();
+          };
+        }
+      });
+      return new Response(stream, { status: 200, headers: { "content-type": "text/event-stream" } });
+    }
+    return makeJsonResponse({ messages: [] });
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_order",
+    fetchImpl: mockFetch
+  });
+
+  await provider.connect({
+    onMessage: (m) => {
+      uiMessages = reconcileIncomingMessage(uiMessages, m);
+    }
+  });
+
+  // 1. Optimistic customer message added first
+  uiMessages = [
+    {
+      id: "cli_q1",
+      clientMessageId: "cli_q1",
+      sender: "customer",
+      direction: "inbound",
+      role: "user",
+      text: "¿Cómo trabajan?",
+      createdAt: new Date().toISOString(),
+      pending: true
+    }
+  ];
+
+  // 2. POST ack associates messageId without sequence
+  const ack = await provider.sendMessage({ text: "¿Cómo trabajan?", clientMessageId: "cli_q1" });
+  assert.equal(ack.accepted, true);
+  uiMessages = reconcileSendAck(uiMessages, "cli_q1", ack.messageId!);
+
+  // 3. SSE delivers Steve's reply (seq 2) BEFORE customer echo (seq 1)
+  emitSse!([
+    `data: ${JSON.stringify({ id: "srv_a2", sequence: 2, sender: "agent", direction: "outbound", text: "Trabajamos por hitos." })}\n\n`,
+    `data: ${JSON.stringify({ id: "srv_q1", clientMessageId: "cli_q1", sequence: 1, sender: "customer", direction: "inbound", text: "¿Cómo trabajan?" })}\n\n`
+  ]);
+  await new Promise((r) => setTimeout(r, 30));
+
+  assert.equal(uiMessages.length, 2, "Must reconcile customer echo without duplicating");
+  assert.equal(uiMessages[0].id, "srv_q1", "Customer question (seq 1) MUST appear before Steve (seq 2)");
+  assert.equal(uiMessages[0].sequence, 1);
+  assert.equal(uiMessages[1].id, "srv_a2");
+  assert.equal(uiMessages[1].sequence, 2);
+
+  provider.disconnect();
+});
+
 // ---------------------------------------------------------------------------
 // STEVE ENIX 3.0 COMMERCIAL INTELLIGENCE & ROUTING TESTS
 // ---------------------------------------------------------------------------

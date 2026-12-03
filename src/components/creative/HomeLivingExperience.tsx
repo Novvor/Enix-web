@@ -619,9 +619,30 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
     if (!clean || heroSending) return;
     const providerCfg = resolveSteveProviderConfig();
     if (providerCfg.activeKind === "novvor-messaging") {
-      setHeroPrompt("");
+      setHeroSending(true);
       document.getElementById("steve-live")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.dispatchEvent(new CustomEvent("enix:steve-send", { detail: { text: clean } }));
+      try {
+        const accepted = await new Promise<boolean>((resolve) => {
+          let settled = false;
+          const finish = (ok: boolean) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timer);
+            resolve(ok);
+          };
+          const timer = window.setTimeout(() => finish(false), 15_000);
+          window.dispatchEvent(
+            new CustomEvent("enix:steve-send", {
+              detail: { text: clean, onResult: finish }
+            })
+          );
+        });
+        if (accepted) {
+          setHeroPrompt("");
+        }
+      } finally {
+        setHeroSending(false);
+      }
       return;
     }
     setHeroSending(true);

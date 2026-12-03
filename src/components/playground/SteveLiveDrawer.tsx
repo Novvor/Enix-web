@@ -190,6 +190,18 @@ export default function SteveLiveDrawer({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const idemKeyRef = useRef<string>(makeRequestId());
 
+  // Sequential send queue so a second message sent while the first is in-flight is NEVER dropped
+  const sendQueueRef = useRef<
+    Array<{ text: string; reuseClientMessageId?: string; onResult?: (accepted: boolean) => void }>
+  >([]);
+  const processingQueueRef = useRef(false);
+  const menssageStatusRef = useRef(menssageStatus);
+  menssageStatusRef.current = menssageStatus;
+  const pendingRetryRef = useRef(pendingRetry);
+  pendingRetryRef.current = pendingRetry;
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+
   // ENIX draft subscription (only when in default ENIX mode)
   useEffect(() => {
     if (isMenssageMode) return;
@@ -269,28 +281,27 @@ export default function SteveLiveDrawer({
     };
   }, [isMenssageMode, open, ensureMenssageConnected]);
 
-  const sendMenssageTurn = useCallback(
-    async (rawText: string, reuseClientMessageId?: string) => {
+  const executeSingleMenssageSend = useCallback(
+    async (rawText: string, reuseClientMessageId?: string): Promise<boolean> => {
       const text = rawText.trim();
-      if (!text || isSending) return;
+      if (!text) return false;
 
-      if (menssageStatus === "session_lost") {
+      if (menssageStatusRef.current === "session_lost") {
         setError(ui.sessionLostBody);
-        return;
+        return false;
       }
 
       setError(null);
-      setIsSending(true);
 
       const provider = await ensureMenssageConnected();
-      if (!provider) {
-        setIsSending(false);
-        return;
+      if (!provider || !provider.isNovvorMessagingLive) {
+        return false;
       }
 
+      const currentRetry = pendingRetryRef.current;
       const clientMessageId =
         reuseClientMessageId ||
-        (pendingRetry && pendingRetry.text === text ? pendingRetry.clientMessageId : makeRequestId());
+        (currentRetry && currentRetry.text === text ? currentRetry.clientMessageId : makeRequestId());
 
       const optimistic: ProviderMessage = {
         id: clientMessageId,
@@ -303,7 +314,6 @@ export default function SteveLiveDrawer({
         pending: true
       };
 
-      setInput("");
       setMenssageMessages((prev) => {
         const exists = prev.some((m) => m.clientMessageId === clientMessageId);
         return exists ? prev : [...prev, optimistic];
@@ -314,21 +324,119 @@ export default function SteveLiveDrawer({
       if (res.accepted && res.messageId) {
         setPendingRetry(null);
         setMenssageMessages((prev) => reconcileSendAck(prev, clientMessageId, res.messageId!));
-      } else {
-        // Remove unconfirmed optimistic bubble and keep text + same clientMessageId so visitor controls retry/reset
-        setMenssageMessages((prev) => prev.filter((m) => m.clientMessageId !== clientMessageId));
-        setPendingRetry({ text, clientMessageId });
-        setInput(text);
-        if (res.sessionLost) {
-          setMenssageStatus("session_lost");
-          setMenssageLive(false);
-        }
-        setError(res.errorMessage || ui.sendError);
+        return true;
       }
 
-      setIsSending(false);
+      // Remove unconfirmed optimistic bubble and preserve text + same clientMessageId
+      setMenssageMessages((prev) => prev.filter((m) => m.clientMessageId !== clientMessageId));
+      setPendingRetry({ text, clientMessageId });
+      setInput((prev) => prev || text);
+      if (res.sessionLost) {
+        setMenssageStatus("session_lost");
+        setMenssageLive(false);
+      }
+      setError(res.errorMessage || ui.sendError);
+      return false;
     },
-    [ensureMenssageConnected, isSending, menssageStatus, pageId, pendingRetry, ui.sendError, ui.sessionLostBody]
+    [ensureMenssageConnected, pageId, ui.sendError, ui.sessionLostBody]
+  );
+
+  const executeSingleEnixSend = useCallback(
+    async (rawText: string): Promise<boolean> => {
+      const text = rawText.trim();
+      if (!text) return false;
+      const currentDraft = draftRef.current || getOrInitDraft();
+      setError(null);
+      setPendingText(text);
+      try {
+        const res = await sendCommercialMessage({
+          text,
+          pageId,
+          currentDraft,
+          requestId: makeRequestId()
+        });
+        setDraft(res.draft);
+        const lastMode = res.draft.messages[res.draft.messages.length - 1]?.mode;
+        setMode(lastMode === "ai" ? "ai" : "guided");
+        if (
+          /(hablar con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacten|dejar mis datos|quiero cotizar|quiero contratar|talk.*team|talk.*human)/i.test(
+            text
+          )
+        ) {
+          setForceHandoff(true);
+        }
+        return true;
+      } catch {
+        setError(ui.sendError);
+        return false;
+      } finally {
+        setPendingText(null);
+      }
+    },
+    [pageId, ui.sendError]
+  );
+
+  const drainSendQueue = useCallback(async () => {
+    if (processingQueueRef.current) return;
+    processingQueueRef.current = true;
+    setIsSending(true);
+    try {
+      while (sendQueueRef.current.length > 0) {
+        const job = sendQueueRef.current.shift()!;
+        const ok = isMenssageMode
+          ? await executeSingleMenssageSend(job.text, job.reuseClientMessageId)
+          : await executeSingleEnixSend(job.text);
+        job.onResult?.(ok);
+        // If session was lost in Menssage mode, reject remaining queued jobs cleanly without resending
+        if (isMenssageMode && menssageStatusRef.current === "session_lost") {
+          while (sendQueueRef.current.length > 0) {
+            const dropped = sendQueueRef.current.shift()!;
+            dropped.onResult?.(false);
+          }
+          break;
+        }
+      }
+    } finally {
+      processingQueueRef.current = false;
+      setIsSending(false);
+    }
+  }, [executeSingleEnixSend, executeSingleMenssageSend, isMenssageMode]);
+
+  const enqueueSend = useCallback(
+    (
+      rawText: string,
+      options?: { reuseClientMessageId?: string; clearInputOnEnqueue?: boolean; onResult?: (accepted: boolean) => void }
+    ) => {
+      const text = rawText.trim();
+      if (!text) {
+        options?.onResult?.(false);
+        return;
+      }
+      if (options?.clearInputOnEnqueue) {
+        setInput("");
+      }
+      sendQueueRef.current.push({
+        text,
+        reuseClientMessageId: options?.reuseClientMessageId,
+        onResult: options?.onResult
+      });
+      void drainSendQueue();
+    },
+    [drainSendQueue]
+  );
+
+  const sendMenssageTurn = useCallback(
+    async (rawText: string, reuseClientMessageId?: string) => {
+      enqueueSend(rawText, { reuseClientMessageId, clearInputOnEnqueue: true });
+    },
+    [enqueueSend]
+  );
+
+  const sendMessage = useCallback(
+    async (rawText: string) => {
+      enqueueSend(rawText, { clearInputOnEnqueue: true });
+    },
+    [enqueueSend]
   );
 
   const handleStartNewMenssageSession = async () => {
@@ -348,59 +456,20 @@ export default function SteveLiveDrawer({
     }
   };
 
-  const sendMessage = useCallback(
-    async (rawText: string) => {
-      if (isMenssageMode) {
-        await sendMenssageTurn(rawText);
-        return;
-      }
-
-      const text = rawText.trim();
-      if (!text || isSending) return;
-      const currentDraft = draft || getOrInitDraft();
-      setError(null);
-      setInput("");
-      setPendingText(text);
-      setIsSending(true);
-      try {
-        const res = await sendCommercialMessage({
-          text,
-          pageId,
-          currentDraft,
-          requestId: makeRequestId()
-        });
-        setDraft(res.draft);
-        const lastMode = res.draft.messages[res.draft.messages.length - 1]?.mode;
-        setMode(lastMode === "ai" ? "ai" : "guided");
-        if (
-          /(hablar con (un |una )?(humano|persona|alguien|el equipo|equipo|asesor|ejecutivo)|que me contacten|dejar mis datos|quiero cotizar|quiero contratar|talk.*team|talk.*human)/i.test(
-            text
-          )
-        ) {
-          setForceHandoff(true);
-        }
-      } catch {
-        setError(ui.sendError);
-      } finally {
-        setPendingText(null);
-        setIsSending(false);
-      }
-    },
-    [draft, isMenssageMode, isSending, pageId, sendMenssageTurn, ui.sendError]
-  );
-
   // Listen for Hero bar dispatches (`enix:steve-send`) when embedded on Home
   useEffect(() => {
     if (!embedded) return;
     const onExternalSend = (evt: Event) => {
-      const detail = (evt as CustomEvent<{ text?: string }>).detail;
+      const detail = (evt as CustomEvent<{ text?: string; onResult?: (accepted: boolean) => void }>).detail;
       if (detail?.text) {
-        void sendMessage(detail.text);
+        enqueueSend(detail.text, { onResult: detail.onResult });
+      } else {
+        detail?.onResult?.(false);
       }
     };
     window.addEventListener("enix:steve-send", onExternalSend);
     return () => window.removeEventListener("enix:steve-send", onExternalSend);
-  }, [embedded, sendMessage]);
+  }, [embedded, enqueueSend]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -1061,7 +1130,7 @@ export default function SteveLiveDrawer({
         />
         <button
           type="submit"
-          disabled={isSending || !input.trim() || (isMenssageMode && menssageStatus === "session_lost")}
+          disabled={!input.trim() || (isMenssageMode && menssageStatus === "session_lost")}
           style={{
             padding: "0.72rem 1.25rem",
             borderRadius: isLivingDark ? "999px" : "2px",
@@ -1071,7 +1140,7 @@ export default function SteveLiveDrawer({
             fontWeight: 600,
             fontSize: "0.88rem",
             cursor: "pointer",
-            opacity: isSending || !input.trim() || (isMenssageMode && menssageStatus === "session_lost") ? 0.55 : 1
+            opacity: !input.trim() || (isMenssageMode && menssageStatus === "session_lost") ? 0.55 : 1
           }}
         >
           {ui.send}

@@ -142,6 +142,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
   private resumeToken: string | null = null;
   private lastSequence = 0;
   private liveAuthenticated = false;
+  private connected = false;
 
   // Deduplication & optimistic reconciliation registries
   private readonly seenMessageIds = new Set<string>();
@@ -163,7 +164,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
   }
 
   public get isNovvorMessagingLive(): boolean {
-    return this.liveAuthenticated && Boolean(this.visitorId) && Boolean(this.visitorToken);
+    return this.connected && this.liveAuthenticated && Boolean(this.visitorId) && Boolean(this.visitorToken);
   }
 
   public getVisitorId(): string | null {
@@ -302,6 +303,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
         if (!sameConversation) {
           // Session was lost on server (either resumed:false or different visitorId).
           // Do NOT silently switch credentials or resend pending messages into a new conversation!
+          this.connected = false;
           this.liveAuthenticated = false;
           this.visitorToken = null;
           this.callbacks.onStatusChange?.("session_lost");
@@ -312,6 +314,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
         this.visitorToken = data.token;
         if (data.resume) this.resumeToken = data.resume;
         this.liveAuthenticated = true;
+        this.connected = true;
         return { ok: true, sameConversation: true, sessionLost: false };
       } catch {
         return { ok: false, sameConversation: false, sessionLost: false };
@@ -330,15 +333,60 @@ export class NovvorMessagingProvider implements ConversationProvider {
     this.abortController = new AbortController();
 
     this.callbacks.onStatusChange?.("connecting");
+
+    const previousVisitorId = this.visitorId;
+    const isReopen = Boolean(previousVisitorId);
+
+    // On reopen, we MUST have a resume token to prove same-conversation continuity.
+    if (isReopen && !this.resumeToken) {
+      this.connected = false;
+      this.liveAuthenticated = false;
+      this.visitorToken = null;
+      this.callbacks.onStatusChange?.("session_lost");
+      this.callbacks.onError?.({
+        code: "session_lost",
+        message: "La sesión anterior expiró. Decide si deseas iniciar una nueva conversación."
+      });
+      return {
+        provider: "novvor-messaging",
+        visitorId: previousVisitorId!,
+        resumed: false,
+        lastSequence: this.lastSequence,
+        isNovvorMessagingLive: false
+      };
+    }
+
     const data = await this.requestSession(this.resumeToken, this.abortController.signal);
+
+    // Strict identity guard on reopen: MUST confirm resumed:true AND exact same visitorId.
+    // Only explicit startNewSession() may start a different conversation.
+    if (isReopen && (data.resumed !== true || data.visitorId !== previousVisitorId)) {
+      this.connected = false;
+      this.liveAuthenticated = false;
+      this.visitorToken = null;
+      this.callbacks.onStatusChange?.("session_lost");
+      this.callbacks.onError?.({
+        code: "session_lost",
+        message: "No pudimos recuperar la conversación anterior. Puedes iniciar una nueva conversación cuando quieras."
+      });
+      return {
+        provider: "novvor-messaging",
+        visitorId: previousVisitorId!,
+        resumed: false,
+        lastSequence: this.lastSequence,
+        isNovvorMessagingLive: false
+      };
+    }
 
     this.visitorId = data.visitorId;
     this.visitorToken = data.token;
     if (data.resume) this.resumeToken = data.resume;
     this.liveAuthenticated = true;
+    this.connected = true;
 
+    // On resumed session (or reopen), catch up from our last confirmed sequence cursor
     if (data.resumed) {
-      await this.fetchHistory(0, this.maxHistoryLimit);
+      await this.fetchHistory(this.lastSequence, this.maxHistoryLimit);
     }
 
     void this.startStreamOrFallback(this.abortController.signal);
@@ -361,6 +409,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
     this.resumeToken = null;
     this.lastSequence = 0;
     this.liveAuthenticated = false;
+    this.connected = false;
     this.seenMessageIds.clear();
     this.clientToServerId.clear();
     return this.connect(this.callbacks);
@@ -538,8 +587,9 @@ export class NovvorMessagingProvider implements ConversationProvider {
       ? ack.messageId.trim()
       : payload.clientMessageId;
 
+    // Associate clientMessageId -> messageId, but DO NOT mark seenMessageIds here:
+    // the SSE / history echo must pass through so it confirms the authoritative server `sequence`.
     this.clientToServerId.set(payload.clientMessageId, messageId);
-    this.seenMessageIds.add(messageId);
 
     return {
       accepted: true,
@@ -671,6 +721,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
 
   public disconnect(): void {
     this.disconnected = true;
+    this.connected = false;
     this.stopResources();
   }
 }
