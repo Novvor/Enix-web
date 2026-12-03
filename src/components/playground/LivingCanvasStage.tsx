@@ -226,7 +226,7 @@ const BOTTOM_POSTERS = [
   { tag: "DEMO EN VIVO", title: "Pedidos Multi-Área", sub: "Ventas, bodega, logística y entrega", img: "/playground-assets/plate-industries.jpg", href: "/demos/order-management/" },
   { tag: "DEMO EN VIVO", title: "Automatización B2B", sub: "Clasificación IA con aprobación humana", img: "/playground-assets/plate-factory.jpg", href: "/demos/automation/" },
   { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y ventas", img: "/playground-assets/plate-partners.jpg", href: "#steve-live" },
-  { tag: "B2B AGENCIAS", title: "ENIX Partners", sub: "Ingeniería marca blanca bajo NDA", img: "/playground-assets/plate-experiences.jpg", href: "#partners" }
+  { tag: "B2B AGENCIAS", title: "ENIX Partners", sub: "Ingeniería marca blanca para tu agencia", img: "/playground-assets/plate-experiences.jpg", href: "#partners" }
 ];
 
 export default function LivingCanvasStage() {
@@ -637,7 +637,7 @@ export default function LivingCanvasStage() {
                 Rescatar proyecto (Rescue)
               </button>
               <button type="button" className="lc-chip" onClick={() => document.getElementById("partners")?.scrollIntoView({ behavior: "smooth" })}>
-                Soy agencia / Partner NDA
+                Soy agencia / Partner
               </button>
             </div>
           </div>
@@ -810,7 +810,7 @@ export default function LivingCanvasStage() {
                 </span>
               </h2>
               <p style={{ margin: 0, maxWidth: "52ch", fontSize: "1.12rem", lineHeight: 1.6, color: "rgba(255, 255, 255, 0.92)" }}>
-                ¿Tienes clientes que necesitan software complejo, sitios WebGL, integraciones o rescate técnico? Ejecutamos detrás de tu marca bajo NDA estricto, protegiendo al 100% tu relación comercial.
+                ¿Tienes clientes que necesitan software complejo, sitios interactivos, integraciones o rescate técnico? Ejecutamos detrás de tu marca con total confidencialidad, cuidando tu relación comercial.
               </p>
             </div>
 
@@ -819,7 +819,7 @@ export default function LivingCanvasStage() {
                 MODELO DE COLABORACIÓN PARTNER
               </span>
               <ul>
-                <li>Confidencialidad NDA real — nunca competimos por tus cuentas</li>
+                <li>Trabajo 100% marca blanca — cuidamos la relación con tus clientes</li>
                 <li>Frontend creativo (Astro/WebGL), Backend, IA y Rescate técnico</li>
                 <li>Por proyecto cerrado o Sprints semanales sin aumentar planilla fija</li>
               </ul>
@@ -827,7 +827,7 @@ export default function LivingCanvasStage() {
                 <button
                   type="button"
                   className="lc-pill-cta"
-                  onClick={() => void routeToSteve("Soy agencia y quiero activar una alianza marca blanca ENIX Partners bajo NDA")}
+                  onClick={() => void routeToSteve("Soy agencia y quiero activar una alianza marca blanca ENIX Partners")}
                 >
                   Activar alianza Partner →
                 </button>
