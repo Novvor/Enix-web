@@ -1,0 +1,243 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import AgenticSimulator from "@/components/creative/AgenticSimulator";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+import { localizedHref, type Lang } from "@/lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+const href = (p: string) => localizedHref(p, lang);
+const path = href("/factory/agentic-systems/");
+
+const T = {
+  es: {
+    title: "Agentic Systems — Sistemas de IA agéntica empresarial | ENIX Studio",
+    description:
+      "Sistemas de IA agéntica empresarial con RAG verificado, herramientas tipadas, aprobación humana y trazabilidad completa. Explora la simulación operativa de 10 pasos.",
+    crumbHome: "Inicio",
+    serviceName: "ENIX Agentic Systems — Agentes de IA empresariales supervisados",
+    serviceDesc:
+      "Arquitectura e implementación de sistemas agentic AI conectados a RAG verificado, herramientas tipadas, control de permisos, aprobación humana y auditoría.",
+    back: "← VOLVER A ENIX FACTORY",
+    lead:
+      "Un chatbot genérico solo conversa. Un sistema agéntico bien diseñado consulta fuentes aprobadas, selecciona herramientas autorizadas, coordina tareas, respeta permisos y solicita aprobación humana cuando una acción afecta negocio real.",
+    ctaSim: "Ejecutar simulador de 10 pasos ↓",
+    ctaNovvor: "Ecosistema NOVVOR Messaging",
+    simTag: "MOTOR DE ORQUESTACIÓN · 10 ESTADOS REALES",
+    simH2: "Observa cómo opera un flujo agéntico empresarial paso a paso",
+    simLead:
+      "Elige un escenario comercial, de soporte o de operaciones internas y recorre el ciclo completo desde la solicitud inicial hasta la aprobación humana y el registro de auditoría.",
+    pilTag: "INGENIERÍA CON CONTROL",
+    pilH2: "Por qué nuestras implementaciones de IA resisten auditoría",
+    pillars: [
+      { code: "G1", title: "Conocimiento Verificado (RAG)", text: "Los agentes responden sobre documentación aprobada y versionada — reduciendo alucinaciones y eliminando promesas fuera de política." },
+      { code: "G2", title: "Herramientas con Esquema Estricto", text: "Cada lectura o borrador en CRM, ERP o agenda pasa por contratos validados en servidor e idempotencia." },
+      { code: "G3", title: "Gobernanza y Human-in-the-Loop", text: "Definimos exactamente qué puede ejecutarse automáticamente y qué exige aprobación humana explícita." },
+      { code: "G4", title: "Trazabilidad y Control de Costo", text: "Presupuestos atómicos, límites de tasa y bitácoras completas para auditar qué hizo cada agente y por qué." }
+    ],
+    nvTag: "ECOSISTEMA NOVVOR · INTEGRACIÓN EN PREPARACIÓN",
+    nvH2: "NOVVOR Messaging: mensajería conversacional preparada para agentes reales",
+    nvP1:
+      "Como estudio tecnológico del ecosistema NOVVOR, estamos preparando la integración nativa de Steve y de los flujos de atención conversacional de ENIX Studio sobre NOVVOR Messaging: una capa dedicada para sesiones verificadas, seguimiento multicanal y traspaso limpio a operadores humanos sin perder historial.",
+    nvP2Label: "Estado actual transparente:",
+    nvP2:
+      "Steve opera hoy en producción con el backend auditado de ENIX Studio. La arquitectura de cliente ya está desacoplada por adaptadores para activar NOVVOR Messaging en cuanto se habilite y valide el entorno productivo correspondiente.",
+    nvCapsTag: "CAPACIDADES DEL ENFOQUE CONVERSACIONAL",
+    nvCaps: [
+      "Sesiones persistentes y reanudables sin pérdida de contexto",
+      "Streaming de eventos y fallback seguro en redes inestables",
+      "Separación estricta de credenciales en navegador vs servidor",
+      "Traspaso transparente entre agente de IA y equipo humano"
+    ],
+    formTag: "AI SPRINT & ARQUITECTURA",
+    formH2: "¿Quieres evaluar un agente útil para tu empresa?",
+    formLead:
+      "Partimos identificando un caso de uso concreto con retorno operativo medible — sin sobrevender autonomía donde tu negocio necesita supervisión.",
+    formCta: "Ver detalle del AI Sprint →",
+    formPlaceholder:
+      "Ej: Queremos un agente conectado a nuestra documentación interna o CRM con revisión humana antes de responder."
+  },
+  en: {
+    title: "Agentic Systems — Beyond Chatbots. Intelligence in Action | ENIX Studio",
+    description:
+      "Enterprise AI agents grounded in verified RAG, typed tools, strict permissions and human-in-the-loop governance. Run our interactive 10-step simulation.",
+    crumbHome: "Home",
+    serviceName: "ENIX Agentic Systems — Governed Enterprise AI Agents",
+    serviceDesc:
+      "Enterprise agentic AI systems combining verified RAG, schema-validated tools, permission boundaries, human-in-the-loop approval and audit trails.",
+    back: "← BACK TO ENIX FACTORY",
+    lead:
+      "Generic chatbots only talk. A well-architected agentic system queries approved sources, calls authorized tools, coordinates tasks, enforces permissions and pauses for human approval whenever real business impact is at stake.",
+    ctaSim: "Run 10-step simulator ↓",
+    ctaNovvor: "NOVVOR Messaging ecosystem",
+    simTag: "ORCHESTRATION ENGINE · 10 REAL STATES",
+    simH2: "Watch how an enterprise agentic workflow runs step by step",
+    simLead:
+      "Choose a commercial, support or internal operations scenario and trace the full lifecycle from initial trigger to human approval and audit log.",
+    pilTag: "CONTROLLED ENGINEERING",
+    pilH2: "Why our AI implementations stand up to enterprise audits",
+    pillars: [
+      { code: "G1", title: "Verified Knowledge (RAG)", text: "Agents answer only from approved, versioned documentation — reducing hallucinations and eliminating off-policy promises." },
+      { code: "G2", title: "Schema-Validated Tools", text: "Every read or draft in your CRM, ERP or calendar runs through server-validated contracts and idempotency." },
+      { code: "G3", title: "Governance & Human-in-the-Loop", text: "We define exactly what can execute automatically and what requires explicit human sign-off." },
+      { code: "G4", title: "Auditability & Cost Control", text: "Atomic budgets, rate limits and complete activity logs so you can audit every action and decision." }
+    ],
+    nvTag: "NOVVOR ECOSYSTEM · INTEGRATION IN PREPARATION",
+    nvH2: "NOVVOR Messaging: conversational messaging built for real agents",
+    nvP1:
+      "As part of the NOVVOR ecosystem, we are preparing native integration for Steve and ENIX Studio's conversational workflows on NOVVOR Messaging: a dedicated layer for verified sessions, multi-channel continuity and clean human handoff without losing context.",
+    nvP2Label: "Transparent current status:",
+    nvP2:
+      "Steve currently runs in production on ENIX Studio's audited server backend. The client architecture is already decoupled behind provider adapters so NOVVOR Messaging can be enabled as soon as the production environment is authorized and verified.",
+    nvCapsTag: "CONVERSATIONAL LAYER CAPABILITIES",
+    nvCaps: [
+      "Persistent, resumable sessions with full context continuity",
+      "Event streaming with graceful fallback on unstable networks",
+      "Strict separation of browser vs server credentials",
+      "Transparent handoff between AI agents and human operators"
+    ],
+    formTag: "AI SPRINT & ARCHITECTURE",
+    formH2: "Want to evaluate a practical agent for your business?",
+    formLead:
+      "We start by identifying one concrete workflow with measurable operational value — without overselling autonomy where supervision matters.",
+    formCta: "See AI Sprint details →",
+    formPlaceholder:
+      "E.g. We want an agent connected to our internal documentation or CRM with human review before sending."
+  }
+}[lang];
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: T.crumbHome, path: href("/") },
+    { name: "Factory", path: href("/factory/") },
+    { name: "Agentic Systems", path }
+  ]),
+  buildServiceSchema({ name: T.serviceName, description: T.serviceDesc, path, serviceType: "Enterprise Agentic AI Engineering" })
+];
+---
+
+<ExperienceLayout
+  title={T.title}
+  description={T.description}
+  lang={lang}
+  alternates={{ es: "/factory/agentic-systems/", en: "/en/factory/agentic-systems/" }}
+  shaderPalette="amber"
+  shaderOpacity={0.44}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="ag-hero">
+    <div class="lc-container">
+      <a href={href("/factory/")} class="lc-mono-tag" style="text-decoration:none;">{T.back}</a>
+      <h1 class="lc-display-h1" style="max-width:15ch;">
+        Beyond Chatbots.<br />
+        <span style="color:#f6b88e; font-weight:500;">Intelligence in Action.</span>
+      </h1>
+      <p class="lc-lead">{T.lead}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+        <a href="#simulador-agentic" class="lc-btn-vermilion">{T.ctaSim}</a>
+        <a href="#novvor-messaging" class="lc-btn-ghost">{T.ctaNovvor}</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulador-agentic" class="lc-section">
+    <div class="lc-container">
+      <div style="max-width:760px; margin-bottom:2rem;">
+        <span class="lc-mono-tag">{T.simTag}</span>
+        <h2 class="lc-display-h2">{T.simH2}</h2>
+        <p class="lc-lead">{T.simLead}</p>
+      </div>
+      <AgenticSimulator client:visible lang={lang} />
+    </div>
+  </section>
+
+  <section class="lc-section">
+    <div class="lc-container">
+      <span class="lc-mono-tag">{T.pilTag}</span>
+      <h2 class="lc-display-h2">{T.pilH2}</h2>
+      <div class="ag-pillars-grid">
+        {T.pillars.map((item) => (
+          <article class="lc-glass-panel">
+            <span class="lc-mono-tag">{item.code}</span>
+            <h3 style="font-family:var(--font-display); font-size:1.3rem; margin:0.6rem 0; color:#fff;">{item.title}</h3>
+            <p style="color:rgba(255,255,255,0.8); font-size:0.95rem; line-height:1.58;">{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="novvor-messaging" class="lc-section lc-section-bone">
+    <div class="lc-container ag-novvor-grid">
+      <div>
+        <span class="lc-mono-tag">{T.nvTag}</span>
+        <h2 class="lc-display-h2" style="color:#131110;">{T.nvH2}</h2>
+        <p style="color:#3e3733; font-size:1.02rem; line-height:1.65;">{T.nvP1}</p>
+        <p style="color:#5b524c; font-size:0.94rem; line-height:1.6; margin-top:0.85rem;">
+          <strong>{T.nvP2Label}</strong> {T.nvP2}
+        </p>
+      </div>
+
+      <div class="lc-bone-panel" style="display:grid; gap:0.85rem;">
+        <span class="lc-mono-tag">{T.nvCapsTag}</span>
+        <ul style="list-style:none; padding:0; margin:0; display:grid; gap:0.65rem; color:#2b2522; font-size:0.95rem;">
+          {T.nvCaps.map((cap) => (
+            <li><strong style="color:#b92f0e;">+</strong> {cap}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="lc-section">
+    <div class="lc-container ag-form-split">
+      <div>
+        <span class="lc-mono-tag">{T.formTag}</span>
+        <h2 class="lc-display-h2">{T.formH2}</h2>
+        <p class="lc-lead">{T.formLead}</p>
+        <div style="margin-top:1.5rem;">
+          <a href={href("/sprints/#ai")} class="lc-btn-ghost">{T.formCta}</a>
+        </div>
+      </div>
+
+      <div class="lc-glass-panel">
+        <LivingInquiryForm
+          client:visible
+          lang={lang}
+          inquiryType="sprint"
+          sourcePage={path}
+          notesPlaceholder={T.formPlaceholder}
+        />
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .ag-hero {
+    padding: clamp(3.25rem, 7.5vh, 5.5rem) 0 clamp(2.5rem, 5vh, 4rem);
+  }
+  .ag-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .ag-novvor-grid,
+  .ag-form-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .ag-novvor-grid,
+    .ag-form-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

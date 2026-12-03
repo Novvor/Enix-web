@@ -1,0 +1,16 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import HomeLivingExperience from "@/components/creative/HomeLivingExperience";
+---
+
+<ExperienceLayout
+  title="ENIX Studio — Creative Engineering, Custom Software, AI Agents & Growth"
+  description="International studio for creative engineering, custom software (Factory), agentic AI systems, industry digitalization (Industries) and measurable growth (Growth)."
+  lang="en"
+  alternates={{ es: "/", en: "/en/" }}
+  shaderPalette="none"
+  hideFloatingSteve={true}
+  fullBleedMain={true}
+>
+  <HomeLivingExperience client:load lang="en" />
+</ExperienceLayout>

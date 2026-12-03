@@ -1,0 +1,71 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import { insightArticles } from "@/content/insights";
+import { buildBreadcrumbSchema } from "@/lib/seo/schema";
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Insights", path: "/insights/" }
+  ])
+];
+---
+
+<ExperienceLayout
+  title="Insights — Ingeniería, Agentic AI y Creative Dev | ENIX Studio"
+  description="Publicación técnica y editorial de ENIX Studio sobre sistemas agénticos gobernados, ingeniería creativa con rigor de rendimiento y rescate de software."
+  shaderPalette="obsidian"
+  shaderOpacity={0.3}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="ins-hero">
+    <div class="lc-container">
+      <span class="lc-mono-tag">ENIX INSIGHTS · PUBLICACIÓN EDITORIAL</span>
+      <h1 class="lc-display-h1" style="max-width:16ch;">
+        Criterio técnico real. Cero relleno generado en masa.
+      </h1>
+      <p class="lc-lead">
+        Notas breves y directas desde la práctica diaria de arquitectura de software, sistemas agénticos, ingeniería
+        creativa y rescate técnico.
+      </p>
+    </div>
+  </section>
+
+  <section class="lc-section">
+    <div class="lc-container" style="display:grid; gap:1.5rem;">
+      {insightArticles.map((art) => (
+        <article class="lc-glass-panel ins-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+            <span class="lc-mono-tag">{art.code} · {art.category}</span>
+            <span style="font-family:var(--font-mono); font-size:0.72rem; color:rgba(255,255,255,0.58);">
+              {art.readingTime}
+            </span>
+          </div>
+          <h2 style="font-family:var(--font-display); font-size:clamp(1.45rem, 2.5vw, 2.05rem); margin:0.65rem 0; color:#fff; line-height:1.15;">
+            <a href={`/insights/${art.slug}/`} style="text-decoration:none; color:inherit;">
+              {art.title}
+            </a>
+          </h2>
+          <p style="color:rgba(255,255,255,0.82); font-size:0.98rem; line-height:1.6; max-width:74ch;">
+            {art.summary}
+          </p>
+          <div style="margin-top:1.2rem;">
+            <a href={`/insights/${art.slug}/`} class="lc-btn-ghost">Leer artículo completo →</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .ins-hero {
+    padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(2rem, 4.5vh, 3.5rem);
+  }
+  .ins-card {
+    transition: border-color 160ms ease;
+  }
+  .ins-card:hover {
+    border-color: rgba(232, 69, 30, 0.55);
+  }
+</style>

@@ -325,6 +325,25 @@ const SCENARIOS_EN: AgentScenario[] = [
       { code: "09", stage: "Operational outcome", actor: "ERP Sync", summary: "Order #8841 closes cleanly without duplicates and notifies supervisors.", output: "status: CLOSED_SYNCED", gate: "automated" },
       { code: "10", stage: "Audit & activity log", actor: "Audit Trail", summary: "Stores root cause and operator approval for preventive validation.", output: "logged: true", gate: "governed" }
     ]
+  },
+  {
+    id: "operations",
+    label: "Internal Operations Agent",
+    channel: "Internal Flow + Approvals",
+    incomingPrompt:
+      "\"Consolidate restock requests from 3 regional warehouses, validate minimum stock and issue draft orders for management.\"",
+    steps: [
+      { code: "01", stage: "Request received", actor: "Scheduled trigger / Ops", summary: "Receives the consolidated batch from 3 warehouses with a validated cut-off time and normalized schema.", output: "batch_id: SIM-OPS-19 · warehouses: [North, Central, South]", gate: "automated" },
+      { code: "02", stage: "Intent understanding", actor: "Planner Agent", summary: "Determines SKUs below safety stock and separates urgent purchases from regular restocks.", output: "urgent_skus: 4 · standard_skus: 11", gate: "automated" },
+      { code: "03", stage: "Verified knowledge (RAG)", actor: "Procurement Policies", summary: "Checks current rules for approved vendors, per-order caps and minimum lead times.", output: "policy: procurement_limits_2026.md · vendors_checked: 6", gate: "automated" },
+      { code: "04", stage: "Tool selection", actor: "Integration Registry", summary: "Connects current inventory, in-transit orders and contracted prices.", output: "tools: [inventory.snapshot, po.open_in_transit, contracts.rates]", gate: "governed" },
+      { code: "05", stage: "Task assignment", actor: "Orchestrator", summary: "Prevents overbuying by discounting goods in transit and groups orders by vendor.", output: "draft_orders: 3 · duplicate_orders_prevented: 2", gate: "automated" },
+      { code: "06", stage: "Specialist coordination", actor: "Procurement + Finance Agents", summary: "Validates each draft order against the monthly budget of its cost center.", output: "budget_check: 2_within_limit, 1_requires_exception", gate: "automated" },
+      { code: "07", stage: "Permission governance", actor: "Policy Guard", summary: "No purchase order reaches a vendor without human sign-off; the budget exception is explicitly flagged.", output: "auto_issue_po: DISABLED · exception_flagged: true", gate: "governed" },
+      { code: "08", stage: "Human approval (HITL)", actor: "Operations Management", summary: "Reviews an executive summary of 3 drafts, approves 2 and adjusts quantities on the exception order.", output: "human_decision: 2_approved, 1_adjusted", gate: "human" },
+      { code: "09", stage: "Operational outcome", actor: "Controlled issuance", summary: "Approved orders are recorded in the back-office system and each warehouse is notified of the estimated date.", output: "po_issued: 3 · warehouse_notified: true", gate: "automated" },
+      { code: "10", stage: "Audit & activity log", actor: "Compliance Log", summary: "Stores the stock snapshot, applied rules and approval signature for internal audit.", output: "compliance_record: SIM-AUD-903 · immutable: true", gate: "governed" }
+    ]
   }
 ];
 

@@ -1,0 +1,272 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import IndustrialAtlas from "@/components/creative/IndustrialAtlas";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+import { localizedHref, type Lang } from "@/lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+const href = (p: string) => localizedHref(p, lang);
+const path = href("/industries/");
+
+const T = {
+  es: {
+    title: "Industries — Sistemas digitales para operaciones reales | ENIX Studio",
+    description:
+      "Arquitectura digital para minería, industria, contratistas, educación, salud y comercio B2B. Conectamos terreno, ERP, portales e IA supervisada.",
+    crumbHome: "Inicio",
+    serviceName: "ENIX Industries — Sistemas digitales por sector",
+    serviceDesc:
+      "Ingeniería de software, operaciones offline-first, portales e integraciones diseñadas para minería, industria, contratistas, educación, salud y comercio B2B.",
+    tag: "01 / ENIX INDUSTRIES · THE INDUSTRIAL ATLAS",
+    h1: "Software pensado para la operación real, no para el escritorio vacío.",
+    lead:
+      "Cada sector tiene restricciones físicas, regulatorias y humanas distintas. Construimos sistemas que reemplazan planillas sueltas y procesos manuales con arquitectura estable, trazable y conectada a tus herramientas actuales.",
+    ctaAtlas: "Explorar el Atlas interactivo ↓",
+    ctaIndustrial: "Vertical Minería e Industria",
+    ctaEducation: "Vertical Educación",
+    plateAlt: "Visualización arquitectónica de ingeniería industrial ENIX",
+    plateCaption: "CAMPO · INTEGRACIÓN · CONTROL · IA SUPERVISADA",
+    atlasTag: "MAPA OPERATIVO POR VERTICAL",
+    atlasH2: "Selecciona un sector e inspecciona sus 4 capas técnicas",
+    atlasLead: "Desde captura en terreno hasta integración con ERP, tableros por rol e inteligencia artificial con supervisión humana.",
+    vertTag: "VERTICALES PRIORITARIAS",
+    vertH2: "Profundiza en las industrias donde más fricción resolvemos",
+    vertCta: "Ver simulaciones operativas →",
+    v1Tag: "VERTICAL 01 · MINERÍA, FAENAS Y CONTRATISTAS",
+    v1Title: "Operaciones en Terreno & Mantenimiento",
+    v1Copy:
+      "Equipos trabajando con señal intermitente, órdenes de trabajo críticas, acreditaciones, estados de pago y sincronización auditable con ERP sin detener faenas.",
+    v1List: ["Captura offline-first con sincronización sin duplicados", "Control de cuadrillas, activos y cumplimiento", "Visibilidad ejecutiva por contrato y faena"],
+    v1Cta: "Explorar Minería e Industria →",
+    v2Tag: "VERTICAL 02 · EDUCACIÓN Y CAPACITACIÓN",
+    v2Title: "Admisión, Gestión Académica & Portales",
+    v2Copy:
+      "Captación digital clara de postulantes, gestión de cohortes y asistencia verificable, certificados trazables y portales modernos para alumnos y empresas mandantes.",
+    v2List: ["Embudo de matrícula conectado a campañas y CRM", "Seguimiento de cursos, relatores y empresas cliente", "Asistencia de programas con derivación humana"],
+    v2Cta: "Explorar Educación →",
+    bandTag: "DIAGNÓSTICO DE OPERACIÓN",
+    bandH2: "¿Tu industria opera entre planillas, correos y sistemas que no conversan?",
+    bandLead: "Podemos partir con un Sprint de Discovery para mapear tu flujo real antes de comprometer desarrollo completo.",
+    bandCta1: "Ver Discovery Sprint →",
+    bandCta2: "Contactar al equipo"
+  },
+  en: {
+    title: "Industries — Digital systems for real operations | ENIX Studio",
+    description:
+      "Digital architecture for mining, industry, contractors, education, healthcare and B2B commerce. We connect the field, ERP, portals and supervised AI.",
+    crumbHome: "Home",
+    serviceName: "ENIX Industries — Sector-specific digital systems",
+    serviceDesc:
+      "Software engineering, offline-first operations, portals and integrations designed for mining, industry, contractors, education, healthcare and B2B commerce.",
+    tag: "01 / ENIX INDUSTRIES · THE INDUSTRIAL ATLAS",
+    h1: "Software built for real operations, not for empty desks.",
+    lead:
+      "Every sector has different physical, regulatory and human constraints. We build systems that replace scattered spreadsheets and manual processes with stable, traceable architecture connected to your existing tools.",
+    ctaAtlas: "Explore the interactive Atlas ↓",
+    ctaIndustrial: "Mining & Industry vertical",
+    ctaEducation: "Education vertical",
+    plateAlt: "Architectural visualization of ENIX industrial engineering",
+    plateCaption: "FIELD · INTEGRATION · CONTROL · SUPERVISED AI",
+    atlasTag: "OPERATIONAL MAP BY VERTICAL",
+    atlasH2: "Pick a sector and inspect its 4 technical layers",
+    atlasLead: "From field capture to ERP integration, role-based dashboards and human-supervised artificial intelligence.",
+    vertTag: "PRIORITY VERTICALS",
+    vertH2: "Go deeper into the industries where we remove the most friction",
+    vertCta: "See operational simulations →",
+    v1Tag: "VERTICAL 01 · MINING, SITES & CONTRACTORS",
+    v1Title: "Field Operations & Maintenance",
+    v1Copy:
+      "Crews working with intermittent signal, critical work orders, accreditations, progress billing and auditable ERP sync without stopping operations.",
+    v1List: ["Offline-first capture with duplicate-free sync", "Crew, asset and compliance control", "Executive visibility per contract and site"],
+    v1Cta: "Explore Mining & Industry →",
+    v2Tag: "VERTICAL 02 · EDUCATION & TRAINING",
+    v2Title: "Admissions, Academic Management & Portals",
+    v2Copy:
+      "Clear digital applicant acquisition, cohort management and verifiable attendance, traceable certificates and modern portals for students and corporate clients.",
+    v2List: ["Enrollment funnel connected to campaigns and CRM", "Tracking of courses, instructors and client companies", "Program guidance with human handoff"],
+    v2Cta: "Explore Education →",
+    bandTag: "OPERATIONS DIAGNOSTIC",
+    bandH2: "Does your operation run on spreadsheets, emails and systems that don't talk?",
+    bandLead: "We can start with a Discovery Sprint to map your real workflow before committing to a full build.",
+    bandCta1: "See Discovery Sprint →",
+    bandCta2: "Contact the team"
+  }
+}[lang];
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: T.crumbHome, path: href("/") },
+    { name: "Industries", path }
+  ]),
+  buildServiceSchema({ name: T.serviceName, description: T.serviceDesc, path, serviceType: "Industry Software Engineering" })
+];
+---
+
+<ExperienceLayout
+  title={T.title}
+  description={T.description}
+  lang={lang}
+  alternates={{ es: "/industries/", en: "/en/industries/" }}
+  shaderPalette="slate"
+  shaderOpacity={0.34}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="ind-hero">
+    <div class="lc-container ind-hero-grid">
+      <div>
+        <span class="lc-mono-tag">{T.tag}</span>
+        <h1 class="lc-display-h1">{T.h1}</h1>
+        <p class="lc-lead">{T.lead}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+          <a href="#atlas" class="lc-btn-vermilion">{T.ctaAtlas}</a>
+          <a href={href("/industries/industrial/")} class="lc-btn-ghost">{T.ctaIndustrial}</a>
+          <a href={href("/industries/education/")} class="lc-btn-ghost">{T.ctaEducation}</a>
+        </div>
+      </div>
+
+      <figure class="ind-hero-plate">
+        <img src="/assets/plates/plate-industries.jpg" alt={T.plateAlt} width="1600" height="1067" loading="eager" decoding="async" />
+        <figcaption><span>{T.plateCaption}</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="atlas" class="lc-section">
+    <div class="lc-container">
+      <div style="max-width:740px; margin-bottom:2rem;">
+        <span class="lc-mono-tag">{T.atlasTag}</span>
+        <h2 class="lc-display-h2">{T.atlasH2}</h2>
+        <p class="lc-lead">{T.atlasLead}</p>
+      </div>
+      <IndustrialAtlas client:visible lang={lang} />
+    </div>
+  </section>
+
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.5rem; margin-bottom:2.25rem;">
+        <div style="max-width:680px;">
+          <span class="lc-mono-tag">{T.vertTag}</span>
+          <h2 class="lc-display-h2" style="color:#131110;">{T.vertH2}</h2>
+        </div>
+        <a href={href("/demos/")} class="lc-btn-dark-on-bone">{T.vertCta}</a>
+      </div>
+
+      <div class="ind-verticals-grid">
+        <article class="lc-bone-panel ind-vertical-card">
+          <span class="lc-mono-tag">{T.v1Tag}</span>
+          <h3>{T.v1Title}</h3>
+          <p>{T.v1Copy}</p>
+          <ul>{T.v1List.map((item) => <li>{item}</li>)}</ul>
+          <a href={href("/industries/industrial/")} class="lc-btn-dark-on-bone" style="margin-top:auto;">{T.v1Cta}</a>
+        </article>
+
+        <article class="lc-bone-panel ind-vertical-card">
+          <span class="lc-mono-tag">{T.v2Tag}</span>
+          <h3>{T.v2Title}</h3>
+          <p>{T.v2Copy}</p>
+          <ul>{T.v2List.map((item) => <li>{item}</li>)}</ul>
+          <a href={href("/industries/education/")} class="lc-btn-dark-on-bone" style="margin-top:auto;">{T.v2Cta}</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="lc-section">
+    <div class="lc-container ind-cta-band">
+      <div>
+        <span class="lc-mono-tag">{T.bandTag}</span>
+        <h2 class="lc-display-h2">{T.bandH2}</h2>
+        <p class="lc-lead">{T.bandLead}</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href={href("/sprints/#discovery")} class="lc-btn-vermilion">{T.bandCta1}</a>
+        <a href={href("/contact/")} class="lc-btn-ghost">{T.bandCta2}</a>
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .ind-hero {
+    padding: clamp(3rem, 7vh, 5.5rem) 0 clamp(3rem, 6vh, 4.5rem);
+  }
+  .ind-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.75rem, 4vw, 3.75rem);
+    align-items: center;
+  }
+  .ind-hero-plate {
+    margin: 0;
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #121010;
+    aspect-ratio: 4 / 3;
+  }
+  .ind-hero-plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ind-hero-plate figcaption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.9rem 1.15rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(9, 8, 8, 0.88) 100%);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: #f6bf9a;
+  }
+  .ind-verticals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 1.5rem;
+  }
+  .ind-vertical-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .ind-vertical-card h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+    line-height: 1.15;
+    color: #131110;
+  }
+  .ind-vertical-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+    color: #2f2926;
+    font-size: 0.94rem;
+  }
+  .ind-vertical-card li::before {
+    content: "+ ";
+    color: #b92f0e;
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .ind-cta-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem;
+  }
+  @media (max-width: 920px) {
+    .ind-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

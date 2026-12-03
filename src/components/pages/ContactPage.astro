@@ -1,0 +1,164 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { siteConfig } from "@/content/site";
+import { buildBreadcrumbSchema } from "@/lib/seo/schema";
+import { localizedHref, type Lang } from "@/lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+const href = (p: string) => localizedHref(p, lang);
+const path = href("/contact/");
+
+const T = {
+  es: {
+    title: "Contacto directo — Conversemos sobre tu proyecto | ENIX Studio",
+    description:
+      "Escribe directamente al equipo de ENIX Studio para software a medida, Creative Dev, Growth, Partners, Software Rescue o Sprints, o arma tu ficha con Steve.",
+    crumbHome: "Inicio",
+    crumbCurrent: "Contacto",
+    tag: "CONTACTO DIRECTO · ENIX STUDIO",
+    h1: "Habla directo con el equipo de ingeniería y estrategia.",
+    lead:
+      "Sin filtros artificiales ni formularios interminables. Envíanos tu contexto directamente aquí o, si prefieres estructurar primero el alcance paso a paso, abre Steve en el workspace de proyecto.",
+    emailTag: "CORREO DIRECTO",
+    locTag: "MODALIDAD",
+    locText: "Estudio remoto · Colaboramos con empresas y agencias a nivel internacional.",
+    steveTag: "¿PREFIERES ORDENAR TU IDEA PRIMERO?",
+    steveP: "Steve te ayuda a transformar una necesidad abierta en una ficha descargable en Markdown o PDF antes de enviarla.",
+    steveCta: "Abrir Workspace con Steve →",
+    formTag: "ENVÍO DIRECTO AL EQUIPO",
+    formH2: "Cuéntanos qué necesitas resolver"
+  },
+  en: {
+    title: "Direct Contact — Talk to Engineering & Strategy | ENIX Studio",
+    description:
+      "Write directly to the ENIX Studio team for custom software, Creative Dev, Growth, Partners, Software Rescue or Sprints, or structure your brief with Steve.",
+    crumbHome: "Home",
+    crumbCurrent: "Contact",
+    tag: "DIRECT CONTACT · ENIX STUDIO",
+    h1: "Talk straight to the engineering and strategy team.",
+    lead:
+      "No artificial gates or endless questionnaires. Share your context directly here or, if you prefer to structure scope step by step first, open Steve in the project workspace.",
+    emailTag: "DIRECT EMAIL",
+    locTag: "STUDIO MODEL",
+    locText: "Remote-first studio · Collaborating with companies and agencies worldwide.",
+    steveTag: "PREFER TO SHAPE YOUR IDEA FIRST?",
+    steveP: "Steve helps turn an open need into an editable brief you can export to Markdown or PDF before sending.",
+    steveCta: "Open Steve Workspace →",
+    formTag: "SEND DIRECTLY TO THE TEAM",
+    formH2: "Tell us what you need to solve"
+  }
+}[lang];
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: T.crumbHome, path: href("/") },
+    { name: T.crumbCurrent, path }
+  ])
+];
+---
+
+<ExperienceLayout
+  title={T.title}
+  description={T.description}
+  lang={lang}
+  alternates={{ es: "/contact/", en: "/en/contact/" }}
+  shaderPalette="obsidian"
+  shaderOpacity={0.34}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="ct-hero">
+    <div class="lc-container ct-grid">
+      <div>
+        <span class="lc-mono-tag">{T.tag}</span>
+        <h1 class="lc-display-h1">{T.h1}</h1>
+        <p class="lc-lead">{T.lead}</p>
+
+        <div class="ct-info-stack">
+          <div class="ct-info-card">
+            <span class="lc-mono-tag">{T.emailTag}</span>
+            <a href={`mailto:${siteConfig.contactEmail}`} class="ct-email-link">
+              {siteConfig.contactEmail}
+            </a>
+          </div>
+
+          <div class="ct-info-card">
+            <span class="lc-mono-tag">{T.locTag}</span>
+            <p>{T.locText}</p>
+          </div>
+
+          <div class="ct-info-card">
+            <span class="lc-mono-tag">{T.steveTag}</span>
+            <p style="margin-bottom:0.85rem;">{T.steveP}</p>
+            <a href="/create-project/" class="lc-btn-ghost">{T.steveCta}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lc-glass-panel">
+        <span class="lc-mono-tag">{T.formTag}</span>
+        <h2 style="font-family:var(--font-display); font-size:1.65rem; margin:0.55rem 0 1.25rem; color:#fff;">
+          {T.formH2}
+        </h2>
+        <LivingInquiryForm
+          client:visible
+          lang={lang}
+          allowTypeSelect={true}
+          inquiryType="project"
+          sourcePage={path}
+        />
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .ct-hero {
+    padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(4rem, 8vh, 6rem);
+  }
+  .ct-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    align-items: start;
+  }
+  .ct-info-stack {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .ct-info-card {
+    padding: 1.2rem 1.35rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(18, 16, 16, 0.72);
+  }
+  .ct-info-card p {
+    margin-top: 0.45rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .ct-email-link {
+    display: inline-block;
+    margin-top: 0.45rem;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #f6bf9a;
+    text-decoration: none;
+  }
+  .ct-email-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+  @media (max-width: 920px) {
+    .ct-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

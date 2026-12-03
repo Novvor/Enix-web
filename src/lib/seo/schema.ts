@@ -32,7 +32,7 @@ export function buildOrganizationSchema() {
       "@type": "Organization",
       name: siteConfig.legalParent
     },
-    areaServed: ["CL", "Latin America", "Global"],
+    areaServed: "Worldwide",
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -86,7 +86,7 @@ export function buildServiceSchema(params: {
     provider: {
       "@id": ORG_ID
     },
-    areaServed: ["CL", "Latin America"]
+    areaServed: "Worldwide"
   };
 }
 

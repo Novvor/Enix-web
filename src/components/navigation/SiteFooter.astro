@@ -1,12 +1,15 @@
 ---
 import { siteConfig } from "@/content/site";
+import { localizedHref } from "@/lib/i18n";
 
 interface Props {
   lang?: "es" | "en";
+  currentPath?: string;
 }
 
 const { lang = "es" } = Astro.props;
 const isEn = lang === "en";
+const href = (p: string) => localizedHref(p, lang);
 const year = new Date().getFullYear();
 ---
 
@@ -14,7 +17,7 @@ const year = new Date().getFullYear();
   <div class="enix-footer-inner">
     <div class="enix-footer-top">
       <div class="enix-footer-brand">
-        <a href={isEn ? "/en/" : "/"} aria-label="ENIX Studio">
+        <a href={href("/")} aria-label="ENIX Studio">
           <img
             src="/brand/enix-logo-dark.svg"
             alt="ENIX Studio"
@@ -25,43 +28,43 @@ const year = new Date().getFullYear();
         </a>
         <p class="enix-footer-copy">
           {isEn
-            ? "Creative engineering, custom software, agentic AI systems, and measurable growth from Chile to global markets."
-            : "Ingeniería creativa, software a medida, sistemas agénticos de IA y crecimiento medible desde Chile para mercados globales."}
+            ? "Creative engineering, custom software, agentic AI systems and measurable growth for ambitious companies and agencies."
+            : "Ingeniería creativa, software a medida, sistemas agénticos de IA y crecimiento medible para empresas y agencias exigentes."}
         </p>
         <div class="enix-footer-direct">
           <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
           <span>·</span>
-          <span>Santiago de Chile</span>
+          <span>{isEn ? "Remote-first studio" : "Estudio remoto"}</span>
         </div>
       </div>
 
       <div class="enix-footer-cols">
         <div class="enix-footer-col">
           <span class="lc-mono-tag">{isEn ? "Disciplines" : "Disciplinas"}</span>
-          <a href={isEn ? "/en/industries/" : "/industries/"}>ENIX Industries</a>
-          <a href={isEn ? "/en/factory/" : "/factory/"}>ENIX Factory</a>
-          <a href={isEn ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/"}>Agentic Systems</a>
-          <a href={isEn ? "/en/growth/" : "/growth/"}>ENIX Growth</a>
-          <a href="/experiences/">ENIX Experiences</a>
+          <a href={href("/industries/")}>ENIX Industries</a>
+          <a href={href("/factory/")}>ENIX Factory</a>
+          <a href={href("/factory/agentic-systems/")}>Agentic Systems</a>
+          <a href={href("/growth/")}>ENIX Growth</a>
+          <a href={href("/experiences/")}>ENIX Experiences</a>
         </div>
 
         <div class="enix-footer-col">
           <span class="lc-mono-tag">{isEn ? "Commercial" : "Comercial"}</span>
-          <a href={isEn ? "/en/partners/" : "/partners/"}>ENIX Partners</a>
-          <a href="/rescue/">ENIX Rescue</a>
-          <a href="/sprints/">ENIX Sprints</a>
-          <a href="/opportunity-scan/">Opportunity Scan</a>
-          <a href="/demos/">Simulaciones</a>
+          <a href={href("/partners/")}>ENIX Partners</a>
+          <a href={href("/rescue/")}>ENIX Rescue</a>
+          <a href={href("/sprints/")}>ENIX Sprints</a>
+          <a href={href("/opportunity-scan/")}>Opportunity Scan</a>
+          <a href={href("/demos/")}>{isEn ? "Simulations" : "Simulaciones"}</a>
         </div>
 
         <div class="enix-footer-col">
           <span class="lc-mono-tag">{isEn ? "Studio" : "Estudio"}</span>
-          <a href="/work/">Work</a>
-          <a href="/lab/">ENIX Lab</a>
-          <a href="/insights/">Insights</a>
-          <a href="/studio/">Studio</a>
-          <a href="/how-we-work/">Cómo trabajamos</a>
-          <a href={isEn ? "/en/contact/" : "/contact/"}>{isEn ? "Contact" : "Contacto"}</a>
+          <a href={href("/work/")}>Work</a>
+          <a href={href("/lab/")}>ENIX Lab</a>
+          <a href={href("/insights/")}>Insights</a>
+          <a href={href("/studio/")}>Studio</a>
+          <a href={href("/how-we-work/")}>{isEn ? "How we work" : "Cómo trabajamos"}</a>
+          <a href={href("/contact/")}>{isEn ? "Contact" : "Contacto"}</a>
         </div>
       </div>
     </div>
@@ -70,10 +73,8 @@ const year = new Date().getFullYear();
       <span>© {year} ENIX Studio · {siteConfig.legalParent}.</span>
       <div class="enix-footer-meta-links">
         <a href="/privacy/">{isEn ? "Privacy" : "Privacidad"}</a>
-        <a href="/solutions/">Catálogo técnico</a>
+        <a href="/solutions/">{isEn ? "Technical catalog" : "Catálogo técnico"}</a>
         <a href="/marketing/">Marketing</a>
-        <a href="/for/entrepreneurs/">Emprendedores</a>
-        <a href="/for/businesses/">Empresas</a>
         <a href={isEn ? "/" : "/en/"}>{isEn ? "Español (ES)" : "English (EN)"}</a>
       </div>
     </div>

@@ -3,7 +3,7 @@ export const siteConfig = {
   legalParent: "NOVVOR",
   siteUrl: "https://www.enix.studio",
   contactEmail: "hello@enix.studio",
-  location: "Santiago de Chile · Proyectos en Latinoamérica y mercados globales",
+  location: "Estudio remoto · Proyectos para empresas y agencias en todo el mundo",
   tagline: "Diseño, desarrollo y marketing digital.",
   defaultTitle: "ENIX Studio — Diseño, desarrollo y marketing digital a medida",
   defaultDescription:

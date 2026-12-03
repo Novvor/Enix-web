@@ -381,6 +381,8 @@ export default function ExperienceConfigurator3D() {
             left: "1rem",
             right: "1rem",
             display: "flex",
+            flexWrap: "wrap",
+            gap: "0.45rem",
             justifyContent: "space-between",
             alignItems: "center",
             pointerEvents: "none"

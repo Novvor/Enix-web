@@ -361,7 +361,7 @@ export function getQuestionForStep(stepId: string, brief: ProjectBrief): {
         options: [
           { id: "ma-1", label: "Clientes locales en mi ciudad", value: "Clientes finales en zona local / ciudad específica" },
           { id: "ma-2", label: "Todo el país (B2C)", value: "Clientes particulares a nivel nacional" },
-          { id: "ma-3", label: "Empresas B2B en Chile / Latam", value: "Empresas y equipos B2B en Chile o Latinoamérica" },
+          { id: "ma-3", label: "Empresas B2B", value: "Empresas y equipos B2B, nacionales o internacionales" },
           { id: "ma-skip", label: "Por definir", value: "__unknown__", kind: "neutral" }
         ]
       };
@@ -1760,9 +1760,9 @@ export function processCommercialTurn(
       commercialStage = "priorities";
       askedDiscoveryQuestion = true;
       quickOptions = [
-        { id: "mk-loc1", label: "Mi ciudad / comuna", value: "Clientes en Santiago y alrededores" },
-        { id: "mk-loc2", label: "Todo el país", value: "Clientes en todo Chile de forma online" },
-        { id: "mk-loc3", label: "Latam / internacional", value: "Clientes en Latam" }
+        { id: "mk-loc1", label: "Mi ciudad", value: "Clientes en mi ciudad y alrededores" },
+        { id: "mk-loc2", label: "Todo el país", value: "Clientes en todo el país de forma online" },
+        { id: "mk-loc3", label: "Internacional", value: "Clientes internacionales" }
       ];
     } else {
       followUp = canOfferContact

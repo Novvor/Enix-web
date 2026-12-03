@@ -1,0 +1,106 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import { insightArticles, type InsightArticle } from "@/content/insights";
+import { buildBreadcrumbSchema, normalizeCanonicalUrl, ORG_ID } from "@/lib/seo/schema";
+
+export function getStaticPaths() {
+  return insightArticles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article }
+  }));
+}
+
+interface Props {
+  article: InsightArticle;
+}
+
+const { article } = Astro.props;
+const url = normalizeCanonicalUrl(`/insights/${article.slug}/`);
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: "Inicio", path: "/" },
+    { name: "Insights", path: "/insights/" },
+    { name: article.title, path: `/insights/${article.slug}/` }
+  ]),
+  {
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    url,
+    inLanguage: "es",
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID }
+  }
+];
+---
+
+<ExperienceLayout
+  title={`${article.title} | ENIX Insights`}
+  description={article.description}
+  ogType="article"
+  shaderPalette="none"
+  jsonLdNodes={jsonLdNodes}
+>
+  <article class="ins-article">
+    <div class="lc-container" style="max-width:820px;">
+      <a href="/insights/" class="lc-mono-tag" style="text-decoration:none;">← VOLVER A INSIGHTS</a>
+      <div style="margin-top:1.25rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+        <span class="lc-chip-pill">{article.category}</span>
+        <span style="font-family:var(--font-mono); font-size:0.74rem; color:rgba(255,255,255,0.6);">
+          {article.readingTime}
+        </span>
+      </div>
+      <h1 class="lc-display-h1" style="margin-top:0.9rem;">{article.title}</h1>
+      <p class="lc-lead" style="margin-bottom:2.25rem;">{article.summary}</p>
+
+      <div class="ins-prose">
+        {article.sections.map((sec) => (
+          <section class="ins-block">
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+
+      <div class="lc-glass-panel" style="margin-top:2.75rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+        <div>
+          <span class="lc-mono-tag">APLICAR EN TU EMPRESA</span>
+          <p style="margin-top:0.35rem; color:rgba(255,255,255,0.84);">
+            Explora nuestras capacidades relacionadas o conversa directamente con el equipo.
+          </p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+          {article.relatedLinks.map((lnk) => (
+            <a href={lnk.href} class="lc-btn-vermilion">{lnk.label}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </article>
+</ExperienceLayout>
+
+<style>
+  .ins-article {
+    padding: clamp(3rem, 7vh, 5rem) 0 clamp(4rem, 8vh, 6rem);
+  }
+  .ins-prose {
+    display: grid;
+    gap: 2.15rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .ins-block h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+    color: #ffffff;
+    margin-bottom: 0.75rem;
+  }
+  .ins-block p {
+    color: rgba(248, 246, 242, 0.86);
+    font-size: 1.04rem;
+    line-height: 1.72;
+    margin-bottom: 0.95rem;
+  }
+</style>

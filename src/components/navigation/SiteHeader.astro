@@ -1,4 +1,6 @@
 ---
+import { alternateLangHref, isHomePath, localizedHref, toBasePath } from "@/lib/i18n";
+
 interface Props {
   currentPath?: string;
   lang?: "es" | "en";
@@ -6,62 +8,47 @@ interface Props {
 
 const { currentPath = "/", lang = "es" } = Astro.props;
 const isEn = lang === "en" || currentPath.startsWith("/en/");
+const L = isEn ? "en" : "es";
+const href = (p: string) => localizedHref(p, L);
+const basePath = toBasePath(currentPath);
+const isHome = isHomePath(currentPath);
 
-const isCurrent = (prefix: string) =>
-  prefix === "/" ? currentPath === "/" : currentPath === prefix || currentPath.startsWith(prefix);
+const isCurrent = (prefix: string) => {
+  const p = toBasePath(prefix);
+  return p === "/" ? basePath === "/" : basePath === p || basePath.startsWith(p);
+};
 
-const primaryLinks = isEn
-  ? [
-      { href: "/en/industries/", label: "Industries" },
-      { href: "/en/factory/", label: "Factory" },
-      { href: "/en/growth/", label: "Growth" },
-      { href: "/en/partners/", label: "Partners" },
-      { href: "/en/contact/", label: "Contact" }
-    ]
-  : [
-      { href: "/work/", label: "Work" },
-      { href: "/experiences/", label: "Experiences" },
-      { href: "/lab/", label: "Lab" },
-      { href: "/partners/", label: "Partners" },
-      { href: "/studio/", label: "Studio" },
-      { href: "/contact/", label: "Contact" }
-    ];
+// Identical navigation structure in both languages — only labels are translated.
+const primaryLinks = [
+  { href: href("/work/"), label: "Work" },
+  { href: href("/experiences/"), label: "Experiences" },
+  { href: href("/lab/"), label: "Lab" },
+  { href: href("/partners/"), label: "Partners" },
+  { href: href("/studio/"), label: "Studio" },
+  { href: href("/contact/"), label: isEn ? "Contact" : "Contacto" }
+];
 
-const coreDisciplines = isEn
-  ? [
-      { code: "01", href: "/en/industries/", label: "ENIX Industries", desc: "Industrial, mining, contractors & education platforms." },
-      { code: "02", href: "/en/factory/", label: "ENIX Factory", desc: "Custom software, APIs, modernization & rescue." },
-      { code: "03", href: "/en/growth/", label: "ENIX Growth", desc: "Paid acquisition, technical SEO, CRO & CRM." }
-    ]
-  : [
-      { code: "01", href: "/industries/", label: "ENIX Industries", desc: "Plataformas para industria, minería, contratistas y educación." },
-      { code: "02", href: "/factory/", label: "ENIX Factory", desc: "Software a medida, apps, APIs e ingeniería bajo demanda." },
-      { code: "03", href: "/growth/", label: "ENIX Growth", desc: "Google/Meta Ads, SEO técnico, CRO y automatización CRM." }
-    ];
+const coreDisciplines = [
+  { code: "01", href: href("/industries/"), label: "ENIX Industries", desc: isEn ? "Platforms for industry, mining, contractors and education." : "Plataformas para industria, minería, contratistas y educación." },
+  { code: "02", href: href("/factory/"), label: "ENIX Factory", desc: isEn ? "Custom software, apps, APIs and on-demand engineering." : "Software a medida, apps, APIs e ingeniería bajo demanda." },
+  { code: "03", href: href("/growth/"), label: "ENIX Growth", desc: isEn ? "Google/Meta Ads, technical SEO, CRO and CRM automation." : "Google/Meta Ads, SEO técnico, CRO y automatización CRM." }
+];
 
-const specializedLinks = isEn
-  ? [
-      { href: "/en/factory/agentic-systems/", label: "Agentic Systems", badge: "Priority" },
-      { href: "/rescue/", label: "ENIX Rescue", badge: "ES" },
-      { href: "/sprints/", label: "ENIX Sprints", badge: "ES" },
-      { href: "/opportunity-scan/", label: "Opportunity Scan", badge: "ES" },
-      { href: "/insights/", label: "Insights", badge: "Editorial" }
-    ]
-  : [
-      { href: "/factory/agentic-systems/", label: "Agentic Systems", badge: "Nuevo" },
-      { href: "/rescue/", label: "ENIX Rescue", badge: "Rescate" },
-      { href: "/sprints/", label: "ENIX Sprints", badge: "6 ofertas" },
-      { href: "/opportunity-scan/", label: "Opportunity Scan", badge: "Diagnóstico" },
-      { href: "/insights/", label: "Insights", badge: "Editorial" }
-    ];
+const specializedLinks = [
+  { href: href("/factory/agentic-systems/"), label: "Agentic Systems", badge: isEn ? "New" : "Nuevo" },
+  { href: href("/rescue/"), label: "ENIX Rescue", badge: isEn ? "Rescue" : "Rescate" },
+  { href: href("/sprints/"), label: "ENIX Sprints", badge: isEn ? "6 offers" : "6 ofertas" },
+  { href: href("/opportunity-scan/"), label: "Opportunity Scan", badge: isEn ? "Diagnostic" : "Diagnóstico" },
+  { href: href("/insights/"), label: "Insights", badge: "Editorial" }
+];
 
-const altLangHref = isEn ? "/" : "/en/";
+const altLangHref = alternateLangHref(currentPath, L);
 const altLangLabel = isEn ? "ES" : "EN";
 ---
 
-<header class="enix-global-header" data-enix-header>
+<header class={`enix-global-header ${isHome ? "is-transparent" : ""}`} data-enix-header data-transparent={isHome ? "true" : "false"}>
   <div class="enix-header-inner">
-    <a href={isEn ? "/en/" : "/"} class="enix-brand-link" aria-label="ENIX Studio — Inicio">
+    <a href={href("/")} class="enix-brand-link" aria-label={isEn ? "ENIX Studio — Home" : "ENIX Studio — Inicio"}>
       <img
         src="/brand/enix-logo-dark.svg"
         alt="ENIX Studio"
@@ -73,23 +60,21 @@ const altLangLabel = isEn ? "ES" : "EN";
 
     <!-- Desktop Primary Navigation -->
     <nav class="enix-desktop-nav" aria-label={isEn ? "Primary navigation" : "Navegación principal"}>
-      {!isEn && (
-        <div class="enix-exp-wrap">
-          <button
-            type="button"
-            class={`enix-nav-item enix-exp-trigger ${
-              isCurrent("/industries/") || isCurrent("/factory/") || isCurrent("/growth/") || isCurrent("/rescue/") || isCurrent("/sprints/")
-                ? "is-active"
-                : ""
-            }`}
-            aria-expanded="false"
-            aria-controls="enix-expertise-overlay"
-            data-exp-toggle
-          >
-            Expertise <span class="enix-plus" aria-hidden="true">+</span>
-          </button>
-        </div>
-      )}
+      <div class="enix-exp-wrap">
+        <button
+          type="button"
+          class={`enix-nav-item enix-exp-trigger ${
+            isCurrent("/industries/") || isCurrent("/factory/") || isCurrent("/growth/") || isCurrent("/rescue/") || isCurrent("/sprints/")
+              ? "is-active"
+              : ""
+          }`}
+          aria-expanded="false"
+          aria-controls="enix-expertise-overlay"
+          data-exp-toggle
+        >
+          Expertise <span class="enix-plus" aria-hidden="true">+</span>
+        </button>
+      </div>
 
       {primaryLinks.map((item) => (
         <a
@@ -107,13 +92,14 @@ const altLangLabel = isEn ? "ES" : "EN";
       <a
         href={altLangHref}
         class="enix-lang-switch"
+        hreflang={isEn ? "es" : "en"}
         aria-label={isEn ? "Cambiar a Español" : "Switch to English"}
       >
         {altLangLabel}
       </a>
 
-      <a href={isEn ? "/en/contact/" : "/create-project/"} class="enix-header-cta">
-        {isEn ? "Start a project →" : "Hablar con Steve →"}
+      <a href="/create-project/" class="enix-header-cta">
+        {isEn ? "Talk to Steve →" : "Hablar con Steve →"}
       </a>
 
       <button
@@ -133,10 +119,10 @@ const altLangLabel = isEn ? "ES" : "EN";
 <!-- Editorial Expertise Overlay (Desktop — mounted outside header to avoid backdrop-filter clipping) -->
 <div id="enix-expertise-overlay" class="enix-exp-overlay" hidden data-exp-panel>
   <div class="enix-exp-backdrop" data-exp-close></div>
-  <div class="enix-exp-sheet" role="dialog" aria-label="Disciplinas y capacidades de ENIX Studio">
+  <div class="enix-exp-sheet" role="dialog" aria-label={isEn ? "ENIX Studio disciplines and capabilities" : "Disciplinas y capacidades de ENIX Studio"}>
     <div class="enix-exp-grid">
       <div class="enix-exp-col-main">
-        <span class="lc-mono-tag">DISCIPLINAS NÚCLEO</span>
+        <span class="lc-mono-tag">{isEn ? "CORE DISCIPLINES" : "DISCIPLINAS NÚCLEO"}</span>
         <div class="enix-exp-core-list">
           {coreDisciplines.map((d) => (
             <a href={d.href} class="enix-exp-core-item">
@@ -152,7 +138,7 @@ const altLangLabel = isEn ? "ES" : "EN";
       </div>
 
       <div class="enix-exp-col-side">
-        <span class="lc-mono-tag">CAPACIDADES ESPECIALIZADAS</span>
+        <span class="lc-mono-tag">{isEn ? "SPECIALIZED CAPABILITIES" : "CAPACIDADES ESPECIALIZADAS"}</span>
         <div class="enix-exp-sub-list">
           {specializedLinks.map((s) => (
             <a href={s.href} class="enix-exp-sub-item">
@@ -162,8 +148,8 @@ const altLangLabel = isEn ? "ES" : "EN";
           ))}
         </div>
         <div class="enix-exp-foot">
-          <a href="/demos/" class="enix-exp-mini-link">Simulaciones interactivas →</a>
-          <a href="/create-project/" class="enix-exp-mini-link">Abrir Steve Workspace →</a>
+          <a href={href("/demos/")} class="enix-exp-mini-link">{isEn ? "Interactive simulations →" : "Simulaciones interactivas →"}</a>
+          <a href="/create-project/" class="enix-exp-mini-link">{isEn ? "Open Steve Workspace →" : "Abrir Steve Workspace →"}</a>
         </div>
       </div>
     </div>
@@ -173,7 +159,7 @@ const altLangLabel = isEn ? "ES" : "EN";
 <!-- Full-Viewport Mobile Navigation Drawer (Accessible, Escape close, Focus managed) -->
 <div id="enix-mobile-drawer" class="enix-mobile-drawer" hidden data-mobile-panel role="dialog" aria-modal="true" aria-label={isEn ? "Mobile navigation" : "Menú móvil"}>
   <div class="enix-mobile-drawer-head">
-    <a href={isEn ? "/en/" : "/"} class="enix-brand-link">
+    <a href={href("/")} class="enix-brand-link">
       <img src="/brand/enix-logo-dark.svg" alt="ENIX Studio" width="104" height="28" style="height: 26px; width: auto;" />
     </a>
     <button type="button" class="enix-mobile-close" data-mobile-close aria-label={isEn ? "Close menu" : "Cerrar menú"}>
@@ -183,7 +169,7 @@ const altLangLabel = isEn ? "ES" : "EN";
 
   <div class="enix-mobile-drawer-body">
     <div class="enix-mobile-section">
-      <span class="lc-mono-tag">{isEn ? "Core Disciplines" : "Disciplinas"}</span>
+      <span class="lc-mono-tag">{isEn ? "Disciplines" : "Disciplinas"}</span>
       {coreDisciplines.map((d) => (
         <a href={d.href} class={`enix-mobile-link ${isCurrent(d.href) ? "is-active" : ""}`}>
           <span>{d.label}</span>
@@ -193,29 +179,29 @@ const altLangLabel = isEn ? "ES" : "EN";
     </div>
 
     <div class="enix-mobile-section">
-      <span class="lc-mono-tag">{isEn ? "Specialized & Studio" : "Capacidades y Estudio"}</span>
+      <span class="lc-mono-tag">{isEn ? "Capabilities & Studio" : "Capacidades y Estudio"}</span>
       <div class="enix-mobile-grid-links">
-        <a href={isEn ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/"}>Agentic Systems</a>
-        <a href="/experiences/">Experiences</a>
-        <a href={isEn ? "/en/partners/" : "/partners/"}>Partners</a>
-        <a href="/rescue/">Rescue</a>
-        <a href="/sprints/">Sprints</a>
-        <a href="/work/">Work</a>
-        <a href="/lab/">ENIX Lab</a>
-        <a href="/opportunity-scan/">Opportunity Scan</a>
-        <a href="/insights/">Insights</a>
-        <a href="/studio/">Studio</a>
-        <a href="/demos/">Demos</a>
-        <a href={isEn ? "/en/contact/" : "/contact/"}>{isEn ? "Contact" : "Contacto"}</a>
+        <a href={href("/factory/agentic-systems/")}>Agentic Systems</a>
+        <a href={href("/experiences/")}>Experiences</a>
+        <a href={href("/partners/")}>Partners</a>
+        <a href={href("/rescue/")}>Rescue</a>
+        <a href={href("/sprints/")}>Sprints</a>
+        <a href={href("/work/")}>Work</a>
+        <a href={href("/lab/")}>ENIX Lab</a>
+        <a href={href("/opportunity-scan/")}>Opportunity Scan</a>
+        <a href={href("/insights/")}>Insights</a>
+        <a href={href("/studio/")}>Studio</a>
+        <a href={href("/demos/")}>Demos</a>
+        <a href={href("/contact/")}>{isEn ? "Contact" : "Contacto"}</a>
       </div>
     </div>
 
     <div class="enix-mobile-cta-row">
       <a href="/create-project/" class="lc-btn-vermilion" style="width:100%;">
-        {isEn ? "Start with Steve →" : "Conversar con Steve →"}
+        {isEn ? "Talk to Steve →" : "Conversar con Steve →"}
       </a>
       <a href={altLangHref} class="lc-btn-ghost" style="width:100%;">
-        {isEn ? "Ver versión en Español (ES)" : "Switch to English (EN)"}
+        {isEn ? "Español (ES)" : "English (EN)"}
       </a>
     </div>
   </div>
@@ -284,6 +270,14 @@ const altLangLabel = isEn ? "ES" : "EN";
     // Close overlays cleanly when clicking any navigation link
     expPanel?.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeExpertise));
     mobPanel?.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMobile));
+
+    // Home: header stays fully transparent over the hero; gains a soft glass only after scrolling
+    const header = document.querySelector<HTMLElement>("[data-enix-header]");
+    if (header && header.dataset.transparent === "true") {
+      const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > window.innerHeight * 0.6);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
   }
 
   initEnixNavigation();
@@ -299,6 +293,20 @@ const altLangLabel = isEn ? "ES" : "EN";
     height: var(--header-h, 72px);
     background: rgba(9, 8, 8, 0.86);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 280ms ease, border-color 280ms ease, backdrop-filter 280ms ease;
+  }
+
+  /* Home: transparent header floating over the Living Canvas hero */
+  .enix-global-header.is-transparent {
+    background: linear-gradient(180deg, rgba(9, 8, 8, 0.45) 0%, rgba(9, 8, 8, 0) 100%);
+    border-bottom-color: transparent;
+  }
+
+  .enix-global-header.is-transparent.is-scrolled {
+    background: rgba(9, 8, 8, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
   }
 
   .enix-header-inner {

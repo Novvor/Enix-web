@@ -88,10 +88,10 @@ const {
         client:idle
         theme="living"
         pageId={Astro.url.pathname}
-        triggerLabel={lang === "en" ? "Talk to Steve" : "Hablar con Steve"}
+        lang={lang}
       />
     )}
 
-    <SiteFooter lang={lang} />
+    <SiteFooter lang={lang} currentPath={Astro.url.pathname} />
   </body>
 </html>

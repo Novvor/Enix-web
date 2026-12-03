@@ -1186,3 +1186,63 @@
   background: rgba(232, 69, 30, 0.25) !important;
   border-color: #e8451e !important;
 }
+
+/* Exact contrast fixes for all remaining light-surface workspace elements */
+.studio-page {
+  --bg-canvas: #090808;
+  --bg-surface: #141212;
+  --bg-warm-tint: rgba(232, 69, 30, 0.14);
+  --ink-primary: #f8f6f2;
+  --ink-secondary: rgba(248, 246, 242, 0.78);
+  --ink-muted: rgba(248, 246, 242, 0.58);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --accent-deep: #f6bf9a;
+}
+
+.studio-mascot-hero-card,
+.studio-mini-brief-card,
+.studio-stage-rail,
+.ws-msg-typing,
+.studio-page .ic-card,
+.studio-page .inline-contact-card {
+  background: rgba(20, 18, 18, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #f8f6f2 !important;
+}
+
+.studio-page .studio-stage-step {
+  color: rgba(248, 246, 242, 0.62);
+}
+
+.studio-page .studio-stage-step.is-done {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.studio-page .studio-stage-step.is-current {
+  background: #e8451e;
+  color: #ffffff;
+}
+
+.studio-page .ws-msg-row.is-user .ws-msg-bubble {
+  background: #e8451e !important;
+  color: #ffffff !important;
+}
+
+.studio-page .ws-msg-row.is-assistant .ws-msg-bubble {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f8f6f2 !important;
+}
+
+.studio-page .ws-msg-link {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f6bf9a;
+}
+
+.studio-page .ic-title,
+.studio-page .ic-note,
+.studio-page .ic-subtitle {
+  color: rgba(248, 246, 242, 0.86) !important;
+}

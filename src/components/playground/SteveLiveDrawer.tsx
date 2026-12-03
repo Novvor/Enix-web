@@ -20,14 +20,89 @@ interface Props {
   embedded?: boolean;
   pageId: string;
   triggerLabel?: string;
+  lang?: "es" | "en";
 }
 
-const STARTERS = [
-  "Quiero desarrollar software o una app a medida",
-  "Necesito una web + captación de clientes (Growth)",
-  "Soy agencia y busco ingeniería marca blanca (Partners)",
-  "Quiero hablar directo con alguien del equipo"
-];
+const UI = {
+  es: {
+    starters: [
+      "Quiero desarrollar software o una app a medida",
+      "Necesito una web + captación de clientes (Growth)",
+      "Soy agencia y busco ingeniería marca blanca (Partners)",
+      "Quiero hablar directo con alguien del equipo"
+    ],
+    intro: "Cuéntame qué quieres construir, rescatar o hacer crecer y te propongo un punto de partida concreto. Si prefieres que te escriba alguien del equipo, solo dímelo y te pido tus datos aquí mismo.",
+    hello: "Hola, soy",
+    thinking: "Steve está pensando...",
+    activeAi: "Asesor comercial activo",
+    idleSub: "Cuéntame tu proyecto o pídeme conectarte con el equipo",
+    keepChat: "Seguir en el chat",
+    leaveData: "Dejar mis datos",
+    viewBrief: "Ver ficha →",
+    closeAria: "Cerrar asistente Steve",
+    sentTitle: "Mensaje enviado al equipo de ENIX.",
+    sentFallback: (ref: string) => `Recibimos tu solicitud${ref ? ` (Ref. ${ref})` : ""} junto al resumen de esta conversación.`,
+    connectTitle: "Te conecto con el equipo de ENIX",
+    connectSub: "Déjame tus datos y les envío tu mensaje junto al resumen de lo que conversamos directo a nuestro correo.",
+    name: "Tu nombre",
+    email: "Tu correo electrónico *",
+    emailAria: "Tu correo electrónico",
+    note: "¿Algún detalle adicional o plazo? (opcional)",
+    noteAria: "Detalle adicional opcional",
+    sending: "Enviando...",
+    sendTeam: "Enviar al equipo de ENIX →",
+    keepTalking: "Seguir conversando",
+    placeholder: "Escríbele a Steve tu idea o pide hablar con el equipo...",
+    inputAria: "Escribe tu mensaje para Steve",
+    send: "Enviar",
+    signature: "Steve · ENIX Studio · Próxima integración con NOVVOR Messaging",
+    architecture: "Arquitectura →",
+    invalidEmail: "Ingresa un correo electrónico válido para poder escribirte.",
+    sendError: "No pudimos procesar el mensaje. Intenta de nuevo o escríbenos a hello@enix.studio.",
+    submitError: "No pudimos confirmar el envío en este entorno. Puedes escribirnos directamente a hello@enix.studio.",
+    submitOk: (name: string, ref: string) => `Listo${name ? `, ${name}` : ""}. Enviamos tu mensaje y el resumen al correo del equipo de ENIX${ref ? ` (Ref. ${ref})` : ""}.`,
+    trigger: "Hablar con Steve"
+  },
+  en: {
+    starters: [
+      "I want to build custom software or an app",
+      "I need a website + client acquisition (Growth)",
+      "I'm an agency looking for white-label engineering (Partners)",
+      "I'd like to talk directly to someone on the team"
+    ],
+    intro: "Tell me what you want to build, rescue or grow and I'll propose a concrete starting point. If you'd rather hear from someone on the team, just say so and I'll take your details right here.",
+    hello: "Hi, I'm",
+    thinking: "Steve is thinking...",
+    activeAi: "Commercial advisor active",
+    idleSub: "Tell me about your project or ask me to connect you with the team",
+    keepChat: "Back to chat",
+    leaveData: "Leave my details",
+    viewBrief: "View brief →",
+    closeAria: "Close Steve assistant",
+    sentTitle: "Message sent to the ENIX team.",
+    sentFallback: (ref: string) => `We received your request${ref ? ` (Ref. ${ref})` : ""} along with a summary of this conversation.`,
+    connectTitle: "Let me connect you with the ENIX team",
+    connectSub: "Leave your details and I'll send your message plus a summary of our conversation straight to our inbox.",
+    name: "Your name",
+    email: "Your email *",
+    emailAria: "Your email",
+    note: "Any extra detail or timeline? (optional)",
+    noteAria: "Optional extra detail",
+    sending: "Sending...",
+    sendTeam: "Send to the ENIX team →",
+    keepTalking: "Keep talking",
+    placeholder: "Tell Steve your idea or ask to talk to the team...",
+    inputAria: "Write your message to Steve",
+    send: "Send",
+    signature: "Steve · ENIX Studio · Upcoming NOVVOR Messaging integration",
+    architecture: "Architecture →",
+    invalidEmail: "Please enter a valid email so we can reply.",
+    sendError: "We couldn't process your message. Try again or email hello@enix.studio.",
+    submitError: "We couldn't confirm delivery in this environment. You can email us directly at hello@enix.studio.",
+    submitOk: (name: string, ref: string) => `Done${name ? `, ${name}` : ""}. We sent your message and summary to the ENIX team${ref ? ` (Ref. ${ref})` : ""}.`,
+    trigger: "Talk to Steve"
+  }
+} as const;
 
 /**
  * Steve — Predominant, unified commercial assistant.
@@ -39,8 +114,11 @@ export default function SteveLiveDrawer({
   initialOpen = false,
   embedded = false,
   pageId,
-  triggerLabel = "Hablar con Steve"
+  triggerLabel,
+  lang = "es"
 }: Props) {
+  const ui = UI[lang];
+  const STARTERS = ui.starters;
   const [open, setOpen] = useState(initialOpen || embedded);
   const [draft, setDraft] = useState<ProjectDraft | null>(null);
   const [input, setInput] = useState("");
@@ -104,7 +182,7 @@ export default function SteveLiveDrawer({
         setForceHandoff(true);
       }
     } catch {
-      setError("No pudimos procesar el mensaje. Intenta de nuevo o escríbenos a hello@enix.studio.");
+      setError(ui.sendError);
     } finally {
       setPendingText(null);
       setIsSending(false);
@@ -121,7 +199,7 @@ export default function SteveLiveDrawer({
     if (!draft || contactSubmitting) return;
     const cleanEmail = contactEmail.trim();
     if (!isValidClientEmail(cleanEmail)) {
-      setContactFeedback({ type: "err", text: "Ingresa un correo electrónico válido para poder escribirte." });
+      setContactFeedback({ type: "err", text: ui.invalidEmail });
       return;
     }
 
@@ -155,12 +233,12 @@ export default function SteveLiveDrawer({
       setForceHandoff(false);
       setContactFeedback({
         type: "ok",
-        text: `Listo${contactName.trim() ? `, ${contactName.trim()}` : ""}. Enviamos tu mensaje y el resumen al correo del equipo de ENIX${result.referenceId ? ` (Ref. ${result.referenceId})` : ""}.`
+        text: ui.submitOk(contactName.trim(), result.referenceId || "")
       });
     } else {
       setContactFeedback({
         type: "err",
-        text: result.message || "No pudimos confirmar el envío en este entorno. Puedes escribirnos directamente a hello@enix.studio."
+        text: (lang === "en" ? "" : result.message) || ui.submitError
       });
     }
   };
@@ -269,10 +347,10 @@ export default function SteveLiveDrawer({
             </strong>
             <span style={{ fontSize: "0.78rem", color: palette.muted }}>
               {isSending
-                ? "Steve está pensando..."
+                ? ui.thinking
                 : mode === "ai"
-                  ? "Asesor comercial activo"
-                  : "Cuéntame tu proyecto o pídeme conectarte con el equipo"}
+                  ? ui.activeAi
+                  : ui.idleSub}
             </span>
           </div>
         </div>
@@ -292,7 +370,7 @@ export default function SteveLiveDrawer({
                 cursor: "pointer"
               }}
             >
-              {showHandoffCard ? "Seguir en el chat" : "Dejar mis datos"}
+              {showHandoffCard ? ui.keepChat : ui.leaveData}
             </button>
           )}
           <a
@@ -306,13 +384,13 @@ export default function SteveLiveDrawer({
               textDecoration: "none"
             }}
           >
-            Ver ficha →
+            {ui.viewBrief}
           </a>
           {!embedded && (
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Cerrar asistente Steve"
+              aria-label={ui.closeAria}
               style={{
                 border: `1px solid ${palette.border}`,
                 background: "transparent",
@@ -346,7 +424,7 @@ export default function SteveLiveDrawer({
         {messages.length === 0 && !pendingText ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.58, color: palette.ink }}>
-              Hola, soy <strong>Steve</strong>. Cuéntame qué quieres construir, rescatar o hacer crecer y te propongo un punto de partida concreto. Si prefieres que te escriba alguien del equipo, solo dímelo y te pido tus datos aquí mismo.
+              {ui.hello} <strong>Steve</strong>. {ui.intro}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
               {STARTERS.map((s) => (
@@ -408,7 +486,7 @@ export default function SteveLiveDrawer({
             )}
             {isSending && (
               <div style={{ fontSize: "0.84rem", color: palette.muted, fontStyle: "italic" }}>
-                Steve está pensando...
+                {ui.thinking}
               </div>
             )}
             {lastAssistant?.options && lastAssistant.options.length > 0 && !isSending && (
@@ -438,9 +516,9 @@ export default function SteveLiveDrawer({
               lineHeight: 1.5
             }}
           >
-            <strong>Mensaje enviado al equipo de ENIX.</strong>{" "}
+            <strong>{ui.sentTitle}</strong>{" "}
             {contactFeedback?.text ||
-              `Recibimos tu solicitud${draft?.leadCapture?.referenceId ? ` (Ref. ${draft.leadCapture.referenceId})` : ""} junto al resumen de esta conversación.`}
+              ui.sentFallback(draft?.leadCapture?.referenceId || "")}
           </div>
         )}
 
@@ -460,10 +538,10 @@ export default function SteveLiveDrawer({
           >
             <div>
               <strong style={{ display: "block", fontSize: "0.94rem", marginBottom: "0.2rem" }}>
-                Te conecto con el equipo de ENIX
+                {ui.connectTitle}
               </strong>
               <span style={{ fontSize: "0.82rem", color: palette.muted }}>
-                Déjame tus datos y les envío tu mensaje junto al resumen de lo que conversamos directo a nuestro correo.
+                {ui.connectSub}
               </span>
             </div>
 
@@ -472,8 +550,8 @@ export default function SteveLiveDrawer({
                 type="text"
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
-                placeholder="Tu nombre"
-                aria-label="Tu nombre"
+                placeholder={ui.name}
+                aria-label={ui.name}
                 style={{
                   padding: "0.65rem 0.85rem",
                   borderRadius: "8px",
@@ -488,8 +566,8 @@ export default function SteveLiveDrawer({
                 required
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                placeholder="Tu correo electrónico *"
-                aria-label="Tu correo electrónico"
+                placeholder={ui.email}
+                aria-label={ui.emailAria}
                 style={{
                   padding: "0.65rem 0.85rem",
                   borderRadius: "8px",
@@ -505,8 +583,8 @@ export default function SteveLiveDrawer({
               type="text"
               value={contactNote}
               onChange={(e) => setContactNote(e.target.value)}
-              placeholder="¿Algún detalle adicional o plazo? (opcional)"
-              aria-label="Detalle adicional opcional"
+              placeholder={ui.note}
+              aria-label={ui.noteAria}
               style={{
                 padding: "0.65rem 0.85rem",
                 borderRadius: "8px",
@@ -538,7 +616,7 @@ export default function SteveLiveDrawer({
                   cursor: "pointer"
                 }}
               >
-                {contactSubmitting ? "Enviando..." : "Enviar al equipo de ENIX →"}
+                {contactSubmitting ? ui.sending : ui.sendTeam}
               </button>
               <button
                 type="button"
@@ -559,7 +637,7 @@ export default function SteveLiveDrawer({
                   cursor: "pointer"
                 }}
               >
-                Seguir conversando
+                {ui.keepTalking}
               </button>
             </div>
           </form>
@@ -587,8 +665,8 @@ export default function SteveLiveDrawer({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Escríbele a Steve tu idea o pide hablar con el equipo..."
-          aria-label="Escribe tu mensaje para Steve"
+          placeholder={ui.placeholder}
+          aria-label={ui.inputAria}
           style={{
             flex: 1,
             padding: "0.72rem 0.9rem",
@@ -615,7 +693,7 @@ export default function SteveLiveDrawer({
             opacity: isSending || !input.trim() ? 0.55 : 1
           }}
         >
-          Enviar
+          {ui.send}
         </button>
       </form>
 
@@ -635,9 +713,9 @@ export default function SteveLiveDrawer({
           letterSpacing: "0.02em"
         }}
       >
-        <span>Steve · ENIX Studio · Próxima integración con NOVVOR Messaging</span>
-        <a href="/factory/agentic-systems/#novvor-messaging" style={{ color: "#f6bf9a", textDecoration: "none", whiteSpace: "nowrap" }}>
-          Arquitectura →
+        <span>{ui.signature}</span>
+        <a href={lang === "en" ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/#novvor-messaging"} style={{ color: "#f6bf9a", textDecoration: "none", whiteSpace: "nowrap" }}>
+          {ui.architecture}
         </a>
       </div>
     </div>
@@ -671,7 +749,7 @@ export default function SteveLiveDrawer({
           <span style={{ width: 30, height: 30, display: "inline-flex" }}>
             <EnixMascotAnimatedSvg mood={ENIX_MOOD.idle} />
           </span>
-          <span>{triggerLabel}</span>
+          <span>{triggerLabel || ui.trigger}</span>
         </button>
       )}
     </div>

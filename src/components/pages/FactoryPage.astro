@@ -1,0 +1,272 @@
+---
+import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import EngineeringRoom from "@/components/creative/EngineeringRoom";
+import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
+import { localizedHref, type Lang } from "@/lib/i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "es" } = Astro.props;
+const href = (p: string) => localizedHref(p, lang);
+const path = href("/factory/");
+
+const T = {
+  es: {
+    title: "Factory — Ingeniería de software y plataformas a medida | ENIX Studio",
+    description:
+      "The Engineering Room: arquitectura UX, desarrollo full-stack, integraciones empresariales, seguridad y sistemas agentic AI construidos para durar.",
+    crumbHome: "Inicio",
+    serviceName: "ENIX Factory — Software Engineering & Agentic AI",
+    serviceDesc:
+      "Ingeniería de software a medida, plataformas B2B, aplicaciones, integraciones ERP/CRM, sistemas agentic AI y modernización de arquitectura.",
+    tag: "02 / ENIX FACTORY · THE ENGINEERING ROOM",
+    h1: "Ingeniería de software construida para resistir la operación diaria.",
+    lead:
+      "Webs de alto rendimiento, aplicaciones, portales B2B, integraciones críticas y sistemas agentic AI. Diseñamos cada capa con tipado estricto, seguridad en servidor y código que tu equipo puede mantener.",
+    ctaAgentic: "Explorar Agentic Systems →",
+    ctaStack: "Inspeccionar arquitectura ↓",
+    ctaRescue: "Software Rescue",
+    plateAlt: "Arquitectura técnica ENIX Factory",
+    stackTag: "ARQUITECTURA POR CAPAS",
+    stackH2: "Explora los 7 estratos de nuestra sala de ingeniería",
+    stackLead: "Selecciona cualquier capa para revisar qué estándares aplicamos y qué malas prácticas eliminamos de raíz.",
+    spotTag: "LÍNEA PRIORITARIA · INTELIGENCIA EN ACCIÓN",
+    spotH2: "Beyond Chatbots. Sistemas Agentic AI con gobernanza real.",
+    spotLead:
+      "Construimos agentes empresariales conectados a conocimiento verificado (RAG), herramientas tipadas, control de permisos y aprobación humana en cada decisión crítica.",
+    spotCta1: "Abrir simulador de 10 pasos →",
+    spotCta2: "Definir proyecto con Steve",
+    modTag: "MODALIDADES DE TRABAJO",
+    modH2: "Cómo contratamos y ejecutamos proyectos de software",
+    modLead:
+      "Cada proyecto se evalúa según alcance real, integraciones y prioridad operativa — sin presupuestos opacos ni promesas irreales.",
+    modalities: [
+      {
+        code: "MOD-01",
+        title: "Producto o Plataforma Llave en Mano",
+        fit: "Cuando necesitas diseñar, construir y lanzar un sistema completo con alcance acordado por hitos.",
+        includes: ["Arquitectura y diseño de experiencia", "Desarrollo full-stack e integraciones", "Pruebas automatizadas y puesta en producción"]
+      },
+      {
+        code: "MOD-02",
+        title: "Sprint Técnico Acotado",
+        fit: "Ideal para validar arquitectura, destrabar un cuello de botella o construir un módulo específico con entregable claro.",
+        includes: ["Alcance cerrado y transparente", "Entregable verificable al cierre", "Base lista para continuar con tu equipo o ENIX"]
+      },
+      {
+        code: "MOD-03",
+        title: "Célula Dedicada & Partners",
+        fit: "Para empresas y agencias que requieren capacidad de ingeniería senior continua integrada a su cadencia.",
+        includes: ["Ingeniería senior directa sin intermediarios", "Rituales técnicos y trazabilidad de entregas", "Estándares limpios de código y seguridad"]
+      }
+    ],
+    modCta1: "Explorar catálogo de Sprints →",
+    modCta2: "Solicitar evaluación de alcance"
+  },
+  en: {
+    title: "Factory — Senior Software Engineering & Platforms | ENIX Studio",
+    description:
+      "The Engineering Room: UX architecture, full-stack development, enterprise integrations, security and governed Agentic AI built to last.",
+    crumbHome: "Home",
+    serviceName: "ENIX Factory — Custom Software Engineering & Agentic AI",
+    serviceDesc:
+      "Custom software engineering, B2B platforms, applications, ERP/CRM integrations, Agentic AI systems and architecture modernization.",
+    tag: "02 / ENIX FACTORY · THE ENGINEERING ROOM",
+    h1: "Software engineering built to withstand daily operations.",
+    lead:
+      "High-performance websites, applications, B2B portals, critical integrations and Agentic AI systems. We design every layer with strict typing, server-side security and code your team can own.",
+    ctaAgentic: "Explore Agentic Systems →",
+    ctaStack: "Inspect architecture ↓",
+    ctaRescue: "Software Rescue",
+    plateAlt: "ENIX Factory technical architecture",
+    stackTag: "LAYERED ARCHITECTURE",
+    stackH2: "Explore the 7 strata of our engineering room",
+    stackLead: "Select any layer to review the standards we apply and the anti-patterns we eliminate.",
+    spotTag: "PRIORITY LINE · INTELLIGENCE IN ACTION",
+    spotH2: "Beyond Chatbots. Agentic AI systems with real governance.",
+    spotLead:
+      "We build enterprise agents connected to verified knowledge (RAG), typed tools, strict permission controls and human approval on critical decisions.",
+    spotCta1: "Open 10-step simulator →",
+    spotCta2: "Scope a project with Steve",
+    modTag: "ENGAGEMENT MODELS",
+    modH2: "How we structure and execute software projects",
+    modLead:
+      "Every project is scoped around real functionality, integrations and operational priority — no opaque pricing or unrealistic promises.",
+    modalities: [
+      {
+        code: "MOD-01",
+        title: "Turnkey Product or Platform",
+        fit: "When you need to design, build and ship a complete system with milestone-based scope.",
+        includes: ["UX architecture and interface design", "Full-stack engineering and integrations", "Automated testing and production launch"]
+      },
+      {
+        code: "MOD-02",
+        title: "Scoped Engineering Sprint",
+        fit: "Ideal for validating architecture, unblocking a bottleneck or delivering a specific module with a clear artifact.",
+        includes: ["Clear, fixed scope", "Verifiable deliverable at close", "Clean foundation for your team or ENIX"]
+      },
+      {
+        code: "MOD-03",
+        title: "Dedicated Cell & Partners",
+        fit: "For companies and agencies that need ongoing senior engineering capacity integrated into their cadence.",
+        includes: ["Direct senior engineering without intermediaries", "Technical rituals and delivery traceability", "Clean code and security standards"]
+      }
+    ],
+    modCta1: "Explore Sprint catalog →",
+    modCta2: "Request a scope review"
+  }
+}[lang];
+
+const jsonLdNodes = [
+  buildBreadcrumbSchema([
+    { name: T.crumbHome, path: href("/") },
+    { name: "Factory", path }
+  ]),
+  buildServiceSchema({ name: T.serviceName, description: T.serviceDesc, path, serviceType: "Custom Software Engineering" })
+];
+---
+
+<ExperienceLayout
+  title={T.title}
+  description={T.description}
+  lang={lang}
+  alternates={{ es: "/factory/", en: "/en/factory/" }}
+  shaderPalette="obsidian"
+  shaderOpacity={0.34}
+  jsonLdNodes={jsonLdNodes}
+>
+  <section class="fac-hero">
+    <div class="lc-container fac-hero-layout">
+      <div>
+        <span class="lc-mono-tag">{T.tag}</span>
+        <h1 class="lc-display-h1">{T.h1}</h1>
+        <p class="lc-lead">{T.lead}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+          <a href={href("/factory/agentic-systems/")} class="lc-btn-vermilion">{T.ctaAgentic}</a>
+          <a href="#engineering-stack" class="lc-btn-ghost">{T.ctaStack}</a>
+          <a href={href("/rescue/")} class="lc-btn-ghost">{T.ctaRescue}</a>
+        </div>
+      </div>
+
+      <div class="fac-monolith">
+        <img src="/assets/plates/plate-factory.jpg" alt={T.plateAlt} width="1600" height="1067" loading="eager" decoding="async" />
+        <div class="fac-monolith-meta">
+          <span>ASTRO · REACT · TYPESCRIPT · APIS · AGENTIC AI</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="engineering-stack" class="lc-section">
+    <div class="lc-container">
+      <div style="max-width:740px; margin-bottom:2rem;">
+        <span class="lc-mono-tag">{T.stackTag}</span>
+        <h2 class="lc-display-h2">{T.stackH2}</h2>
+        <p class="lc-lead">{T.stackLead}</p>
+      </div>
+      <EngineeringRoom client:visible lang={lang} />
+    </div>
+  </section>
+
+  <section class="lc-section fac-agentic-spotlight">
+    <div class="lc-container fac-spotlight-grid">
+      <div>
+        <span class="lc-mono-tag">{T.spotTag}</span>
+        <h2 class="lc-display-h2">{T.spotH2}</h2>
+        <p class="lc-lead">{T.spotLead}</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.85rem; justify-content:flex-start;">
+        <a href={href("/factory/agentic-systems/")} class="lc-btn-vermilion">{T.spotCta1}</a>
+        <a href="/create-project/" class="lc-btn-ghost">{T.spotCta2}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <div style="max-width:700px; margin-bottom:2.2rem;">
+        <span class="lc-mono-tag">{T.modTag}</span>
+        <h2 class="lc-display-h2" style="color:#131110;">{T.modH2}</h2>
+        <p style="color:#463f3b; font-size:1.02rem; line-height:1.58;">{T.modLead}</p>
+      </div>
+
+      <div class="fac-modalities-grid">
+        {T.modalities.map((mod) => (
+          <article class="lc-bone-panel" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <span class="lc-mono-tag">{mod.code}</span>
+            <h3 style="font-family:var(--font-display); font-size:1.35rem; color:#131110;">{mod.title}</h3>
+            <p style="font-size:0.95rem; line-height:1.55;">{mod.fit}</p>
+            <ul style="list-style:none; padding:0; margin:0.35rem 0 0; display:grid; gap:0.5rem; color:#2b2522; font-size:0.92rem;">
+              {mod.includes.map((inc) => (
+                <li><span style="color:#b92f0e; font-family:var(--font-mono); font-weight:700;">+ </span>{inc}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <div style="margin-top:2rem; display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href={href("/sprints/")} class="lc-btn-dark-on-bone">{T.modCta1}</a>
+        <a href={href("/contact/")} class="lc-btn-vermilion">{T.modCta2}</a>
+      </div>
+    </div>
+  </section>
+</ExperienceLayout>
+
+<style>
+  .fac-hero {
+    padding: clamp(3rem, 7vh, 5.25rem) 0 clamp(3rem, 6vh, 4.5rem);
+  }
+  .fac-hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+  .fac-monolith {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    aspect-ratio: 16 / 11;
+    background: #100f0f;
+  }
+  .fac-monolith img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fac-monolith-meta {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.85rem 1.1rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(9, 8, 8, 0.9) 100%);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: #f6bf9a;
+  }
+  .fac-agentic-spotlight {
+    background: radial-gradient(circle at 80% 30%, rgba(232, 69, 30, 0.16) 0%, rgba(9, 8, 8, 0.92) 65%);
+  }
+  .fac-spotlight-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) auto;
+    gap: 2rem;
+    align-items: center;
+  }
+  .fac-modalities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1.35rem;
+  }
+  @media (max-width: 920px) {
+    .fac-hero-layout,
+    .fac-spotlight-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

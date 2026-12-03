@@ -73,41 +73,57 @@ const LAYERS_EN: StackLayer[] = [
     index: "01",
     name: "UX Architecture & Flows",
     headline: "Operational clarity before writing the first line of code.",
-    detail: "We map real user roles, edge cases, error recovery and interactive prototypes across desktop and mobile.",
-    deliverables: ["Role & permission matrices", "Component systems & UI states", "Early validation with stakeholders"],
-    antiPattern: "No presentation-only mockups that collapse in real daily workflows."
+    detail: "We design real flows per role, empty states, error handling and navigable prototypes on desktop and mobile.",
+    deliverables: ["Process and permission map", "Design system and interface states", "Early validation with key users"],
+    antiPattern: "We avoid generic screens that look good in presentations but slow down daily work."
   },
   {
     index: "02",
     name: "Frontend & Creative Engineering",
     headline: "Fast, accessible interfaces with real art direction.",
-    detail: "Astro, React, TypeScript, modern CSS and disciplined WebGL/Three.js built with strict performance budgets.",
-    deliverables: ["Typed modular frontend", "Keyboard accessibility & contrast", "Measured LCP, INP & GPU discipline"],
-    antiPattern: "No heavy gimmicks that freeze mobile devices or break SEO."
+    detail: "Astro, React, TypeScript, modern CSS, controlled WebGL/Three.js and choreographed animation that respects performance and Core Web Vitals.",
+    deliverables: ["Typed modular architecture", "Real keyboard accessibility and contrast", "Strict load and GPU budget"],
+    antiPattern: "We avoid heavy effects that destroy LCP or leave mobile unusable."
   },
   {
     index: "03",
     name: "Backend, APIs & Integrations",
-    headline: "Resilient business logic connected cleanly to your stack.",
-    detail: "Idempotent APIs, queues, verified webhooks and rock-solid ERP, CRM and payment connectors.",
-    deliverables: ["Documented API contracts", "Idempotency & retry safety", "Automated critical-path tests"],
-    antiPattern: "No brittle glue scripts that duplicate orders or silently drop events."
+    headline: "Robust business rules and secure integration with your systems.",
+    detail: "We build idempotent APIs, processing queues, verified webhooks and stable connectors with ERP, CRM and payment gateways.",
+    deliverables: ["Documented API contracts", "Idempotency and retry control", "Automated tests on critical flows"],
+    antiPattern: "We avoid fragile integrations that duplicate orders or lose data when the network drops."
   },
   {
     index: "04",
-    name: "Agentic AI & Automation",
-    headline: "Supervised enterprise agents wired to real tools and governance.",
-    detail: "Multi-step orchestration, verified RAG, strict permission boundaries and human-in-the-loop approval.",
-    deliverables: ["Schema-validated tool execution", "Auditable activity trails", "Deterministic safety fallbacks"],
-    antiPattern: "No generic chatbots hallucinating prices or executing unchecked actions."
+    name: "Data & Observability",
+    headline: "Clean modeling, auditing and real visibility into what happens.",
+    detail: "We structure databases ready to grow, event-level traceability and reliable technical and business metrics.",
+    deliverables: ["Versioned relational schemas", "Structured logs with no secret exposure", "Operations dashboards and alerts"],
+    antiPattern: "We avoid black boxes where nobody knows why a process failed or what it costs to run."
   },
   {
     index: "05",
-    name: "Security, Data & Delivery",
-    headline: "Server-authoritative validation, observability and zero lock-in.",
-    detail: "Signed sessions, strict rate limiting, clean CI/CD and maintainable codebases your internal team can own.",
-    deliverables: ["Server-side guardrails", "CI test gates", "Clean handoff documentation"],
-    antiPattern: "No client-trusted payloads, leaked credentials or undocumented black boxes."
+    name: "Security & Governance",
+    headline: "Access control, server-side validation and budget protection.",
+    detail: "Robust authentication, role separation, strict sanitization, rate limits and protection against injection and abuse.",
+    deliverables: ["Authoritative server-side validation", "Signed cookies and security headers", "Clean management of variables and secrets"],
+    antiPattern: "We avoid trusting client-sent data or exposing keys in the browser."
+  },
+  {
+    index: "06",
+    name: "Agentic AI & Automation",
+    headline: "Agents that run supervised workflows with real tools.",
+    detail: "Multi-agent orchestration, RAG over approved knowledge, explicit permission limits and human approval on critical decisions.",
+    deliverables: ["Schema-validated tools", "Auditable action log", "Deterministic fallback on model errors"],
+    antiPattern: "We avoid disconnected chatbots that invent answers or promise unauthorized things."
+  },
+  {
+    index: "07",
+    name: "Infrastructure & Continuity",
+    headline: "Predictable deployments, documentation and code your team can inherit.",
+    detail: "CI/CD pipelines, staging environments, backups and orderly technical handoff with no lock-in.",
+    deliverables: ["Clean, reproducible repository", "Tests on every change", "Operational documentation and handoff"],
+    antiPattern: "We avoid manual FTP deployments or hidden dependencies that block evolution."
   }
 ];
 

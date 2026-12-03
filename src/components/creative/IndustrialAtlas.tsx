@@ -206,109 +206,63 @@ const SECTORS_EN: IndustrySector[] = [
   {
     id: "industrial",
     code: "SEC-01",
-    name: "Mining & Industrial Operations",
-    tagline: "Field operations with intermittent connectivity, critical assets and mandatory auditability.",
+    name: "Mining & Industry",
+    tagline: "Field operations with intermittent connectivity, critical assets and mandatory traceability.",
+    href: "/industries/industrial/",
     layers: [
-      {
-        id: "field",
-        code: "L1 · FIELD",
-        label: "Offline-First Capture",
-        summary: "Inspection forms, safety checklists and work orders that run without signal and sync reliably.",
-        artifacts: ["Offline-capable PWA / mobile app", "Timestamped photo evidence", "Crew sign-offs & status tracking"]
-      },
-      {
-        id: "erp",
-        code: "L2 · INTEGRATION",
-        label: "ERP & Legacy Bridge",
-        summary: "Auditable connectors between field operations and existing administrative systems without downtime.",
-        artifacts: ["Idempotent APIs and retry queues", "Schema validation before ERP writes", "Conflict audit & recovery"]
-      },
-      {
-        id: "ops",
-        code: "L3 · CONTROL",
-        label: "Operations Dashboard",
-        summary: "Consolidated visibility of open orders, downtime, deviations and compliance across sites.",
-        artifacts: ["Role-based supervisor views", "Configurable operational alerts", "Clean audit exports"]
-      },
-      {
-        id: "ai",
-        code: "L4 · SUPERVISED AI",
-        label: "Technical Manuals & Protocols",
-        summary: "Document assistants grounded in approved procedures with cited sources and strict permissions.",
-        artifacts: ["Verified RAG over equipment manuals", "Shift-report drafting assistance", "Departmental access governance"]
-      }
+      { id: "field", code: "L1 · FIELD", label: "Offline-First Capture", summary: "Inspection forms, safety checklists and maintenance orders that work without signal and sync on reconnect.", artifacts: ["Offline mobile app / PWA with sync queues", "Timestamped photo evidence", "Signatures and status per crew"] },
+      { id: "erp", code: "L2 · INTEGRATION", label: "ERP & Legacy Bridge", summary: "Auditable connectors between the field and existing back-office systems without disrupting daily operations.", artifacts: ["Idempotent APIs and retry queues", "Schema validation before writing to ERP", "Conflict log and recovery"] },
+      { id: "ops", code: "L3 · CONTROL", label: "Supervision Dashboard", summary: "Consolidated visibility of open orders, downtime, deviations and compliance per site or plant.", artifacts: ["Role-based views (operator, supervisor, management)", "Configurable operational alerts", "Clean audit exports"] },
+      { id: "ai", code: "L4 · SUPERVISED AI", label: "Technical Queries & Protocols", summary: "Document assistants over equipment manuals and internal procedures with cited sources and no unauthorized autonomy.", artifacts: ["RAG search over approved manuals", "Shift report drafting assistance", "Permission control per area"] }
+    ]
+  },
+  {
+    id: "contractors",
+    code: "SEC-02",
+    name: "Contractors & Field Services",
+    tagline: "Multi-crew coordination, progress billing, accreditations and project progress control.",
+    layers: [
+      { id: "field", code: "L1 · FIELD", label: "Digital Daily Reports", summary: "Replace loose spreadsheets and chat messages with structured reports covering hours, materials and evidence.", artifacts: ["Attendance and progress per work front", "Consumables and assigned equipment control", "Daily close validated by supervisors"] },
+      { id: "erp", code: "L2 · INTEGRATION", label: "Progress Billing & Invoicing", summary: "Automatically consolidate field execution to prepare progress billing without weeks of manual reconciliation.", artifacts: ["Physical vs contracted progress", "Centralized supporting documents", "Accounting / invoicing integration"] },
+      { id: "ops", code: "L3 · CONTROL", label: "Client & Owner Portal", summary: "Controlled access so each client can check progress, current documentation and approvals.", artifacts: ["Real-time milestone tracking", "Accreditation expiry alerts", "Complete observation history"] },
+      { id: "ai", code: "L4 · SUPERVISED AI", label: "Request Classification", summary: "Assistance processing technical specs, tender requirements and frequent client questions.", artifacts: ["Structured requirement extraction", "Missing document detection", "Mandatory human review"] }
     ]
   },
   {
     id: "education",
-    code: "SEC-02",
-    name: "Education & Training Organizations",
-    tagline: "Digital enrollment, cohort management, attendance traceability and modern student portals.",
+    code: "SEC-03",
+    name: "Education & Training",
+    tagline: "Commercial admissions, course management, verifiable attendance and modern portals for students and companies.",
+    href: "/industries/education/",
     layers: [
-      {
-        id: "field",
-        code: "L1 · ADMISSIONS",
-        label: "Enrollment & Lead Flow",
-        summary: "High-speed program catalogs, structured sign-up and automated prospect follow-up.",
-        artifacts: ["Filterable program architecture", "Frictionless digital enrollment", "CRM & campaign attribution"]
-      },
-      {
-        id: "erp",
-        code: "L2 · OPERATIONS",
-        label: "Academic & Corporate Management",
-        summary: "Centralized control over cohorts, instructors, attendance and verifiable certification.",
-        artifacts: ["Student, instructor & corporate portals", "Attendance & assessment tracking", "Verifiable certificate issuance"]
-      },
-      {
-        id: "ops",
-        code: "L3 · PORTAL",
-        label: "Student Experience",
-        summary: "Responsive mobile and desktop access to materials, schedules and support.",
-        artifacts: ["Unified course workspace", "Session and deadline reminders", "Completion visibility"]
-      },
-      {
-        id: "ai",
-        code: "L4 · SUPERVISED AI",
-        label: "Program Guidance Assistant",
-        summary: "Answers curriculum and schedule questions accurately while escalating complex cases to admissions.",
-        artifacts: ["Up-to-date program knowledge base", "Initial prospect qualification", "Direct human handoff"]
-      }
+      { id: "field", code: "L1 · ACQUISITION", label: "Digital Admissions & Enrollment", summary: "Fast websites, clear sign-up flows and automated applicant follow-up without losing leads.", artifacts: ["Program catalog with clear filters", "Simple step-by-step enrollment and payments", "Direct connection with CRM and campaigns"] },
+      { id: "erp", code: "L2 · MANAGEMENT", label: "Academic Operations", summary: "Centralized control of courses, instructors, schedules, attendance and orderly certificate issuance.", artifacts: ["Student, instructor and client company panel", "Attendance and assessment traceability", "Verifiable certificate generation"] },
+      { id: "ops", code: "L3 · PORTAL", label: "Student Experience", summary: "Clean mobile and desktop portals for materials, calendar, announcements and frictionless support.", artifacts: ["Unified access to classes and resources", "Session and deadline notifications", "Retention and completion metrics"] },
+      { id: "ai", code: "L4 · SUPERVISED AI", label: "Program Guidance", summary: "Assistants answering curriculum, requirement and date questions, escalating complex cases to human admissions.", artifacts: ["Up-to-date knowledge base per program", "Initial prospect qualification", "Direct handoff to the sales team"] }
+    ]
+  },
+  {
+    id: "healthcare",
+    code: "SEC-04",
+    name: "Healthcare & Clinics",
+    tagline: "Smart scheduling, patient communication and administrative portals designed with privacy in mind.",
+    layers: [
+      { id: "field", code: "L1 · PATIENTS", label: "Clear Booking & Confirmation", summary: "Online scheduling without repetitive calls, automatic reminders and orderly rescheduling.", artifacts: ["Availability by specialty and professional", "Reminders that reduce no-shows", "Pre-appointment instructions"] },
+      { id: "erp", code: "L2 · PRIVACY", label: "Access-Controlled Architecture", summary: "Separation of administrative and sensitive data, strict roles and regulatory review together with the client.", artifacts: ["Granular per-profile control", "Action and access traceability", "Design aligned with applicable privacy policies"] },
+      { id: "ops", code: "L3 · MANAGEMENT", label: "Internal Coordination", summary: "Visibility of room occupancy, waiting times and demand per service.", artifacts: ["Schedule and demand dashboard", "Occupancy and cancellation reports", "Coordinated reception and staff communication"] },
+      { id: "ai", code: "L4 · SUPERVISED AI", label: "Administrative Pre-Guidance", summary: "Answers about schedules, preparations and coverage — never medical diagnosis — with immediate human handoff.", artifacts: ["Strict rules outside clinical judgment", "Instant escalation to reception", "Auditable interaction log"] }
     ]
   },
   {
     id: "commerce",
-    code: "SEC-03",
-    name: "B2B Commerce, Logistics & Services",
-    tagline: "Technical catalogs, recurring orders, fulfillment tracking and data-backed growth.",
+    code: "SEC-05",
+    name: "B2B Commerce & Logistics",
+    tagline: "Technical catalogs, recurring orders, dispatch tracking and measurable growth.",
     layers: [
-      {
-        id: "field",
-        code: "L1 · COMMERCE",
-        label: "B2B Ordering Portals",
-        summary: "Account-specific price lists, fast reordering and technical quote workflows.",
-        artifacts: ["Instant-search technical catalog", "Per-account commercial rules", "Streamlined reorder flows"]
-      },
-      {
-        id: "erp",
-        code: "L2 · FULFILLMENT",
-        label: "Inventory & Dispatch Sync",
-        summary: "Clean synchronization between sales, warehouse and logistics without spreadsheet drift.",
-        artifacts: ["Clear order stage visibility", "ERP & stock connectors", "Milestone notifications"]
-      },
-      {
-        id: "ops",
-        code: "L3 · GROWTH",
-        label: "Acquisition & CRO",
-        summary: "Technical SEO, paid acquisition and conversion engineering tied to real pipeline.",
-        artifacts: ["Clean funnel telemetry", "High-intent landing pages", "Iterative conversion testing"]
-      },
-      {
-        id: "ai",
-        code: "L4 · SUPERVISED AI",
-        label: "Order & Technical Support",
-        summary: "Authenticated status checks, specification lookups and direct sales escalation.",
-        artifacts: ["Authenticated order lookup", "Spec sheet assistance", "Sales team routing"]
-      }
+      { id: "field", code: "L1 · COMMERCIAL", label: "B2B Catalogs & Orders", summary: "Portals with per-client price lists, recurring orders and fast quotes.", artifacts: ["Technical catalog with instant search", "Per-account commercial rules", "Frictionless reorder flow"] },
+      { id: "erp", code: "L2 · OPERATIONS", label: "Stock & Dispatch Sync", summary: "Orderly connection between sales, warehouse and dispatch to eliminate stockouts and typing errors.", artifacts: ["Clear preparation and delivery states", "ERP and inventory integration", "Automatic milestone notifications"] },
+      { id: "ops", code: "L3 · GROWTH", label: "Acquisition & Analytics", summary: "Technical SEO, paid campaigns and conversion optimization connected to real sales.", artifacts: ["Server-side tracking and clear funnels", "Landing pages per product line", "Data-driven continuous improvement"] },
+      { id: "ai", code: "L4 · SUPERVISED AI", label: "Order & Support Assistance", summary: "Order status lookup, technical sheets and handoff to account executives.", artifacts: ["Authenticated dispatch status lookup", "Technical reference recommendations", "Escalation to B2B sales"] }
     ]
   }
 ];
@@ -467,7 +421,7 @@ export default function IndustrialAtlas({ lang = "es" }: { lang?: "es" | "en" })
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", paddingTop: "1rem", borderTop: "1px solid rgba(255,255,255,0.1)" }}>
             {sector.href && (
               <a href={sector.href} className="lc-btn-vermilion">
-                {lang === "en" ? "Explore sector architecture →" : `Ver vertical ${sector.name} →`}
+                {lang === "en" ? `Explore ${sector.name} →` : `Ver vertical ${sector.name} →`}
               </a>
             )}
             <a href={lang === "en" ? "/en/contact/" : "/contact/"} className="lc-btn-ghost">
