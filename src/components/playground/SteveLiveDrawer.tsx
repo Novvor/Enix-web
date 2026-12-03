@@ -61,6 +61,7 @@ const UI = {
     reconnecting: "Reconectando…",
     activeAi: "En línea",
     liveMenssage: "En vivo",
+    offlineMenssage: "Sin conexión",
     idleSub: "En línea",
     keepChat: "Volver al chat",
     leaveData: "Dejar datos",
@@ -119,6 +120,7 @@ const UI = {
     reconnecting: "Reconnecting…",
     activeAi: "Online",
     liveMenssage: "Live",
+    offlineMenssage: "Unavailable",
     idleSub: "Online",
     keepChat: "Back to chat",
     leaveData: "Leave details",
@@ -487,9 +489,9 @@ export default function SteveLiveDrawer({
         ? ui.reconnecting
         : menssageStatus === "session_lost"
           ? ui.sessionLostInline
-          : menssageLive
-            ? ui.liveMenssage
-            : ui.idleSub
+          : menssageStatus === "error" || !menssageLive
+            ? ui.offlineMenssage
+            : ui.liveMenssage
     : isSending
       ? ui.thinking
       : mode === "ai"
@@ -544,11 +546,13 @@ export default function SteveLiveDrawer({
               borderRadius: "50%",
               flexShrink: 0,
               background:
-                isMenssageMode && menssageStatus === "session_lost"
+                isMenssageMode && (menssageStatus === "session_lost" || menssageStatus === "error")
                   ? "#f87171"
                   : isSending || menssageStatus === "connecting" || menssageStatus === "reconnecting"
                     ? "#f59e0b"
-                    : "#34d399"
+                    : isMenssageMode && !menssageLive
+                      ? "rgba(255, 255, 255, 0.36)"
+                      : "#34d399"
             }}
           />
           <strong style={{ fontSize: "1rem", fontWeight: 700, letterSpacing: "-0.015em", lineHeight: 1.15 }}>
@@ -1128,51 +1132,55 @@ export default function SteveLiveDrawer({
         </button>
       </form>
 
-      {/* Clean powered-by footer */}
-      <div
-        style={{
-          padding: "0.52rem 1.05rem",
-          borderTop: `1px solid ${palette.border}`,
-          background: isLivingDark ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.025)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "0.75rem",
-          fontSize: "0.74rem",
-          color: palette.muted,
-          flexShrink: 0
-        }}
-      >
-        <a
-          href={lang === "en" ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/#novvor-messaging"}
+      {/* Footer: show NOVVOR Messaging seal ONLY when configured AND verified live (never on 403/offline) */}
+      {(menssageLive || !isMenssageMode) && (
+        <div
           style={{
-            color: palette.muted,
-            textDecoration: "none",
-            display: "inline-flex",
+            padding: "0.52rem 1.05rem",
+            borderTop: `1px solid ${palette.border}`,
+            background: isLivingDark ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.025)",
+            display: "flex",
             alignItems: "center",
-            gap: "0.3rem",
-            whiteSpace: "nowrap"
+            justifyContent: menssageLive ? "space-between" : "flex-end",
+            gap: "0.75rem",
+            fontSize: "0.74rem",
+            color: palette.muted,
+            flexShrink: 0
           }}
         >
-          <span>{ui.poweredPrefix}</span>
-          <strong style={{ color: palette.ink, fontWeight: 600, letterSpacing: "-0.01em" }}>
-            {ui.poweredBrand}
-          </strong>
-        </a>
-        {!isMenssageMode && (
-          <a
-            href="/create-project/"
-            style={{
-              color: "#f6bf9a",
-              textDecoration: "none",
-              fontWeight: 500,
-              whiteSpace: "nowrap"
-            }}
-          >
-            {ui.viewBrief}
-          </a>
-        )}
-      </div>
+          {menssageLive && (
+            <a
+              href={lang === "en" ? "/en/factory/agentic-systems/" : "/factory/agentic-systems/#novvor-messaging"}
+              style={{
+                color: palette.muted,
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.3rem",
+                whiteSpace: "nowrap"
+              }}
+            >
+              <span>{ui.poweredPrefix}</span>
+              <strong style={{ color: palette.ink, fontWeight: 600, letterSpacing: "-0.01em" }}>
+                {ui.poweredBrand}
+              </strong>
+            </a>
+          )}
+          {!isMenssageMode && (
+            <a
+              href="/create-project/"
+              style={{
+                color: "#f6bf9a",
+                textDecoration: "none",
+                fontWeight: 500,
+                whiteSpace: "nowrap"
+              }}
+            >
+              {ui.viewBrief}
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 

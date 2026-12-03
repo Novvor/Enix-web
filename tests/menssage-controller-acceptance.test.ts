@@ -716,3 +716,147 @@ test("Acceptance 8: Origin validation, secure fetch flags, 2000-char limit, neut
 
   resetSharedMenssageControllersForTests();
 });
+
+// ---------------------------------------------------------------------------
+// CASE 9: Second DIFFERENT message from Hero while first is pending is NEVER lost
+// ---------------------------------------------------------------------------
+test("Acceptance 9: Second different message from hero-input while first is pending is queued & delivered (not dropped)", async () => {
+  let resolveFirst!: (r: Response) => void;
+  const posted: Array<{ text: string; clientMessageId: string }> = [];
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    if (url.endsWith("/sessions") && method === "POST") {
+      return jsonRes({ visitorId: "vis_hero2", token: "tok_h2", resume: "res_h2", resumed: false });
+    }
+    if (url.includes("/v1/chat/messages") && method === "POST") {
+      const body = JSON.parse(String(init?.body || "{}"));
+      posted.push(body);
+      if (posted.length === 1) {
+        return new Promise<Response>((resolve) => {
+          resolveFirst = resolve;
+        });
+      }
+      return jsonRes({ messageId: `srv_${posted.length}`, duplicate: false }, 202);
+    }
+    if (url.includes("/v1/chat/stream")) {
+      return controllableSse().response;
+    }
+    return jsonRes({ messages: [] });
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_hero2",
+    fetchImpl: mockFetch
+  });
+  const controller = new MenssageChatController({ provider });
+  await controller.open();
+
+  // First message pending on hero-input
+  const p1 = controller.submit({ text: "Primera consulta", surfaceId: "hero-input" });
+  // Duplicate click of the SAME text -> deduplicated
+  const p1Dup = controller.submit({ text: "Primera consulta", surfaceId: "hero-input" });
+  // Second DIFFERENT message typed & sent from hero-input while #1 is still in flight -> MUST be queued!
+  const p2 = controller.submit({ text: "Segunda consulta distinta", surfaceId: "hero-input" });
+
+  await wait(20);
+  assert.equal(posted.length, 1);
+
+  resolveFirst(jsonRes({ messageId: "srv_1", duplicate: false }, 202));
+  const [r1, r1Dup, r2] = await Promise.all([p1, p1Dup, p2]);
+
+  assert.equal(r1.accepted, true);
+  assert.equal(r1Dup.clientMessageId, r1.clientMessageId, "Same pending text must still deduplicate");
+  assert.equal(r2.accepted, true, "Second distinct message from Hero MUST NOT be lost");
+  assert.notEqual(r2.clientMessageId, r1.clientMessageId);
+  assert.deepEqual(
+    posted.map((p) => p.text),
+    ["Primera consulta", "Segunda consulta distinta"]
+  );
+
+  controller.close();
+});
+
+// ---------------------------------------------------------------------------
+// CASE 10: Retry button works after closing and reopening chat with the SAME visitor
+// ---------------------------------------------------------------------------
+test("Acceptance 10: retryItem works after close() + reopen with same visitorId & exact same clientMessageId", async () => {
+  let failFirstSend = true;
+  const postedKeys: string[] = [];
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    if (url.endsWith("/sessions") && method === "POST") {
+      const body = JSON.parse(String(init?.body || "{}"));
+      return jsonRes({
+        visitorId: "vis_retry_reopen",
+        token: "tok_rr",
+        resume: "res_rr",
+        resumed: Boolean(body.resume)
+      });
+    }
+    if (url.includes("/v1/chat/messages") && method === "POST") {
+      const body = JSON.parse(String(init?.body || "{}")) as { clientMessageId: string };
+      postedKeys.push(body.clientMessageId);
+      if (failFirstSend) {
+        failFirstSend = false;
+        throw new Error("Transient drop");
+      }
+      return jsonRes({ messageId: "srv_recovered", duplicate: true }, 202);
+    }
+    if (url.includes("/v1/chat/stream")) {
+      return controllableSse().response;
+    }
+    return jsonRes({ messages: [] });
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_rr",
+    fetchImpl: mockFetch
+  });
+  const controller = new MenssageChatController({ provider });
+
+  await controller.open();
+  const failed = await controller.submit({ text: "Mensaje incierto" });
+  assert.equal(failed.accepted, false);
+  assert.equal(controller.getSnapshot().items[0]?.status, "uncertain");
+
+  // User closes drawer and reopens with the SAME visitor
+  controller.close();
+  await controller.open();
+  assert.equal(controller.getSnapshot().visitorId, "vis_retry_reopen");
+
+  // Clicking Retry MUST work and send the EXACT SAME clientMessageId
+  const retried = await controller.retryItem(failed.clientMessageId!);
+  assert.equal(retried.accepted, true, "Retry MUST succeed after close + reopen for the same visitor");
+  assert.equal(retried.messageId, "srv_recovered");
+  assert.equal(postedKeys.length, 2);
+  assert.equal(postedKeys[0], postedKeys[1], "Retry after reopen MUST reuse exact same clientMessageId");
+
+  controller.close();
+});
+
+// ---------------------------------------------------------------------------
+// CASE 11: HTTP 403 leaves controller offline (status === "error", isLive === false)
+// ---------------------------------------------------------------------------
+test("Acceptance 11: HTTP 403 on session open sets status='error' and isLive=false (never live)", async () => {
+  const mockFetch: typeof fetch = async () => jsonRes({ error: "forbidden" }, 403);
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_403",
+    fetchImpl: mockFetch
+  });
+  const controller = new MenssageChatController({ provider });
+
+  const session = await controller.open();
+  assert.equal(session, null);
+  assert.equal(controller.getSnapshot().status, "error");
+  assert.equal(controller.getSnapshot().isLive, false);
+  assert.ok(controller.getSnapshot().error?.includes("autorizado"));
+
+  controller.close();
+});

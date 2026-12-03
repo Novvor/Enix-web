@@ -21,6 +21,7 @@ export interface QueuedSendItem {
   text: string;
   status: SendItemStatus;
   ownerEpoch: number;
+  conversationGeneration: number;
   ownerVisitorId: string | null;
   serverMessageId?: string;
   inFlight: boolean;
@@ -91,6 +92,8 @@ export class MenssageChatController {
   private preservedDraft: string | null = null;
 
   private controllerEpoch = 0;
+  /** Incremented ONLY on startNewConversation(); stays constant across close() + reopen of the SAME visitor. */
+  private conversationGeneration = 0;
   private drainQueue: Array<{
     clientMessageId: string;
     pageId?: string;
@@ -333,6 +336,13 @@ export class MenssageChatController {
     if (this.status !== "session_lost") {
       this.status = "idle";
     }
+    // Any item that was already in flight when the drawer closed becomes uncertain
+    // so the user can retry it with its original clientMessageId after reopening.
+    for (const item of this.items) {
+      if (item.inFlight || item.status === "sending" || item.status === "slow") {
+        this.setItemStatus(item.clientMessageId, "uncertain", { inFlight: false });
+      }
+    }
     this.cancelPendingQueueForEpoch("closed");
     this.emitChange();
   }
@@ -344,6 +354,7 @@ export class MenssageChatController {
    */
   public async startNewConversation(): Promise<ProviderSession | null> {
     this.controllerEpoch += 1;
+    this.conversationGeneration += 1;
     const opEpoch = this.controllerEpoch;
     this.openPromise = null;
     this.clearAllSlowTimers();
@@ -410,14 +421,16 @@ export class MenssageChatController {
 
     const opEpoch = this.controllerEpoch;
 
-    // Double-action guard: pressing Enter or clicking CTA while this surface's send is still
-    // queued/sending/slow preserves the EXACT same operation & clientMessageId!
+    // Double-action guard: pressing Enter or clicking CTA for the SAME pending text on this surface
+    // preserves the EXACT same operation & clientMessageId.
+    // A DIFFERENT message typed while the first is still pending is enqueued normally!
     if (options.surfaceId) {
       const existingOp = this.surfaceActiveOp.get(options.surfaceId);
       if (existingOp && existingOp.epoch === opEpoch) {
         const existingItem = this.items.find((i) => i.clientMessageId === existingOp.clientMessageId);
         if (
           existingItem &&
+          existingItem.text === text &&
           (existingItem.status === "queued" ||
             existingItem.status === "sending" ||
             existingItem.status === "slow")
@@ -435,6 +448,7 @@ export class MenssageChatController {
       text,
       status: "queued",
       ownerEpoch: opEpoch,
+      conversationGeneration: this.conversationGeneration,
       ownerVisitorId: this.visitorId,
       inFlight: false,
       createdAt: nowIso
@@ -497,7 +511,12 @@ export class MenssageChatController {
     }
 
     const item = this.items.find((i) => i.clientMessageId === clientMessageId);
-    if (!item || item.ownerEpoch !== this.controllerEpoch) {
+    const sameConversation =
+      Boolean(item) &&
+      item!.conversationGeneration === this.conversationGeneration &&
+      (!item!.ownerVisitorId || !this.visitorId || item!.ownerVisitorId === this.visitorId);
+
+    if (!item || !sameConversation) {
       return Promise.resolve({ accepted: false, clientMessageId, stale: true, errorCode: "stale_context" });
     }
     if (item.status === "confirmed") {
@@ -518,15 +537,22 @@ export class MenssageChatController {
       });
     }
 
+    // Bind retry to the active controllerEpoch of this SAME conversation (works after close + reopen!)
+    const activeEpoch = this.controllerEpoch;
     this.error = null;
-    this.setItemStatus(clientMessageId, "queued", { errorMessage: undefined });
+    this.items = this.items.map((i) =>
+      i.clientMessageId === clientMessageId
+        ? { ...i, ownerEpoch: activeEpoch, status: "queued", errorMessage: undefined }
+        : i
+    );
+    this.messages = updateMessageSendState(this.messages, clientMessageId, "queued");
     this.emitChange();
 
     return new Promise<SubmitSendResult>((resolve) => {
       this.drainQueue.push({
         clientMessageId,
         pageId,
-        ownerEpoch: item.ownerEpoch,
+        ownerEpoch: activeEpoch,
         resolve
       });
       void this.drain();
