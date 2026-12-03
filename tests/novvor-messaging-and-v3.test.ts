@@ -2,10 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   NovvorMessagingProvider,
+  findReusableClientMessageId,
   reconcileIncomingMessage,
   reconcileSendAck,
+  recordUncertainSend,
   resolveSteveProviderConfig,
-  type ProviderMessage
+  resolveUncertainSend,
+  type ProviderMessage,
+  type UncertainSend
 } from "../src/lib/assistant/providers/index.ts";
 import { processCommercialTurn } from "../src/lib/project/guided-engine.ts";
 import { createEmptyBrief, createInitialLeadCapture } from "../src/lib/project/schema.ts";
@@ -561,6 +565,123 @@ test("WebChat v1.10: Customer question stays before Steve reply even if ack lack
   assert.equal(uiMessages[0].sequence, 1);
   assert.equal(uiMessages[1].id, "srv_a2");
   assert.equal(uiMessages[1].sequence, 2);
+
+  provider.disconnect();
+});
+
+test("WebChat v1.11: Uncertain send A keeps its clientMessageId even after queued send B confirms (zero duplicate on retry)", () => {
+  let uncertain: UncertainSend[] = [];
+
+  // 1. Message A loses HTTP ack -> recorded under idA
+  uncertain = recordUncertainSend(uncertain, { text: "Mensaje A", clientMessageId: "cli_A" });
+  assert.equal(uncertain.length, 1);
+  assert.equal(findReusableClientMessageId(uncertain, "Mensaje A"), "cli_A");
+
+  // 2. Queued message B confirms with idB -> MUST ONLY resolve idB, NEVER erase idA
+  uncertain = resolveUncertainSend(uncertain, "cli_B");
+  assert.equal(uncertain.length, 1, "Confirming message B must NOT clear message A's retry key");
+  assert.equal(
+    findReusableClientMessageId(uncertain, "Mensaje A"),
+    "cli_A",
+    "Resending Mensaje A must reuse exact cli_A so Menssage deduplicates instead of creating 2 copies"
+  );
+
+  // 3. When SSE/history or retry ack finally confirms cli_A, it is cleanly removed
+  uncertain = resolveUncertainSend(uncertain, "cli_A");
+  assert.equal(uncertain.length, 0);
+  assert.equal(findReusableClientMessageId(uncertain, "Mensaje A"), undefined);
+});
+
+test("WebChat v1.12: Late connect() response from an older sessionEpoch is discarded and never overwrites startNewSession()", async () => {
+  let resolveSlowFirstConnect!: (res: Response) => void;
+  let sessionCall = 0;
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    if (url.endsWith("/v1/chat/wk_epoch/sessions") && method === "POST") {
+      sessionCall += 1;
+      if (sessionCall === 1) {
+        return new Promise<Response>((resolve) => {
+          resolveSlowFirstConnect = resolve;
+        });
+      }
+      return makeJsonResponse({
+        visitorId: "vis_NEW",
+        token: "tok_NEW",
+        resume: "res_NEW",
+        resumed: false
+      });
+    }
+    if (url.includes("/v1/chat/stream")) {
+      return makeSseResponse([]);
+    }
+    return makeJsonResponse({ messages: [] });
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_epoch",
+    fetchImpl: mockFetch
+  });
+
+  // Start slow first connect(), then user starts a brand-new session before #1 resolves
+  const slowFirstPromise = provider.connect({});
+  const freshSession = await provider.startNewSession();
+  assert.equal(freshSession.visitorId, "vis_NEW");
+
+  // Now the slow first response finally arrives with stale visitorId/token
+  resolveSlowFirstConnect(
+    makeJsonResponse({
+      visitorId: "vis_STALE",
+      token: "tok_STALE",
+      resume: "res_STALE",
+      resumed: false
+    })
+  );
+  await slowFirstPromise;
+
+  assert.equal(
+    provider.getVisitorId(),
+    "vis_NEW",
+    "Late session response MUST NOT overwrite the newer session's visitorId"
+  );
+  provider.disconnect();
+});
+
+test("WebChat v1.13: POST /v1/chat/messages 200 without valid messageId is treated as unconfirmed & preserves clientMessageId", async () => {
+  const errors: Array<{ code: string; unsentClientMessageId?: string }> = [];
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    if (url.endsWith("/v1/chat/wk_ack/sessions") && method === "POST") {
+      return makeJsonResponse({ visitorId: "vis_ack", token: "tok_ack", resume: "res_ack", resumed: false });
+    }
+    if (url.includes("/v1/chat/stream")) {
+      return makeSseResponse([]);
+    }
+    if (url.includes("/v1/chat/messages") && method === "POST") {
+      // Malformed 200 ack missing messageId
+      return makeJsonResponse({ duplicate: false }, 200);
+    }
+    return makeJsonResponse({ messages: [] });
+  };
+
+  const provider = new NovvorMessagingProvider({
+    apiBaseUrl: "https://api.menssage.test",
+    widgetKey: "wk_ack",
+    fetchImpl: mockFetch
+  });
+
+  await provider.connect({
+    onError: (err) => errors.push({ code: err.code, unsentClientMessageId: err.unsentClientMessageId })
+  });
+
+  const res = await provider.sendMessage({ text: "Hola", clientMessageId: "cli_missing_ack" });
+  assert.equal(res.accepted, false, "200 response missing messageId must NOT be treated as accepted");
+  assert.equal(res.errorCode, "http_error");
+  assert.equal(errors[0]?.unsentClientMessageId, "cli_missing_ack");
 
   provider.disconnect();
 });

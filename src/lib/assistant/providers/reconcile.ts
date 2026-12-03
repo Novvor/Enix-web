@@ -89,3 +89,53 @@ function sortByAuthoritativeSequence(list: ProviderMessage[]): ProviderMessage[]
   });
   return result;
 }
+
+export interface UncertainSend {
+  text: string;
+  clientMessageId: string;
+}
+
+/**
+ * Records an unconfirmed send keyed by its `clientMessageId`, preserving all other
+ * uncertain sends so confirming or failing another queued message never erases this key.
+ */
+export function recordUncertainSend(
+  current: UncertainSend[],
+  entry: UncertainSend
+): UncertainSend[] {
+  const cleanText = entry.text.trim();
+  if (!cleanText || !entry.clientMessageId) return current;
+  const idx = current.findIndex((item) => item.clientMessageId === entry.clientMessageId);
+  if (idx >= 0) {
+    const next = [...current];
+    next[idx] = { text: cleanText, clientMessageId: entry.clientMessageId };
+    return next;
+  }
+  return [...current, { text: cleanText, clientMessageId: entry.clientMessageId }];
+}
+
+/**
+ * Resolves ONLY the uncertain send matching `clientMessageId` (when acked or echoed via SSE/history),
+ * leaving every other uncertain send intact.
+ */
+export function resolveUncertainSend(
+  current: UncertainSend[],
+  clientMessageId?: string
+): UncertainSend[] {
+  if (!clientMessageId) return current;
+  const next = current.filter((item) => item.clientMessageId !== clientMessageId);
+  return next.length === current.length ? current : next;
+}
+
+/**
+ * Finds an existing uncertain send's `clientMessageId` for matching text so resending
+ * that text reuses the exact same idempotency key and never duplicates in Menssage.
+ */
+export function findReusableClientMessageId(
+  current: UncertainSend[],
+  text: string
+): string | undefined {
+  const cleanText = text.trim();
+  if (!cleanText) return undefined;
+  return current.find((item) => item.text === cleanText)?.clientMessageId;
+}

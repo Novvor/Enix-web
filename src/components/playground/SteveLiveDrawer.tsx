@@ -15,10 +15,14 @@ import { subscribeDraftChanges } from "@/lib/project/storage";
 import type { ProjectDraft } from "@/lib/project/schema";
 import {
   NovvorMessagingProvider,
+  findReusableClientMessageId,
   reconcileIncomingMessage,
   reconcileSendAck,
+  recordUncertainSend,
   resolveSteveProviderConfig,
-  type ProviderMessage
+  resolveUncertainSend,
+  type ProviderMessage,
+  type UncertainSend
 } from "@/lib/assistant/providers";
 
 interface Props {
@@ -184,7 +188,9 @@ export default function SteveLiveDrawer({
     "idle" | "connecting" | "streaming" | "polling" | "reconnecting" | "session_lost" | "error"
   >("idle");
   const [menssageLive, setMenssageLive] = useState(false);
-  const [pendingRetry, setPendingRetry] = useState<{ text: string; clientMessageId: string } | null>(null);
+  // Track each uncertain send independently by clientMessageId so confirming a
+  // second queued message NEVER clears the idempotency key of an earlier uncertain send.
+  const [uncertainSends, setUncertainSends] = useState<UncertainSend[]>([]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -197,10 +203,16 @@ export default function SteveLiveDrawer({
   const processingQueueRef = useRef(false);
   const menssageStatusRef = useRef(menssageStatus);
   menssageStatusRef.current = menssageStatus;
-  const pendingRetryRef = useRef(pendingRetry);
-  pendingRetryRef.current = pendingRetry;
+  const uncertainSendsRef = useRef<UncertainSend[]>(uncertainSends);
+  uncertainSendsRef.current = uncertainSends;
   const draftRef = useRef(draft);
   draftRef.current = draft;
+
+  const updateUncertainSends = useCallback((updater: (prev: UncertainSend[]) => UncertainSend[]) => {
+    const next = updater(uncertainSendsRef.current);
+    uncertainSendsRef.current = next;
+    setUncertainSends(next);
+  }, []);
 
   // ENIX draft subscription (only when in default ENIX mode)
   useEffect(() => {
@@ -241,6 +253,9 @@ export default function SteveLiveDrawer({
       const session = await provider.connect({
         onMessage: (incoming) => {
           setMenssageMessages((prev) => reconcileIncomingMessage(prev, incoming));
+          if (incoming.clientMessageId) {
+            updateUncertainSends((prev) => resolveUncertainSend(prev, incoming.clientMessageId));
+          }
         },
         onStatusChange: (st) => {
           setMenssageStatus(st);
@@ -255,7 +270,12 @@ export default function SteveLiveDrawer({
             setMenssageLive(false);
           }
           if (err.unsentText && err.unsentClientMessageId) {
-            setPendingRetry({ text: err.unsentText, clientMessageId: err.unsentClientMessageId });
+            updateUncertainSends((prev) =>
+              recordUncertainSend(prev, {
+                text: err.unsentText!,
+                clientMessageId: err.unsentClientMessageId!
+              })
+            );
             setInput((prev) => prev || err.unsentText || "");
           }
         }
@@ -271,7 +291,7 @@ export default function SteveLiveDrawer({
       setError(msg);
       return null;
     }
-  }, [isMenssageMode, providerConfig.novvorApiBase, providerConfig.novvorWidgetKey, ui.sendError]);
+  }, [isMenssageMode, providerConfig.novvorApiBase, providerConfig.novvorWidgetKey, ui.sendError, updateUncertainSends]);
 
   useEffect(() => {
     if (!isMenssageMode || !open) return;
@@ -298,10 +318,10 @@ export default function SteveLiveDrawer({
         return false;
       }
 
-      const currentRetry = pendingRetryRef.current;
       const clientMessageId =
         reuseClientMessageId ||
-        (currentRetry && currentRetry.text === text ? currentRetry.clientMessageId : makeRequestId());
+        findReusableClientMessageId(uncertainSendsRef.current, text) ||
+        makeRequestId();
 
       const optimistic: ProviderMessage = {
         id: clientMessageId,
@@ -322,14 +342,15 @@ export default function SteveLiveDrawer({
       const res = await provider.sendMessage({ text, clientMessageId, pageId });
 
       if (res.accepted && res.messageId) {
-        setPendingRetry(null);
+        updateUncertainSends((prev) => resolveUncertainSend(prev, clientMessageId));
         setMenssageMessages((prev) => reconcileSendAck(prev, clientMessageId, res.messageId!));
         return true;
       }
 
       // Remove unconfirmed optimistic bubble and preserve text + same clientMessageId
+      // independently of any other queued message.
       setMenssageMessages((prev) => prev.filter((m) => m.clientMessageId !== clientMessageId));
-      setPendingRetry({ text, clientMessageId });
+      updateUncertainSends((prev) => recordUncertainSend(prev, { text, clientMessageId }));
       setInput((prev) => prev || text);
       if (res.sessionLost) {
         setMenssageStatus("session_lost");
@@ -338,7 +359,7 @@ export default function SteveLiveDrawer({
       setError(res.errorMessage || ui.sendError);
       return false;
     },
-    [ensureMenssageConnected, pageId, ui.sendError, ui.sessionLostBody]
+    [ensureMenssageConnected, pageId, ui.sendError, ui.sessionLostBody, updateUncertainSends]
   );
 
   const executeSingleEnixSend = useCallback(
@@ -413,7 +434,7 @@ export default function SteveLiveDrawer({
         return;
       }
       if (options?.clearInputOnEnqueue) {
-        setInput("");
+        setInput((current) => (current.trim() === text ? "" : current));
       }
       sendQueueRef.current.push({
         text,
@@ -444,7 +465,7 @@ export default function SteveLiveDrawer({
     if (!provider) return;
     setError(null);
     setMenssageMessages([]);
-    setPendingRetry(null);
+    updateUncertainSends(() => []);
     setMenssageStatus("connecting");
     try {
       const session = await provider.startNewSession();
@@ -935,25 +956,30 @@ export default function SteveLiveDrawer({
           </div>
         )}
 
-        {/* Menssage transient retry button (same clientMessageId, same session) */}
-        {isMenssageMode && pendingRetry && menssageStatus !== "session_lost" && !isSending && (
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-            <button
-              type="button"
-              onClick={() => void sendMenssageTurn(pendingRetry.text, pendingRetry.clientMessageId)}
-              style={{
-                padding: "0.45rem 0.9rem",
-                borderRadius: "999px",
-                border: `1px solid ${palette.accent}`,
-                background: "rgba(232, 69, 30, 0.18)",
-                color: "#ffffff",
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                cursor: "pointer"
-              }}
-            >
-              {ui.retrySend}
-            </button>
+        {/* Menssage transient retry buttons (each preserves its own clientMessageId, same session) */}
+        {isMenssageMode && uncertainSends.length > 0 && menssageStatus !== "session_lost" && !isSending && (
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
+            {uncertainSends.map((item) => (
+              <button
+                key={item.clientMessageId}
+                type="button"
+                onClick={() => void sendMenssageTurn(item.text, item.clientMessageId)}
+                style={{
+                  padding: "0.45rem 0.9rem",
+                  borderRadius: "999px",
+                  border: `1px solid ${palette.accent}`,
+                  background: "rgba(232, 69, 30, 0.18)",
+                  color: "#ffffff",
+                  fontSize: "0.8rem",
+                  fontWeight: 600,
+                  cursor: "pointer"
+                }}
+              >
+                {uncertainSends.length > 1
+                  ? `${ui.retrySend}: "${item.text.length > 28 ? `${item.text.slice(0, 28)}…` : item.text}"`
+                  : ui.retrySend}
+              </button>
+            ))}
           </div>
         )}
 

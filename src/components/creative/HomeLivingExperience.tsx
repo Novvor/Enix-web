@@ -638,7 +638,7 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
           );
         });
         if (accepted) {
-          setHeroPrompt("");
+          setHeroPrompt((current) => (current.trim() === clean ? "" : current));
         }
       } finally {
         setHeroSending(false);

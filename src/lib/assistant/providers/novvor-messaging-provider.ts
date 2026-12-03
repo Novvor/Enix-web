@@ -153,6 +153,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
   private abortController: AbortController | null = null;
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
   private disconnected = false;
+  private sessionEpoch = 0;
   private resumeInFlight: Promise<{ ok: boolean; sameConversation: boolean; sessionLost: boolean }> | null = null;
 
   constructor(config: NovvorMessagingConfig) {
@@ -288,9 +289,11 @@ export class NovvorMessagingProvider implements ConversationProvider {
 
     const previousVisitorId = this.visitorId;
     const savedResume = this.resumeToken;
+    const epoch = this.sessionEpoch;
 
     if (!previousVisitorId || !savedResume) {
       this.liveAuthenticated = false;
+      this.connected = false;
       this.visitorToken = null;
       return { ok: false, sameConversation: false, sessionLost: true };
     }
@@ -298,6 +301,10 @@ export class NovvorMessagingProvider implements ConversationProvider {
     this.resumeInFlight = (async () => {
       try {
         const data = await this.requestSession(savedResume, this.abortController?.signal);
+        // Ignore late response if a newer session/disconnect already started
+        if (epoch !== this.sessionEpoch) {
+          return { ok: false, sameConversation: false, sessionLost: false };
+        }
         const sameConversation = data.resumed === true && data.visitorId === previousVisitorId;
 
         if (!sameConversation) {
@@ -328,6 +335,7 @@ export class NovvorMessagingProvider implements ConversationProvider {
 
   public async connect(callbacks: ProviderEventCallbacks = {}): Promise<ProviderSession> {
     this.stopResources();
+    const epoch = ++this.sessionEpoch;
     this.disconnected = false;
     this.callbacks = callbacks;
     this.abortController = new AbortController();
@@ -358,6 +366,17 @@ export class NovvorMessagingProvider implements ConversationProvider {
 
     const data = await this.requestSession(this.resumeToken, this.abortController.signal);
 
+    // Discard late session response if disconnect() or startNewSession() advanced the epoch!
+    if (epoch !== this.sessionEpoch) {
+      return {
+        provider: "novvor-messaging",
+        visitorId: this.visitorId || "",
+        resumed: false,
+        lastSequence: this.lastSequence,
+        isNovvorMessagingLive: this.isNovvorMessagingLive
+      };
+    }
+
     // Strict identity guard on reopen: MUST confirm resumed:true AND exact same visitorId.
     // Only explicit startNewSession() may start a different conversation.
     if (isReopen && (data.resumed !== true || data.visitorId !== previousVisitorId)) {
@@ -387,9 +406,18 @@ export class NovvorMessagingProvider implements ConversationProvider {
     // On resumed session (or reopen), catch up from our last confirmed sequence cursor
     if (data.resumed) {
       await this.fetchHistory(this.lastSequence, this.maxHistoryLimit);
+      if (epoch !== this.sessionEpoch) {
+        return {
+          provider: "novvor-messaging",
+          visitorId: this.visitorId || "",
+          resumed: false,
+          lastSequence: this.lastSequence,
+          isNovvorMessagingLive: this.isNovvorMessagingLive
+        };
+      }
     }
 
-    void this.startStreamOrFallback(this.abortController.signal);
+    void this.startStreamOrFallback(this.abortController.signal, epoch);
 
     return {
       provider: "novvor-messaging",
@@ -404,6 +432,9 @@ export class NovvorMessagingProvider implements ConversationProvider {
    * Explicitly starts a brand-new conversation when the visitor chooses to after `session_lost`.
    */
   public async startNewSession(): Promise<ProviderSession> {
+    this.stopResources();
+    this.sessionEpoch += 1;
+    this.resumeInFlight = null;
     this.visitorId = null;
     this.visitorToken = null;
     this.resumeToken = null;
@@ -583,9 +614,24 @@ export class NovvorMessagingProvider implements ConversationProvider {
     }
 
     const ack = (await res.json().catch(() => null)) as Partial<WebChatSendAck> | null;
-    const messageId = typeof ack?.messageId === "string" && ack.messageId.trim()
-      ? ack.messageId.trim()
-      : payload.clientMessageId;
+    const messageId =
+      ack && typeof ack === "object" && typeof ack.messageId === "string" ? ack.messageId.trim() : "";
+
+    // Strict ack validation: a 2xx response missing a valid messageId is treated as an unconfirmed send
+    // so the caller retains the same clientMessageId for safe idempotent retry.
+    if (!messageId) {
+      this.callbacks.onError?.({
+        code: "http_error",
+        message: "No pudimos confirmar el acuse del mensaje. Conservamos tu envío para reintentar.",
+        unsentText: payload.text,
+        unsentClientMessageId: payload.clientMessageId
+      });
+      return {
+        accepted: false,
+        errorCode: "http_error",
+        errorMessage: "Respuesta de acuse incompleta del servidor de mensajería."
+      };
+    }
 
     // Associate clientMessageId -> messageId, but DO NOT mark seenMessageIds here:
     // the SSE / history echo must pass through so it confirms the authoritative server `sequence`.
@@ -598,8 +644,8 @@ export class NovvorMessagingProvider implements ConversationProvider {
     };
   }
 
-  private async startStreamOrFallback(signal: AbortSignal): Promise<void> {
-    if (this.disconnected || signal.aborted || !this.visitorToken) return;
+  private async startStreamOrFallback(signal: AbortSignal, epoch: number): Promise<void> {
+    if (this.disconnected || signal.aborted || !this.visitorToken || epoch !== this.sessionEpoch) return;
     const streamUrl = `${this.apiBaseUrl}/v1/chat/stream?after=${this.lastSequence}`;
 
     try {
@@ -609,10 +655,12 @@ export class NovvorMessagingProvider implements ConversationProvider {
         headers: this.authHeaders({ Accept: "text/event-stream" })
       });
 
+      if (epoch !== this.sessionEpoch) return;
+
       if (res.status === 401) {
         const recovered = await this.attemptSameConversationResume();
-        if (recovered.sameConversation) {
-          return this.startStreamOrFallback(signal);
+        if (recovered.sameConversation && epoch === this.sessionEpoch) {
+          return this.startStreamOrFallback(signal, epoch);
         }
         return;
       }
@@ -628,12 +676,12 @@ export class NovvorMessagingProvider implements ConversationProvider {
 
       if (res.status === 429) {
         const delay = parseRetryAfterMs(res.headers.get("retry-after"));
-        this.schedulePolling(delay);
+        this.schedulePolling(delay, epoch);
         return;
       }
 
       if (!res.ok || !res.body) {
-        this.schedulePolling(this.pollingIntervalMs);
+        this.schedulePolling(this.pollingIntervalMs, epoch);
         return;
       }
 
@@ -642,25 +690,26 @@ export class NovvorMessagingProvider implements ConversationProvider {
       const decoder = new TextDecoder();
       let buffer = "";
 
-      while (!this.disconnected && !signal.aborted) {
+      while (!this.disconnected && !signal.aborted && epoch === this.sessionEpoch) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done || epoch !== this.sessionEpoch) break;
         buffer += decoder.decode(value, { stream: true });
 
         const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() || "";
 
         for (const frame of frames) {
+          if (epoch !== this.sessionEpoch) return;
           this.handleSseFrame(frame);
         }
       }
 
-      if (!this.disconnected && !signal.aborted) {
-        this.schedulePolling(this.pollingIntervalMs);
+      if (!this.disconnected && !signal.aborted && epoch === this.sessionEpoch) {
+        this.schedulePolling(this.pollingIntervalMs, epoch);
       }
     } catch {
-      if (!this.disconnected && !signal.aborted) {
-        this.schedulePolling(this.pollingIntervalMs);
+      if (!this.disconnected && !signal.aborted && epoch === this.sessionEpoch) {
+        this.schedulePolling(this.pollingIntervalMs, epoch);
       }
     }
   }
@@ -691,19 +740,23 @@ export class NovvorMessagingProvider implements ConversationProvider {
     }
   }
 
-  private schedulePolling(delayMs: number): void {
-    if (this.disconnected || this.abortController?.signal.aborted || !this.liveAuthenticated) return;
+  private schedulePolling(delayMs: number, epoch: number): void {
+    if (this.disconnected || this.abortController?.signal.aborted || !this.liveAuthenticated || epoch !== this.sessionEpoch) {
+      return;
+    }
     this.callbacks.onStatusChange?.("polling");
     if (this.pollTimer) clearTimeout(this.pollTimer);
     this.pollTimer = setTimeout(async () => {
-      if (this.disconnected || this.abortController?.signal.aborted || !this.liveAuthenticated) return;
+      if (this.disconnected || this.abortController?.signal.aborted || !this.liveAuthenticated || epoch !== this.sessionEpoch) {
+        return;
+      }
       try {
         await this.fetchHistory(this.lastSequence, this.maxHistoryLimit);
       } catch {
         // Retry gracefully on next poll interval
       }
-      if (!this.disconnected && !this.abortController?.signal.aborted && this.liveAuthenticated) {
-        this.schedulePolling(this.pollingIntervalMs);
+      if (!this.disconnected && !this.abortController?.signal.aborted && this.liveAuthenticated && epoch === this.sessionEpoch) {
+        this.schedulePolling(this.pollingIntervalMs, epoch);
       }
     }, delayMs);
   }
@@ -722,6 +775,8 @@ export class NovvorMessagingProvider implements ConversationProvider {
   public disconnect(): void {
     this.disconnected = true;
     this.connected = false;
+    this.sessionEpoch += 1;
+    this.resumeInFlight = null;
     this.stopResources();
   }
 }
