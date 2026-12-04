@@ -1,5 +1,5 @@
 ---
-import { CheckCircle2, Clock, FileText, Globe, Mail, Sparkles } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, FileText, Globe, Mail, Sparkles } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
@@ -84,6 +84,26 @@ const jsonLdNodes = [
           <p class="lc-lead">{T.lead}</p>
 
           <div class="ct-info-stack">
+            <div class="ct-info-card">
+              <div class="ct-card-head">
+                <Calendar size={16} color="#f6b88e" aria-hidden="true" />
+                <span>{lang === "en" ? "Direct 30-min call" : "Reunión directa (30 min)"}</span>
+              </div>
+              <p style="margin-bottom:0.85rem;">
+                {lang === "en"
+                  ? "Prefer to talk directly? Pick a 30-minute slot with our engineering lead."
+                  : "¿Prefieres conversar directo? Elige un horario de 30 minutos con nuestro equipo."}
+              </p>
+              <a
+                href={siteConfig.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="lc-btn-vermilion"
+              >
+                {lang === "en" ? "Book 30-min call →" : "Agendar reunión de 30 min →"}
+              </a>
+            </div>
+
             <div class="ct-info-card">
               <div class="ct-card-head">
                 <Mail size={16} color="#f6b88e" aria-hidden="true" />

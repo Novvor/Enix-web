@@ -3,6 +3,7 @@ export const siteConfig = {
   legalParent: "NOVVOR",
   siteUrl: "https://www.enix.studio",
   contactEmail: "hello@enix.studio",
+  bookingUrl: "https://calendly.com/hello-enix/30min",
   location: "Estudio remoto · Proyectos para empresas y agencias en todo el mundo",
   tagline: "Diseño, desarrollo y marketing digital.",
   defaultTitle: "ENIX Studio — Diseño, desarrollo y marketing digital a medida",

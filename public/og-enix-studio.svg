@@ -1,23 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="ENIX Studio — Diseño, desarrollo y marketing digital a medida">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <defs>
-    <radialGradient id="glow" cx="52%" cy="68%" r="54%">
-      <stop offset="0%" stop-color="#F34B21" stop-opacity="0.32" />
-      <stop offset="52%" stop-color="#FFD1B4" stop-opacity="0.45" />
-      <stop offset="100%" stop-color="#FAF8F6" stop-opacity="0" />
+    <radialGradient id="bgGlowA" cx="84%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#E8451E" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#6B1F0F" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#090808" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="accentText" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#B92F0E" />
-      <stop offset="55%" stop-color="#F34B21" />
-      <stop offset="100%" stop-color="#D43812" />
+    <radialGradient id="bgGlowB" cx="15%" cy="92%" r="45%">
+      <stop offset="0%" stop-color="#F6B88E" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#090808" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="enixBarA" x1="8" y1="8" x2="104" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5A2C"/>
+      <stop offset="58%" stop-color="#E62B14"/>
+      <stop offset="100%" stop-color="#6B2E36"/>
+    </linearGradient>
+    <linearGradient id="enixBarB" x1="8" y1="42" x2="104" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF3D14"/>
+      <stop offset="52%" stop-color="#FF5C1E"/>
+      <stop offset="100%" stop-color="#D9200C"/>
+    </linearGradient>
+    <linearGradient id="enixBarC" x1="8" y1="76" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F24614"/>
+      <stop offset="56%" stop-color="#7E2B2A"/>
+      <stop offset="100%" stop-color="#FF3314"/>
     </linearGradient>
   </defs>
-  <rect width="1200" height="630" fill="#FAF8F6" />
-  <rect width="1200" height="630" fill="url(#glow)" />
-  <rect x="64" y="56" width="1072" height="518" rx="32" fill="#FFFFFF" fill-opacity="0.88" stroke="#301B3C" stroke-opacity="0.12" stroke-width="2" />
-  <circle cx="132" cy="134" r="7" fill="#F34B21" />
-  <text x="154" y="141" font-family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#301B3C">ENIX STUDIO · DISEÑO, DESARROLLO Y MARKETING DIGITAL</text>
-  <text x="124" y="256" font-family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="72" font-weight="800" letter-spacing="-2" fill="#301B3C">Tu idea merece existir.</text>
-  <text x="124" y="340" font-family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="72" font-weight="800" letter-spacing="-2" fill="url(#accentText)">Hagámosla realidad.</text>
-  <text x="124" y="424" font-family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="28" font-weight="500" fill="#6B6071">Webs, apps, sistemas, automatizaciones, marca y campañas a medida.</text>
-  <text x="124" y="510" font-family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#301B3C">www.enix.studio · Santiago de Chile · Latinoamérica y mercados globales</text>
+
+  <!-- Deep Obsidian Living Canvas Base -->
+  <rect width="1200" height="630" fill="#090808"/>
+  <rect width="1200" height="630" fill="url(#bgGlowA)"/>
+  <rect width="1200" height="630" fill="url(#bgGlowB)"/>
+
+  <!-- Subtle Architectural Grid Lines -->
+  <line x1="84" y1="44" x2="1116" y2="44" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
+  <line x1="84" y1="534" x2="1116" y2="534" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+  <circle cx="1050" cy="148" r="165" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+  <circle cx="1050" cy="148" r="95" stroke="#E8451E" stroke-opacity="0.18" stroke-width="1"/>
+  <circle cx="1050" cy="148" r="5" fill="#E8451E"/>
+
+  <!-- Official ENIX Logo (scaled cleanly to 0.56) -->
+  <g transform="translate(84, 78) scale(0.56)">
+    <path d="M8 34C8 18 19 8 36 8H104C104 24 93 34 76 34H8Z" fill="url(#enixBarA)"/>
+    <path d="M8 69C8 53 19 43 36 43H104C104 59 93 69 76 69H8Z" fill="url(#enixBarB)"/>
+    <path d="M8 78H76C93 78 104 88 104 104H36C19 104 8 94 8 78Z" fill="url(#enixBarC)"/>
+    <g fill="#FFFFFF">
+      <path d="M167 24C144.5 24 128 40.8 128 63.5C128 86.2 144.8 103 168.5 103C184.8 103 197.4 95.8 203.2 84.5L195.2 79.8C190.6 88.6 180.8 94.4 168.5 94.4C150.4 94.4 138.2 82.4 137.4 66.8H205.4C205.8 64.8 206 62.6 206 60.5C206 39.2 190.2 24 167 24ZM137.6 58.6C139.2 43.2 150.6 32.4 166.8 32.4C183.4 32.4 195 43.2 196.4 58.6H137.6Z"/>
+      <path d="M261.5 24C244.8 24 231.5 34.4 227.5 49.5V26H218.5V101H227.7V60.2C227.7 42.6 240.2 32.6 257.2 32.6C273.2 32.6 283.2 42.2 283.2 58.6V101H292.4V57.2C292.4 36.2 279.6 24 261.5 24Z"/>
+      <circle cx="322.5" cy="11.5" r="6.5"/>
+      <rect x="318" y="26" width="9.2" height="75"/>
+      <path d="M412 26H401.2L377.8 56.6L354.4 26H343.6L372.4 63.2L342.4 101H353.2L377.8 69.4L402.4 101H413.2L383.2 63.2L412 26Z"/>
+    </g>
+  </g>
+
+  <!-- Editorial Headline (safe padding, zero clipping) -->
+  <text x="84" y="274" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-2">
+    Diseño, software e IA
+  </text>
+  <text x="84" y="352" fill="#F6B88E" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="600" letter-spacing="-2">
+    para liderar tu industria.
+  </text>
+
+  <!-- Concise Commercial Capabilities Line -->
+  <text x="84" y="426" fill="#FFFFFF" fill-opacity="0.78" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400">
+    Webs · Apps y sistemas a medida · Agentes IA · Crecimiento digital
+  </text>
+
+  <!-- Accent Bar -->
+  <rect x="84" y="464" width="64" height="4" rx="2" fill="#E8451E"/>
+
+  <!-- Clean Footer Strip -->
+  <text x="84" y="576" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600">
+    www.enix.studio
+  </text>
+  <text x="1116" y="576" text-anchor="end" fill="#FFFFFF" fill-opacity="0.58" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="500">
+    ENIX Studio · NOVVOR
+  </text>
 </svg>

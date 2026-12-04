@@ -56,6 +56,8 @@ const graphNodes: Record<string, unknown>[] = [
   ...jsonLdNodes
 ];
 const structuredData = JSON.stringify(buildJsonLdGraph(graphNodes));
+const cfAnalyticsToken = String(import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || "").trim();
+const gaMeasurementId = String(import.meta.env.PUBLIC_GA_MEASUREMENT_ID || "").trim();
 ---
 
 <meta charset="utf-8" />
@@ -106,3 +108,21 @@ const structuredData = JSON.stringify(buildJsonLdGraph(graphNodes));
 
 <!-- Structured Data (JSON-LD) -->
 {!omitCanonical && <script type="application/ld+json" set:html={structuredData} />}
+
+<!-- Privacy-First Analytics (Env-Gated: 0 KB when unset) -->
+{cfAnalyticsToken && (
+  <script
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
+  ></script>
+)}
+{gaMeasurementId && (
+  <>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaMeasurementId)}`}></script>
+    <script
+      is:inline
+      set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(gaMeasurementId)},{anonymize_ip:true});`}
+    />
+  </>
+)}

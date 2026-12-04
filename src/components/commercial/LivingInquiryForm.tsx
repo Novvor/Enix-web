@@ -1,4 +1,6 @@
 import { useEffect, useState, type SyntheticEvent } from "react";
+import { Calendar } from "lucide-react";
+import { siteConfig } from "@/content/site";
 import { trackProjectEvent } from "@/lib/analytics/events";
 
 function readUtmAttribution(): Record<string, string> {
@@ -212,7 +214,35 @@ export default function LivingInquiryForm({
           {referenceId ? ` · ${referenceId}` : ""}
         </span>
         <p style={{ marginTop: "0.75rem", fontSize: "1rem", lineHeight: 1.55 }}>{feedback}</p>
-        <p style={{ marginTop: "0.6rem", fontSize: "0.86rem", opacity: 0.78 }}>
+
+        <div
+          style={{
+            marginTop: "1.15rem",
+            paddingTop: "1rem",
+            borderTop: isBone ? "1px solid rgba(19, 17, 16, 0.12)" : "1px solid rgba(255, 255, 255, 0.14)",
+            display: "grid",
+            gap: "0.75rem",
+            justifyItems: "start"
+          }}
+        >
+          <p style={{ margin: 0, fontSize: "0.9rem", lineHeight: 1.5, opacity: 0.9 }}>
+            {lang === "en"
+              ? "Want to move faster? Book a 30-minute call directly on our calendar."
+              : "¿Quieres adelantar? Agenda directamente una llamada de 30 minutos con el equipo."}
+          </p>
+          <a
+            href={siteConfig.bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lc-btn-vermilion"
+            style={{ textDecoration: "none" }}
+          >
+            <Calendar size={15} aria-hidden="true" />
+            <span>{lang === "en" ? "Book 30-min call →" : "Agendar 30 minutos →"}</span>
+          </a>
+        </div>
+
+        <p style={{ marginTop: "0.85rem", fontSize: "0.84rem", opacity: 0.76 }}>
           {lang === "en"
             ? "Direct channel: hello@enix.studio"
             : "Canal directo de respaldo: hello@enix.studio"}

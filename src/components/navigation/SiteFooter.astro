@@ -1,5 +1,5 @@
 ---
-import { Globe, HelpCircle, Mail } from "lucide-react";
+import { Calendar, Globe, HelpCircle, Mail } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { localizedHref } from "@/lib/i18n";
 
@@ -61,6 +61,16 @@ const year = new Date().getFullYear();
           <a href={`mailto:${siteConfig.contactEmail}`} style="display:inline-flex; align-items:center; gap:0.4rem;">
             <Mail size={14} aria-hidden="true" />
             <span>{siteConfig.contactEmail}</span>
+          </a>
+          <span>·</span>
+          <a
+            href={siteConfig.bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display:inline-flex; align-items:center; gap:0.4rem;"
+          >
+            <Calendar size={14} aria-hidden="true" />
+            <span>{isEn ? "Book 30 min" : "Agendar 30 min"}</span>
           </a>
           <span>·</span>
           <span style="display:inline-flex; align-items:center; gap:0.35rem;">

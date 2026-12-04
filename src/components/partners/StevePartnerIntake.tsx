@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Calendar } from "lucide-react";
+import { siteConfig } from "@/content/site";
 import {
   MODALITY_BRANCH_CONFIG,
   advanceIntakeStep,
@@ -716,6 +718,18 @@ export default function StevePartnerIntake({ lang = "es", sourcePage = "/partner
                   ? `Reference ${state.referenceId}. Our team will review your profile (${modalityLabel}) and respond to ${state.email}.`
                   : `Referencia ${state.referenceId}. Nuestro equipo revisará tu perfil (${modalityLabel}) y te responderá a ${state.email}.`}
               </p>
+              <div style={{ marginTop: "0.45rem" }}>
+                <a
+                  href={siteConfig.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lc-btn-vermilion"
+                  style={{ textDecoration: "none" }}
+                >
+                  <Calendar size={15} aria-hidden="true" />
+                  <span>{lang === "en" ? "Book 30-min intro call →" : "Agendar llamada de 30 min →"}</span>
+                </a>
+              </div>
             </div>
           )}
 
