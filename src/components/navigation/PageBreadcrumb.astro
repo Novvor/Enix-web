@@ -1,0 +1,27 @@
+---
+import { ChevronRight } from "lucide-react";
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="lc-breadcrumb" aria-label="Ruta de navegación">
+  {items.map((item, idx) => (
+    <>
+      {idx > 0 && <ChevronRight size={14} strokeWidth={1.7} aria-hidden="true" style={{ opacity: 0.45, flexShrink: 0 }} />}
+      {item.href ? (
+        <a href={item.href}>{item.label}</a>
+      ) : (
+        <span aria-current="page">{item.label}</span>
+      )}
+    </>
+  ))}
+</nav>

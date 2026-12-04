@@ -22,13 +22,13 @@ const isCurrent = (prefix: string) => {
 };
 
 // Direct revenue-first primary navigation (ES & EN parity)
-const primaryLinks: Array<{ href: string; label: string; glyph: EnixGlyphName }> = [
-  { href: href("/industries/"), label: isEn ? "Industries" : "Industrias", glyph: "industries" },
-  { href: href("/factory/"), label: isEn ? "Software & AI" : "Software e IA", glyph: "factory" },
-  { href: href("/growth/"), label: isEn ? "Growth" : "Crecimiento", glyph: "growth" },
-  { href: href("/sprints/"), label: "Sprints", glyph: "discovery" },
-  { href: href("/partners/"), label: "Partners", glyph: "partners" },
-  { href: href("/contact/"), label: isEn ? "Contact" : "Contacto", glyph: "steve" }
+const primaryLinks: Array<{ href: string; label: string; glyph: EnixGlyphName; icon: string }> = [
+  { href: href("/industries/"), label: isEn ? "Industries" : "Industrias", glyph: "industries", icon: "industries" },
+  { href: href("/factory/"), label: isEn ? "Software & AI" : "Software e IA", glyph: "factory", icon: "factory" },
+  { href: href("/growth/"), label: isEn ? "Growth" : "Crecimiento", glyph: "growth", icon: "growth" },
+  { href: href("/sprints/"), label: "Sprints", glyph: "discovery", icon: "sprints" },
+  { href: href("/partners/"), label: "Partners", glyph: "partners", icon: "partners" },
+  { href: href("/contact/"), label: isEn ? "Contact" : "Contacto", glyph: "contact", icon: "contact" }
 ];
 
 const secondaryLinks = [
@@ -247,14 +247,29 @@ const altLangHref = alternateLangHref(currentPath, L);
   }
 
   .enix-nav-item {
-    color: rgba(255, 255, 255, 0.8);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    color: rgba(255, 255, 255, 0.82);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.89rem;
     font-weight: 500;
     padding: 0.35rem 0;
     border-bottom: 2px solid transparent;
     white-space: nowrap;
     transition: color 150ms ease, border-color 150ms ease;
+  }
+
+  .enix-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    color: rgba(246, 184, 142, 0.72);
+    transition: color 150ms ease;
+  }
+
+  .enix-nav-item:hover .enix-nav-icon,
+  .enix-nav-item.is-active .enix-nav-icon {
+    color: #f6b88e;
   }
 
   .enix-nav-item:hover,
@@ -274,7 +289,9 @@ const altLangHref = alternateLangHref(currentPath, L);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 34px;
+    gap: 0.3rem;
+    padding: 0 0.65rem;
+    min-width: 46px;
     height: 34px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.22);
@@ -293,6 +310,7 @@ const altLangHref = alternateLangHref(currentPath, L);
   .enix-header-cta {
     display: inline-flex;
     align-items: center;
+    gap: 0.42rem;
     padding: 0.56rem 1.05rem;
     border-radius: 999px;
     background: var(--lc-vermilion, #e8451e);

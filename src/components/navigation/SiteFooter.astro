@@ -1,4 +1,5 @@
 ---
+import { Globe, HelpCircle, Mail } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { localizedHref } from "@/lib/i18n";
 
@@ -15,6 +16,31 @@ const year = new Date().getFullYear();
 
 <footer class="enix-global-footer">
   <div class="enix-footer-inner">
+    <!-- Helpful Quick-Guidance Strip -->
+    <div class="enix-footer-guide">
+      <div class="enix-footer-guide-copy">
+        <span class="enix-footer-guide-icon" aria-hidden="true">
+          <HelpCircle size={20} strokeWidth={1.8} />
+        </span>
+        <div>
+          <strong>{isEn ? "Not sure where to start?" : "¿No sabes por dónde empezar?"}</strong>
+          <p>
+            {isEn
+              ? "Tell Steve your goal in 2 minutes or request a scoped diagnostic with our engineering team."
+              : "Cuéntale tu objetivo a Steve en 2 minutos o solicita un diagnóstico sin compromiso con nuestro equipo."}
+          </p>
+        </div>
+      </div>
+      <div class="enix-footer-guide-actions">
+        <a href="/create-project/" class="lc-btn-vermilion">
+          {isEn ? "Guided brief with Steve →" : "Orientarme con Steve →"}
+        </a>
+        <a href={href("/contact/")} class="lc-btn-ghost">
+          {isEn ? "Direct contact" : "Contacto directo"}
+        </a>
+      </div>
+    </div>
+
     <div class="enix-footer-top">
       <div class="enix-footer-brand">
         <a href={href("/")} aria-label="ENIX Studio">
@@ -32,9 +58,15 @@ const year = new Date().getFullYear();
             : "Diseño y desarrollo web, software a medida, inteligencia artificial y crecimiento digital para empresas y agencias."}
         </p>
         <div class="enix-footer-direct">
-          <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
+          <a href={`mailto:${siteConfig.contactEmail}`} style="display:inline-flex; align-items:center; gap:0.4rem;">
+            <Mail size={14} aria-hidden="true" />
+            <span>{siteConfig.contactEmail}</span>
+          </a>
           <span>·</span>
-          <span>{isEn ? "Remote-first studio" : "Estudio remoto"}</span>
+          <span style="display:inline-flex; align-items:center; gap:0.35rem;">
+            <Globe size={14} aria-hidden="true" />
+            <span>{isEn ? "Remote-first studio" : "Estudio remoto"}</span>
+          </span>
         </div>
       </div>
 
@@ -133,12 +165,59 @@ const year = new Date().getFullYear();
     gap: 1.5rem;
   }
 
+  .enix-footer-guide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .enix-footer-guide-copy {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    max-width: 56ch;
+  }
+
+  .enix-footer-guide-icon {
+    color: #f6b88e;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  .enix-footer-guide-copy strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: #ffffff;
+    margin-bottom: 0.2rem;
+  }
+
+  .enix-footer-guide-copy p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.5;
+  }
+
+  .enix-footer-guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
   .enix-footer-heading {
-    font-size: 0.74rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.48);
+    color: rgba(255, 255, 255, 0.62);
     margin-bottom: 0.25rem;
   }
 

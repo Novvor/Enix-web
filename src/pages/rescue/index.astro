@@ -1,5 +1,7 @@
 ---
+import { CheckCircle2, Search, ShieldAlert, Wrench } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import RescueTransformStage from "@/components/creative/RescueTransformStage";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
@@ -20,23 +22,23 @@ const jsonLdNodes = [
 
 const phases = [
   {
-    step: "01",
-    name: "Diagnóstico Forense",
+    icon: "search",
+    name: "Diagnóstico forense",
     detail: "Auditamos repositorio, dependencias, infraestructura, seguridad y puntos de falla críticos sin tocar producción a ciegas."
   },
   {
-    step: "02",
-    name: "Plan de Contención",
-    detail: "Priorizamos qué estabilizar hoy vs qué refactorizar después para proteger operación y presupuesto."
+    icon: "shield",
+    name: "Plan de contención",
+    detail: "Priorizamos qué estabilizar hoy vs. qué refactorizar después para proteger operación y presupuesto."
   },
   {
-    step: "03",
-    name: "Intervención Quirúrgica",
+    icon: "wrench",
+    name: "Intervención quirúrgica",
     detail: "Corregimos fallos críticos, agregamos pruebas en flujos clave, endurecemos seguridad y eliminamos cuellos de botella."
   },
   {
-    step: "04",
-    name: "Validación y Transferencia",
+    icon: "check",
+    name: "Validación y transferencia",
     detail: "Entregamos un sistema documentado, reproducible y medible listo para continuar con tu equipo interno o con ENIX."
   }
 ];
@@ -51,6 +53,7 @@ const phases = [
 >
   <section class="res-hero">
     <div class="lc-container">
+      <PageBreadcrumb items={[{ label: "Inicio", href: "/" }, { label: "Rescate de software" }]} />
       <span class="lc-mono-tag">Software Rescue · Estabilización técnica</span>
       <h1 class="lc-display-h1" style="max-width:17ch;">
         Recuperamos tu software y devolvemos el control.
@@ -60,7 +63,7 @@ const phases = [
         contenemos el riesgo operativo y devolvemos control técnico a tu empresa.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
-        <a href="#rescue-compare" class="lc-btn-vermilion">Ver transformaciones Antes / Después ↓</a>
+        <a href="#rescue-compare" class="lc-btn-vermilion">Ver comparativa Antes y Después →</a>
         <a href="#rescue-form" class="lc-btn-ghost">Solicitar evaluación técnica</a>
       </div>
     </div>
@@ -70,7 +73,7 @@ const phases = [
   <section id="rescue-compare" class="lc-section">
     <div class="lc-container">
       <div style="max-width:720px; margin-bottom:1.85rem;">
-        <span class="lc-mono-tag">ESCENARIOS REALES DE RESCATE</span>
+        <span class="lc-mono-tag">Escenarios reales de rescate</span>
         <h2 class="lc-display-h2">Compara el estado inicial frente a una arquitectura estabilizada</h2>
       </div>
       <RescueTransformStage client:visible />
@@ -86,6 +89,12 @@ const phases = [
       <div class="res-phases-grid">
         {phases.map((p) => (
           <article class="lc-bone-panel">
+            <div style="color:#b92f0e; margin-bottom:0.75rem;" aria-hidden="true">
+              {p.icon === "search" && <Search size={22} />}
+              {p.icon === "shield" && <ShieldAlert size={22} />}
+              {p.icon === "wrench" && <Wrench size={22} />}
+              {p.icon === "check" && <CheckCircle2 size={22} />}
+            </div>
             <h3 style="font-family:var(--font-display); font-size:1.3rem; margin:0 0 0.55rem; color:#131110;">
               {p.name}
             </h3>
@@ -100,7 +109,7 @@ const phases = [
   <section id="rescue-form" class="lc-section">
     <div class="lc-container res-form-split">
       <div>
-        <span class="lc-mono-tag">EVALUACIÓN CONFIDENCIAL</span>
+        <span class="lc-mono-tag">Evaluación confidencial</span>
         <h2 class="lc-display-h2">Cuéntanos qué está fallando hoy</h2>
         <p class="lc-lead">
           Indícanos el stack aproximado (si lo conoces), el impacto en tu operación y si cuentas con acceso al

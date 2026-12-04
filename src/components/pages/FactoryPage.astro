@@ -1,5 +1,7 @@
 ---
+import { Clock, FileCheck2, ShieldCheck } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import EngineeringRoom from "@/components/creative/EngineeringRoom";
 import ExperienceConfigurator3D from "@/components/creative/ExperienceConfigurator3D";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
@@ -212,28 +214,36 @@ const jsonLdNodes = [
 >
   <!-- Editorial Hero -->
   <section class="fac-hero">
-    <div class="lc-container fac-hero-grid">
-      <div>
-        <span class="fac-kicker">{T.eyebrow}</span>
-        <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">{T.h1}</h1>
-        <p class="lc-lead">{T.lead}</p>
-        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
-          <a href="#solicitar-factory" class="lc-btn-vermilion">{T.ctaPrimary}</a>
-          <a href={href("/factory/agentic-systems/")} class="lc-btn-ghost">{T.ctaAgentic}</a>
-          <a href="/rescue/" class="lc-btn-ghost">{T.ctaRescue}</a>
+    <div class="lc-container">
+      <PageBreadcrumb
+        items={[
+          { label: T.crumbHome, href: href("/") },
+          { label: lang === "en" ? "Software & AI" : "Software e IA" }
+        ]}
+      />
+      <div class="fac-hero-grid">
+        <div>
+          <span class="fac-kicker">{T.eyebrow}</span>
+          <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">{T.h1}</h1>
+          <p class="lc-lead">{T.lead}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+            <a href="#solicitar-factory" class="lc-btn-vermilion">{T.ctaPrimary}</a>
+            <a href={href("/factory/agentic-systems/")} class="lc-btn-ghost">{T.ctaAgentic}</a>
+            <a href="/rescue/" class="lc-btn-ghost">{T.ctaRescue}</a>
+          </div>
         </div>
-      </div>
 
-      <figure class="fac-hero-media">
-        <img
-          src="/assets/plates/plate-factory.jpg"
-          alt={T.serviceName}
-          width="1600"
-          height="1067"
-          loading="eager"
-          decoding="async"
-        />
-      </figure>
+        <figure class="fac-hero-media">
+          <img
+            src="/assets/plates/plate-factory.jpg"
+            alt={T.serviceName}
+            width="1600"
+            height="1067"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -313,6 +323,20 @@ const jsonLdNodes = [
         <span class="fac-kicker" style="color:#b92f0e;">{T.formEyebrow}</span>
         <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0.85rem;">{T.formH2}</h2>
         <p style="color:#3e3733; font-size:1.02rem; line-height:1.62; margin:0;">{T.formLead}</p>
+        <ul style="list-style:none; padding:0; margin:1.35rem 0 0; display:grid; gap:0.7rem; color:#2b2522; font-size:0.93rem;">
+          <li style="display:flex; align-items:center; gap:0.6rem;">
+            <Clock size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "Direct engineering reply within 1 business day" : "Respuesta directa de ingeniería en menos de 24 h hábiles"}</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:0.6rem;">
+            <FileCheck2 size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "Option to start with a 2-week Discovery Sprint" : "Opción de partir con un Discovery Sprint de 2 semanas"}</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:0.6rem;">
+            <ShieldCheck size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "Clean, documented code 100% owned by your company" : "Código limpio y documentado 100% propiedad de tu empresa"}</span>
+          </li>
+        </ul>
       </div>
       <div class="lc-bone-panel">
         <LivingInquiryForm

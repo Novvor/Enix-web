@@ -1,5 +1,7 @@
 ---
+import { Bot, Database, ShieldCheck, Users } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import AgenticSimulator from "@/components/creative/AgenticSimulator";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
@@ -131,7 +133,14 @@ const jsonLdNodes = [
 >
   <section class="ag-hero">
     <div class="lc-container">
-      <a href={href("/factory/")} class="lc-mono-tag" style="text-decoration:none;">{T.back}</a>
+      <PageBreadcrumb
+        items={[
+          { label: T.crumbHome, href: href("/") },
+          { label: lang === "en" ? "Software & AI" : "Software e IA", href: href("/factory/") },
+          { label: "Agentic Systems" }
+        ]}
+      />
+      <span class="lc-mono-tag">{lang === "en" ? "Governed AI Agents" : "Agentes de IA supervisados"}</span>
       <h1 class="lc-display-h1" style="max-width:16ch;">
         {lang === "en" ? (
           <>
@@ -169,8 +178,14 @@ const jsonLdNodes = [
       <span class="lc-mono-tag">{T.pilTag}</span>
       <h2 class="lc-display-h2">{T.pilH2}</h2>
       <div class="ag-pillars-grid">
-        {T.pillars.map((item) => (
+        {T.pillars.map((item, idx) => (
           <article class="lc-glass-panel">
+            <div style="color:#f6b88e; margin-bottom:0.75rem;" aria-hidden="true">
+              {idx === 0 && <Bot size={22} />}
+              {idx === 1 && <Database size={22} />}
+              {idx === 2 && <ShieldCheck size={22} />}
+              {idx >= 3 && <Users size={22} />}
+            </div>
             <h3 style="font-family:var(--font-display); font-size:1.3rem; margin:0 0 0.6rem; color:#fff;">{item.title}</h3>
             <p style="color:rgba(255,255,255,0.8); font-size:0.95rem; line-height:1.58;">{item.text}</p>
           </article>

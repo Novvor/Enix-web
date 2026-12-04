@@ -1,5 +1,7 @@
 ---
+import { CheckCircle2, Clock, FileText, Globe, Mail, Sparkles } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import { siteConfig } from "@/content/site";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
@@ -72,45 +74,79 @@ const jsonLdNodes = [
   jsonLdNodes={jsonLdNodes}
 >
   <section class="ct-hero">
-    <div class="lc-container ct-grid">
-      <div>
-        <span class="lc-mono-tag">{T.tag}</span>
-        <h1 class="lc-display-h1">{T.h1}</h1>
-        <p class="lc-lead">{T.lead}</p>
+    <div class="lc-container">
+      <PageBreadcrumb items={[{ label: T.crumbHome, href: href("/") }, { label: T.crumbCurrent }]} />
 
-        <div class="ct-info-stack">
-          <div class="ct-info-card">
-            <span class="lc-mono-tag">{T.emailTag}</span>
-            <a href={`mailto:${siteConfig.contactEmail}`} class="ct-email-link">
-              {siteConfig.contactEmail}
-            </a>
+      <div class="ct-grid">
+        <div>
+          <span class="lc-mono-tag">{lang === "en" ? "Direct contact" : "Contacto directo"}</span>
+          <h1 class="lc-display-h1">{T.h1}</h1>
+          <p class="lc-lead">{T.lead}</p>
+
+          <div class="ct-info-stack">
+            <div class="ct-info-card">
+              <div class="ct-card-head">
+                <Mail size={16} color="#f6b88e" aria-hidden="true" />
+                <span>{lang === "en" ? "Direct email" : "Correo directo"}</span>
+              </div>
+              <a href={`mailto:${siteConfig.contactEmail}`} class="ct-email-link">
+                {siteConfig.contactEmail}
+              </a>
+            </div>
+
+            <div class="ct-info-card">
+              <div class="ct-card-head">
+                <Globe size={16} color="#f6b88e" aria-hidden="true" />
+                <span>{lang === "en" ? "Coverage & availability" : "Cobertura y respuesta"}</span>
+              </div>
+              <p>{T.locText}</p>
+            </div>
+
+            <div class="ct-info-card">
+              <div class="ct-card-head">
+                <Sparkles size={16} color="#f6b88e" aria-hidden="true" />
+                <span>{lang === "en" ? "Prefer guided scoping?" : "¿Prefieres definir tu proyecto paso a paso?"}</span>
+              </div>
+              <p style="margin-bottom:0.85rem;">{T.steveP}</p>
+              <a href="/create-project/" class="lc-btn-ghost">{T.steveCta}</a>
+            </div>
           </div>
 
-          <div class="ct-info-card">
-            <span class="lc-mono-tag">{T.locTag}</span>
-            <p>{T.locText}</p>
-          </div>
-
-          <div class="ct-info-card">
-            <span class="lc-mono-tag">{T.steveTag}</span>
-            <p style="margin-bottom:0.85rem;">{T.steveP}</p>
-            <a href="/create-project/" class="lc-btn-ghost">{T.steveCta}</a>
+          <!-- Helpful Next-Step Expectations -->
+          <div class="ct-steps">
+            <span class="ct-steps-title">
+              {lang === "en" ? "What happens after you write to us:" : "Qué ocurre después de escribirnos:"}
+            </span>
+            <ul>
+              <li>
+                <Clock size={16} color="#f6b88e" aria-hidden="true" />
+                <span>{lang === "en" ? "Direct review by a senior lead within 1 business day." : "Un líder senior revisa tu caso en menos de 24 h hábiles."}</span>
+              </li>
+              <li>
+                <FileText size={16} color="#f6b88e" aria-hidden="true" />
+                <span>{lang === "en" ? "Clear scope options: Sprint vs. custom project, with realistic milestones." : "Te enviamos opciones claras de alcance (Sprint o proyecto) y plazos reales."}</span>
+              </li>
+              <li>
+                <CheckCircle2 size={16} color="#f6b88e" aria-hidden="true" />
+                <span>{lang === "en" ? "Zero obligation or automated sales spam." : "Sin compromiso ni cadenas de correos comerciales automáticos."}</span>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
 
-      <div class="lc-glass-panel">
-        <span class="lc-mono-tag">{T.formTag}</span>
-        <h2 style="font-family:var(--font-display); font-size:1.65rem; margin:0.55rem 0 1.25rem; color:#fff;">
-          {T.formH2}
-        </h2>
-        <LivingInquiryForm
-          client:visible
-          lang={lang}
-          allowTypeSelect={true}
-          inquiryType="project"
-          sourcePage={path}
-        />
+        <div class="lc-glass-panel">
+          <span class="lc-mono-tag">{lang === "en" ? "Inquiry form" : "Formulario de evaluación"}</span>
+          <h2 style="font-family:var(--font-display); font-size:1.65rem; margin:0.55rem 0 1.25rem; color:#fff;">
+            {T.formH2}
+          </h2>
+          <LivingInquiryForm
+            client:visible
+            lang={lang}
+            allowTypeSelect={true}
+            inquiryType="project"
+            sourcePage={path}
+          />
+        </div>
       </div>
     </div>
   </section>
@@ -136,6 +172,41 @@ const jsonLdNodes = [
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: rgba(18, 16, 16, 0.72);
+  }
+  .ct-card-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #f6b88e;
+  }
+  .ct-steps {
+    margin-top: 1.75rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .ct-steps-title {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 0.75rem;
+  }
+  .ct-steps ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+  .ct-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.5;
   }
   .ct-info-card p {
     margin-top: 0.45rem;

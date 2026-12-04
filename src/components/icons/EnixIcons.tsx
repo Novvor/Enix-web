@@ -12,7 +12,16 @@ export type EnixGlyphName =
   | "partners"
   | "rescue"
   | "lab"
-  | "steve";
+  | "steve"
+  | "mining"
+  | "contractors"
+  | "education"
+  | "healthcare"
+  | "commerce"
+  | "services"
+  | "contact"
+  | "studio"
+  | "work";
 
 interface EnixGlyphProps extends SVGProps<SVGSVGElement> {
   name: EnixGlyphName;
@@ -163,6 +172,92 @@ export function EnixGlyph({
         <svg {...common}>
           <path d="M24 8L28.5 19.5L40 24L28.5 28.5L24 40L19.5 28.5L8 24L19.5 19.5L24 8Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
           <circle cx="24" cy="24" r="2.6" fill={accent} />
+        </svg>
+      );
+
+    case "mining":
+      return (
+        <svg {...common}>
+          <path d="M8 38L18 14H30L40 38" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M12.5 28H35.5M15 21H33" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.55" />
+          <path d="M6 38H42" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <circle cx="24" cy="14" r="2.8" fill={accent} />
+        </svg>
+      );
+
+    case "contractors":
+      return (
+        <svg {...common}>
+          <rect x="9" y="12" width="30" height="24" rx="2" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M9 20H39M20 20V36" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.55" />
+          <path d="M26 27L30 31L36 24" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="14.5" cy="16" r="2.2" fill={accent} />
+        </svg>
+      );
+
+    case "education":
+      return (
+        <svg {...common}>
+          <path d="M7 18L24 10L41 18L24 26L7 18Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M13 21.5V31.5C13 34 18 37 24 37C30 37 35 34 35 31.5V21.5" stroke="currentColor" strokeWidth="1.35" strokeOpacity="0.7" strokeLinecap="round" />
+          <path d="M39 19V30" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+          <circle cx="39" cy="31.5" r="2.4" fill={accent} />
+        </svg>
+      );
+
+    case "healthcare":
+      return (
+        <svg {...common}>
+          <rect x="9" y="9" width="30" height="30" rx="6" stroke="currentColor" strokeWidth="1.4" strokeOpacity="0.8" />
+          <path d="M24 16V32M16 24H32" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <circle cx="24" cy="24" r="2.5" fill={accent} />
+        </svg>
+      );
+
+    case "commerce":
+      return (
+        <svg {...common}>
+          <path d="M24 8L39 16V32L24 40L9 32V16L24 8Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M9 16L24 24L39 16M24 24V40" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.55" />
+          <circle cx="24" cy="24" r="2.6" fill={accent} />
+        </svg>
+      );
+
+    case "services":
+      return (
+        <svg {...common}>
+          <circle cx="24" cy="16" r="6" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M11 37C12.5 30 17.5 26 24 26C30.5 26 35.5 30 37 37" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M34 13L39 18L34 23" stroke="currentColor" strokeWidth="1.35" strokeOpacity="0.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="39" cy="18" r="2.4" fill={accent} />
+        </svg>
+      );
+
+    case "contact":
+      return (
+        <svg {...common}>
+          <rect x="7" y="12" width="34" height="24" rx="3" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M8.5 14L24 25.5L39.5 14" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+          <circle cx="24" cy="25.5" r="2.4" fill={accent} />
+        </svg>
+      );
+
+    case "studio":
+      return (
+        <svg {...common}>
+          <path d="M11 37V11H37" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M11 37L36 12" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.55" strokeLinecap="round" />
+          <rect x="21" y="21" width="16" height="16" stroke="currentColor" strokeWidth="1.35" strokeOpacity="0.7" />
+          <circle cx="11" cy="11" r="2.6" fill={accent} />
+        </svg>
+      );
+
+    case "work":
+      return (
+        <svg {...common}>
+          <rect x="8" y="10" width="24" height="20" rx="2" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M16 30V38H40V18H32" stroke="currentColor" strokeWidth="1.35" strokeOpacity="0.65" strokeLinejoin="round" />
+          <circle cx="32" cy="18" r="2.6" fill={accent} />
         </svg>
       );
   }

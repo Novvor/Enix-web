@@ -1,5 +1,6 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import EnixIcon from "@/components/icons/EnixIcon.astro";
 import { processStages } from "@/content/site";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
@@ -43,6 +44,7 @@ const principles = [
 >
   <section class="st-hero">
     <div class="lc-container" style="max-width:860px;">
+      <PageBreadcrumb items={[{ label: "Inicio", href: "/" }, { label: "Studio y Proceso" }]} />
       <span class="st-kicker">ENIX Studio</span>
       <h1 class="lc-display-h1" style="margin:0.5rem 0 1.15rem;">
         Un estudio de diseño, software e IA orientado a resultados reales.

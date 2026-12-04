@@ -1,5 +1,6 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import PartnerModalityExplorer from "@/components/partners/PartnerModalityExplorer";
 import PartnerEcosystemMatrix from "@/components/partners/PartnerEcosystemMatrix";
 import StevePartnerIntake from "@/components/partners/StevePartnerIntake";
@@ -188,10 +189,8 @@ const jsonLdNodes = [
   <section class="pt-cinema-hero">
     <div class="lc-container pt-hero-inner">
       <div class="pt-hero-top">
-        <span class="lc-eyebrow">
-          <span class="lc-eyebrow-dot" aria-hidden="true"></span>
-          {T.eyebrow}
-        </span>
+        <PageBreadcrumb items={[{ label: T.crumbHome, href: href("/") }, { label: "Partners" }]} />
+        <span class="lc-mono-tag">{lang === "en" ? "ENIX Partner Ecosystem" : "Programa ENIX Partners"}</span>
 
         <h1 class="pt-monumental-h1">
           <strong>{T.h1Top}</strong>

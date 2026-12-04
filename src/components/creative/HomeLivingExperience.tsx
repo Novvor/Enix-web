@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LivingShaderBackdrop from "@/components/creative/LivingShaderBackdrop";
+import { EnixGlyph, type EnixGlyphName } from "@/components/icons/EnixIcons";
 import { ENIX_MOOD, EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
 import SteveLiveDrawer from "@/components/assistant/SteveLiveDrawer";
 import {
@@ -741,9 +742,9 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
           <div className="lc-hero-foot">
             <span className="lc-scroll-cue">{t.scrollCue}</span>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-              <a href={href("/industries/")} className="lc-pill-ghost">Industries</a>
-              <a href={href("/factory/")} className="lc-pill-ghost">Factory</a>
-              <a href={href("/growth/")} className="lc-pill-ghost">Growth</a>
+              <a href={href("/industries/")} className="lc-pill-ghost">{lang === "en" ? "Industries" : "Industrias"}</a>
+              <a href={href("/factory/")} className="lc-pill-ghost">{lang === "en" ? "Software & AI" : "Software e IA"}</a>
+              <a href={href("/growth/")} className="lc-pill-ghost">{lang === "en" ? "Growth" : "Crecimiento"}</a>
               <a href={href("/factory/agentic-systems/")} className="lc-pill-ghost">Agentic Systems</a>
             </div>
           </div>
@@ -783,7 +784,24 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
 
                 <div className={`lc-scene-inner ${scene.specs ? "" : "is-single"}`}>
                   <div className="lc-scene-copy">
-                    <span className="lc-plate-code">{scene.code}</span>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: "0.65rem" }}>
+                      <EnixGlyph
+                        name={
+                          (scene.id === "industries"
+                            ? "industries"
+                            : scene.id === "factory"
+                              ? "factory"
+                              : scene.id === "growth"
+                                ? "growth"
+                                : scene.id === "experiences"
+                                  ? "creative"
+                                  : "partners") as EnixGlyphName
+                        }
+                        size={28}
+                        accent="#e8451e"
+                      />
+                      <span className="lc-plate-code">{scene.code}</span>
+                    </div>
                     <h2 className="lc-plate-title">{scene.title}</h2>
                     <p className="lc-plate-copy">{scene.copy}</p>
                     <div className="lc-scene-actions" style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>

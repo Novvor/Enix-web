@@ -1,12 +1,14 @@
 ---
+import { Award, Bot, GraduationCap, UserPlus } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
 
 const jsonLdNodes = [
   buildBreadcrumbSchema([
     { name: "Inicio", path: "/" },
-    { name: "Industries", path: "/industries/" },
+    { name: "Industrias", path: "/industries/" },
     { name: "Educación y OTEC", path: "/industries/education/" }
   ]),
   buildServiceSchema({
@@ -20,23 +22,23 @@ const jsonLdNodes = [
 
 const modules = [
   {
-    num: "01",
-    title: "Admisión y Matrícula sin Fricción",
+    icon: "admission",
+    title: "Admisión y matrícula sin fricción",
     detail: "Catálogos filtrables por modalidad, malla y fecha, con formularios rápidos conectados a seguimiento comercial y campañas."
   },
   {
-    num: "02",
-    title: "Operación Académica y Empresas Cliente",
+    icon: "academic",
+    title: "Operación académica y empresas cliente",
     detail: "Gestión de cohortes, relatores, asistencia verificable, evaluaciones y portales de seguimiento para áreas de RR.HH. / capacitación."
   },
   {
-    num: "03",
-    title: "Certificación y Trazabilidad",
+    icon: "certificate",
+    title: "Certificación y trazabilidad",
     detail: "Emisión estructurada de certificados verificables y reportes consolidados sin semanas armando planillas manuales."
   },
   {
-    num: "04",
-    title: "Orientación con IA Supervisada",
+    icon: "ai",
+    title: "Orientación con IA supervisada",
     detail: "Asistencia sobre programas, requisitos y horarios con base documental aprobada y derivación inmediata a admisión."
   }
 ];
@@ -46,12 +48,22 @@ const modules = [
   title="Educación, OTEC y Capacitación — Plataformas y admisión | ENIX Studio"
   description="Diseño, desarrollo y crecimiento digital para instituciones educativas, academias y OTEC: admisión, portales, gestión de cursos y analítica."
   shaderPalette="none"
+  hideFloatingSteve={true}
   jsonLdNodes={jsonLdNodes}
 >
-  <!-- Distinct High-Contrast Travertine Bone Editorial Hero -->
-  <section class="edu-bone-hero">
+  <!-- Warm Travertine Bone Editorial Hero -->
+  <section class="edu-bone-hero lc-section-bone">
     <div class="lc-container">
-      <a href="/industries/" class="lc-mono-tag" style="color:#b92f0e; text-decoration:none;">← VOLVER A INDUSTRIES</a>
+      <PageBreadcrumb
+        items={[
+          { label: "Inicio", href: "/" },
+          { label: "Industrias", href: "/industries/" },
+          { label: "Educación y OTEC" }
+        ]}
+      />
+
+      <span class="lc-mono-tag">Educación, academias y OTEC</span>
+
       <h1 class="lc-display-h1" style="color:#131110; max-width:17ch;">
         Admisión moderna, operación ordenada y portales a la altura de tu enseñanza.
       </h1>
@@ -61,24 +73,28 @@ const modules = [
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
         <a href="#consulta-educacion" class="lc-btn-dark-on-bone">Evaluar plataforma educativa →</a>
-        <a href="/growth/" class="lc-btn-vermilion">Ver sistema de admisión y Growth</a>
+        <a href="/growth/" class="lc-btn-vermilion">Ver admisión y Growth</a>
       </div>
     </div>
   </section>
 
-  <!-- Obsidian Modules Grid -->
+  <!-- Obsidian Modules Grid with Icons -->
   <section class="lc-section">
     <div class="lc-container">
-      <span class="lc-mono-tag">ARQUITECTURA PARA EDUCACIÓN Y CAPACITACIÓN</span>
+      <span class="lc-mono-tag">Arquitectura para educación y capacitación</span>
       <h2 class="lc-display-h2">Cuatro pilares que conectan captación con operación académica</h2>
 
       <div class="edu-modules-grid">
         {modules.map((mod) => (
-          <article class="lc-glass-panel">
-            <h3 style="font-family:var(--font-display); font-size:1.35rem; margin:0 0 0.65rem; color:#fff;">
-              {mod.title}
-            </h3>
-            <p style="color:rgba(255,255,255,0.8); line-height:1.58; font-size:0.96rem;">{mod.detail}</p>
+          <article class="edu-mod-card">
+            <span class="edu-mod-icon" aria-hidden="true">
+              {mod.icon === "admission" && <UserPlus size={22} />}
+              {mod.icon === "academic" && <GraduationCap size={22} />}
+              {mod.icon === "certificate" && <Award size={22} />}
+              {mod.icon === "ai" && <Bot size={22} />}
+            </span>
+            <h3>{mod.title}</h3>
+            <p>{mod.detail}</p>
           </article>
         ))}
       </div>
@@ -89,7 +105,7 @@ const modules = [
   <section id="consulta-educacion" class="lc-section lc-section-bone">
     <div class="lc-container edu-form-split">
       <div>
-        <span class="lc-mono-tag">SIGUIENTE PASO</span>
+        <span class="lc-mono-tag">Siguiente paso</span>
         <h2 class="lc-display-h2" style="color:#131110;">Conversemos sobre tus programas y operación</h2>
         <p style="color:#3f3935; font-size:1.02rem; line-height:1.6;">
           Ya sea que necesites mejorar la captación de alumnos, modernizar un portal antiguo o conectar inscripciones
@@ -114,13 +130,39 @@ const modules = [
   .edu-bone-hero {
     background: #f5f1ea;
     color: #131110;
-    padding: clamp(3.25rem, 7.5vh, 5.5rem) 0 clamp(3rem, 6vh, 4.75rem);
+    border-top: none;
+    padding: clamp(2.5rem, 6vh, 4.75rem) 0 clamp(3rem, 6vh, 4.5rem);
   }
   .edu-modules-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 1.25rem;
     margin-top: 2rem;
+  }
+  .edu-mod-card {
+    padding: 1.5rem 1.55rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #141211;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .edu-mod-icon {
+    color: #f6b88e;
+    display: inline-flex;
+  }
+  .edu-mod-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    margin: 0;
+    color: #ffffff;
+  }
+  .edu-mod-card p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.58;
+    font-size: 0.95rem;
   }
   .edu-form-split {
     display: grid;

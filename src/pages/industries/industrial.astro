@@ -1,12 +1,14 @@
 ---
+import { AlertCircle, CheckCircle2, ShieldCheck, WifiOff, Layers, Wrench } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
 
 const jsonLdNodes = [
   buildBreadcrumbSchema([
     { name: "Inicio", path: "/" },
-    { name: "Industries", path: "/industries/" },
+    { name: "Industrias", path: "/industries/" },
     { name: "Minería e Industria", path: "/industries/industrial/" }
   ]),
   buildServiceSchema({
@@ -20,19 +22,39 @@ const jsonLdNodes = [
 
 const painMatrix = [
   {
-    code: "OP-01",
     before: "Partes diarios y checklists en papel, fotos sueltas en WhatsApp y transcripción manual a fin de mes.",
     after: "Captura estructurada offline-first desde terreno con evidencia fotográfica, firma digital y sincronización automática."
   },
   {
-    code: "OP-02",
     before: "Órdenes de mantenimiento y estados de pago que demoran semanas en cuadrarse entre faena y administración.",
     after: "Flujo único con aprobación por roles, trazabilidad de materiales y exportación lista para facturación o ERP."
   },
   {
-    code: "OP-03",
     before: "Sistemas legacy cerrados que impiden ver indicadores en tiempo real sin exportar Excel cada mañana.",
     after: "Capa de integración idempotente y tablero operativo consolidado sin interrumpir tus sistemas centrales."
+  }
+];
+
+const criteria = [
+  {
+    icon: "offline",
+    title: "Offline real en terreno",
+    text: "Almacenamiento local seguro y sincronización con resolución de conflictos apenas vuelve la señal."
+  },
+  {
+    icon: "layers",
+    title: "Integración gradual con tu ERP",
+    text: "Nos conectamos a tu sistema vigente sin obligarte a detener operaciones ni reemplazar todo de golpe."
+  },
+  {
+    icon: "shield",
+    title: "Roles y trazabilidad auditable",
+    text: "Cada aprobación, cambio de estado y cierre queda registrado con fecha, evidencia y responsable."
+  },
+  {
+    icon: "wrench",
+    title: "Rescate de software existente",
+    text: "Si ya tienes una herramienta a medio terminar, evaluamos si conviene estabilizarla antes de rehacerla."
   }
 ];
 ---
@@ -41,13 +63,22 @@ const painMatrix = [
   title="Minería, Industria y Contratistas — Software de operaciones | ENIX Studio"
   description="Sistemas offline-first, gestión de órdenes en terreno, trazabilidad operativa e integraciones ERP para empresas industriales y contratistas."
   shaderPalette="none"
-  shaderOpacity={0.38}
+  hideFloatingSteve={true}
   jsonLdNodes={jsonLdNodes}
 >
   <section class="ind-sub-hero">
     <div class="lc-container">
-      <a href="/industries/" class="lc-mono-tag" style="text-decoration:none;">← VOLVER A INDUSTRIES</a>
-      <h1 class="lc-display-h1" style="max-width:16ch;">
+      <PageBreadcrumb
+        items={[
+          { label: "Inicio", href: "/" },
+          { label: "Industrias", href: "/industries/" },
+          { label: "Minería e Industria" }
+        ]}
+      />
+
+      <span class="lc-mono-tag">Minería, industria y contratistas</span>
+
+      <h1 class="lc-display-h1" style="max-width:17ch;">
         Operaciones en terreno con control real y cero dependencia de planillas.
       </h1>
       <p class="lc-lead">
@@ -56,26 +87,32 @@ const painMatrix = [
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
         <a href="#evaluacion-industrial" class="lc-btn-vermilion">Evaluar proyecto industrial →</a>
-        <a href="/lab/#demos" class="lc-btn-ghost">Probar simulación de gestión de órdenes</a>
+        <a href="/lab/#demos" class="lc-btn-ghost">Probar simulación de órdenes</a>
       </div>
     </div>
   </section>
 
-  <!-- Architectural Pain -> Solution Grid -->
-  <section class="lc-section">
+  <!-- Clean Warm Bone Before -> After Transformation Grid -->
+  <section class="lc-section lc-section-bone">
     <div class="lc-container">
-      <span class="lc-mono-tag">TRANSFORMACIÓN OPERATIVA</span>
-      <h2 class="lc-display-h2">De fricción en terreno a arquitectura auditable</h2>
+      <span class="lc-mono-tag">Transformación operativa</span>
+      <h2 class="lc-display-h2" style="color:#131110;">De fricción en terreno a operación auditable</h2>
 
       <div style="display:grid; gap:1rem; margin-top:2rem;">
         {painMatrix.map((row) => (
           <div class="ind-matrix-row">
             <div class="ind-matrix-before">
-              <span class="lc-mono-tag" style="color:#ff9b7d;">SITUACIÓN HABITUAL</span>
+              <div class="ind-matrix-label is-before">
+                <AlertCircle size={16} aria-hidden="true" />
+                <span>Situación habitual</span>
+              </div>
               <p>{row.before}</p>
             </div>
             <div class="ind-matrix-after">
-              <span class="lc-mono-tag" style="color:#6ee7b7;">ARQUITECTURA ENIX</span>
+              <div class="ind-matrix-label is-after">
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>Con arquitectura ENIX</span>
+              </div>
               <p>{row.after}</p>
             </div>
           </div>
@@ -88,18 +125,34 @@ const painMatrix = [
   <section id="evaluacion-industrial" class="lc-section">
     <div class="lc-container ind-form-split">
       <div>
-        <span class="lc-mono-tag">CRITERIOS DE INGENIERÍA</span>
+        <span class="lc-mono-tag">Criterios de ingeniería</span>
         <h2 class="lc-display-h2">Cómo abordamos sistemas críticos</h2>
+
         <ul class="ind-checklist">
-          <li><strong>Offline real:</strong> almacenamiento local seguro y sincronización con resolución de conflictos.</li>
-          <li><strong>Integración gradual:</strong> nos conectamos a tu ERP o sistema vigente sin obligarte a reemplazar todo de golpe.</li>
-          <li><strong>Roles y trazabilidad:</strong> cada aprobación, cambio de estado y cierre queda registrado con fecha y responsable.</li>
-          <li><strong>Rescate de sistemas existentes:</strong> si ya tienes una herramienta a medio terminar, revisamos si conviene <a href="/rescue/" style="color:#f6bf9a; text-decoration:underline;">estabilizarla con Software Rescue</a>.</li>
+          {criteria.map((c) => (
+            <li>
+              <span class="ind-crit-icon" aria-hidden="true">
+                {c.icon === "offline" && <WifiOff size={18} />}
+                {c.icon === "layers" && <Layers size={18} />}
+                {c.icon === "shield" && <ShieldCheck size={18} />}
+                {c.icon === "wrench" && <Wrench size={18} />}
+              </span>
+              <div>
+                <strong>{c.title}:</strong> {c.text}
+                {c.icon === "wrench" && (
+                  <>
+                    {" "}
+                    <a href="/rescue/" style="color:#f6bf9a; text-decoration:underline;">Ver Rescate de Software</a>.
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
 
       <div class="lc-glass-panel">
-        <span class="lc-mono-tag">EVALUACIÓN TÉCNICA DIRECTA</span>
+        <span class="lc-mono-tag">Evaluación técnica directa</span>
         <h3 style="font-family:var(--font-display); font-size:1.5rem; margin:0.55rem 0 1rem; color:#fff;">
           Cuéntanos tu operación
         </h3>
@@ -116,32 +169,47 @@ const painMatrix = [
 
 <style>
   .ind-sub-hero {
-    padding: clamp(3rem, 7vh, 5.25rem) 0 clamp(2.5rem, 5vh, 4rem);
+    padding: clamp(2.5rem, 6vh, 4.75rem) 0 clamp(2.5rem, 5vh, 4rem);
   }
   .ind-matrix-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(19, 17, 16, 0.12);
+    background: #ffffff;
   }
   .ind-matrix-before,
   .ind-matrix-after {
-    padding: 1.5rem;
-    border-radius: 14px;
+    padding: 1.45rem 1.6rem;
   }
   .ind-matrix-before {
-    background: rgba(54, 18, 12, 0.36);
-    border: 1px solid rgba(232, 69, 30, 0.32);
+    background: #faf6f2;
+    border-right: 1px solid rgba(19, 17, 16, 0.1);
   }
   .ind-matrix-after {
-    background: rgba(16, 40, 32, 0.36);
-    border: 1px solid rgba(110, 231, 183, 0.3);
+    background: #ffffff;
+  }
+  .ind-matrix-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.55rem;
+  }
+  .ind-matrix-label.is-before {
+    color: #9e3a20;
+  }
+  .ind-matrix-label.is-after {
+    color: #166534;
   }
   .ind-matrix-before p,
   .ind-matrix-after p {
-    margin-top: 0.65rem;
-    font-size: 0.98rem;
-    line-height: 1.58;
-    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+    color: #2f2926;
+    line-height: 1.6;
+    font-size: 0.96rem;
   }
   .ind-form-split {
     display: grid;
@@ -152,18 +220,31 @@ const painMatrix = [
   .ind-checklist {
     list-style: none;
     padding: 0;
-    margin: 1.35rem 0 0;
+    margin: 1.5rem 0 0;
     display: grid;
-    gap: 0.95rem;
-    color: rgba(255, 255, 255, 0.85);
+    gap: 1.1rem;
+  }
+  .ind-checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    color: rgba(255, 255, 255, 0.84);
     line-height: 1.58;
+    font-size: 0.96rem;
   }
-  .ind-checklist strong {
-    color: #ffffff;
+  .ind-crit-icon {
+    color: #f6b88e;
+    margin-top: 0.16rem;
+    flex-shrink: 0;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 820px) {
+    .ind-matrix-row,
     .ind-form-split {
       grid-template-columns: 1fr;
+    }
+    .ind-matrix-before {
+      border-right: none;
+      border-bottom: 1px solid rgba(19, 17, 16, 0.1);
     }
   }
 </style>

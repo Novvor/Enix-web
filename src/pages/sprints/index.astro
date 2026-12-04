@@ -1,5 +1,6 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import SprintsEditorialExperience from "@/components/sprints/SprintsEditorialExperience";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
@@ -28,10 +29,8 @@ const jsonLdNodes = [
 >
   <section class="sp-cinema-hero">
     <div class="lc-container sp-hero-inner">
-      <span class="lc-eyebrow">
-        <span class="lc-eyebrow-dot" aria-hidden="true"></span>
-        ENIX Sprints
-      </span>
+      <PageBreadcrumb items={[{ label: "Inicio", href: "/" }, { label: "Sprints" }]} />
+      <span class="lc-mono-tag">ENIX Sprints</span>
       <h1 class="sp-monumental-h1">
         <strong>Grandes avances.</strong>
         <em>Pequeños compromisos.</em>

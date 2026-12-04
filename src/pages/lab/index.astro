@@ -1,5 +1,6 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import InteractiveDemos from "@/components/marketing/InteractiveDemos";
 import EnixIcon from "@/components/icons/EnixIcon.astro";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
@@ -51,6 +52,7 @@ const interactiveHighlights = [
 >
   <section class="lab-hero">
     <div class="lc-container" style="max-width:860px;">
+      <PageBreadcrumb items={[{ label: "Inicio", href: "/" }, { label: "Lab y Demos" }]} />
       <span class="lab-kicker">ENIX Lab &amp; Demos</span>
       <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">
         Demostraciones reales funcionando en el navegador.
@@ -63,8 +65,8 @@ const interactiveHighlights = [
   </section>
 
   <!-- Consolidated Live Operational Demos (absorbed from /demos/*) -->
-  <section id="demos-interactivas" class="lc-section lc-section-bone">
-    <div class="lc-container">
+  <section id="demos" class="lc-section lc-section-bone" style="scroll-margin-top:84px;">
+    <div class="lc-container" id="demos-interactivas">
       <div id="bookings" style="scroll-margin-top:90px;"></div>
       <div id="order-management" style="scroll-margin-top:90px;"></div>
       <div id="automation" style="scroll-margin-top:90px;"></div>

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from "react";
-import { MessageSquare } from "lucide-react";
+import { EnixGlyph } from "@/components/icons/EnixIcons";
 
 const LazySteveLiveDrawer = lazy(() => import("./SteveLiveDrawer"));
 
@@ -58,8 +58,8 @@ export default function SteveLauncher({ pageId, lang = "es" }: Props) {
           letterSpacing: "-0.01em"
         }}
       >
-        <MessageSquare size={16} strokeWidth={1.8} style={{ color: "#E8451E" }} />
-        <span>{lang === "en" ? "Talk to Steve" : "Hablar con Steve"}</span>
+        <EnixGlyph name="steve" size={18} accent="#E8451E" />
+        <span>{lang === "en" ? "Need help? Ask Steve" : "¿Te ayudamos? · Steve"}</span>
       </button>
     </div>
   );

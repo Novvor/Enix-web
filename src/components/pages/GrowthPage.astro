@@ -1,5 +1,7 @@
 ---
+import { CheckCircle2, Database, Gauge, MousePointerClick, Search } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import GrowthEngineSimulator from "@/components/creative/GrowthEngineSimulator";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
 import EnixIcon from "@/components/icons/EnixIcon.astro";
@@ -172,27 +174,35 @@ const jsonLdNodes = [
   jsonLdNodes={jsonLdNodes}
 >
   <section class="gr-hero">
-    <div class="lc-container gr-hero-grid">
-      <div>
-        <span class="gr-kicker">{T.eyebrow}</span>
-        <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">{T.h1}</h1>
-        <p class="lc-lead">{T.lead}</p>
-        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
-          <a href="#diagnostico" class="lc-btn-vermilion">{T.ctaPrimary}</a>
-          <a href="/sprints/#growth" class="lc-btn-ghost">{T.ctaSprint}</a>
+    <div class="lc-container">
+      <PageBreadcrumb
+        items={[
+          { label: T.crumbHome, href: href("/") },
+          { label: lang === "en" ? "Growth" : "Crecimiento" }
+        ]}
+      />
+      <div class="gr-hero-grid">
+        <div>
+          <span class="gr-kicker">{T.eyebrow}</span>
+          <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">{T.h1}</h1>
+          <p class="lc-lead">{T.lead}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+            <a href="#diagnostico" class="lc-btn-vermilion">{T.ctaPrimary}</a>
+            <a href="/sprints/#growth" class="lc-btn-ghost">{T.ctaSprint}</a>
+          </div>
         </div>
-      </div>
 
-      <figure class="gr-hero-media">
-        <img
-          src="/assets/plates/plate-growth.jpg"
-          alt={T.serviceName}
-          width="1600"
-          height="1067"
-          loading="eager"
-          decoding="async"
-        />
-      </figure>
+        <figure class="gr-hero-media">
+          <img
+            src="/assets/plates/plate-growth.jpg"
+            alt={T.serviceName}
+            width="1600"
+            height="1067"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -237,6 +247,28 @@ const jsonLdNodes = [
         <span class="gr-kicker" style="color:#b92f0e;">{T.diagEyebrow}</span>
         <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0.85rem;">{T.diagH2}</h2>
         <p style="color:#3e3733; font-size:1.02rem; line-height:1.62; margin:0;">{T.diagLead}</p>
+        <ul style="list-style:none; padding:0; margin:1.35rem 0 0; display:grid; gap:0.75rem; color:#2b2522; font-size:0.93rem;">
+          <li style="display:flex; align-items:center; gap:0.65rem;">
+            <Gauge size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "Mobile speed & Core Web Vitals review" : "Revisión real de velocidad móvil y Core Web Vitals"}</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:0.65rem;">
+            <Search size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "Technical & local SEO indexing audit" : "Auditoría de indexación, SEO técnico y SEO local"}</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:0.65rem;">
+            <MousePointerClick size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "Landing page friction & conversion quick wins" : "Fricciones de conversión y mejoras rápidas en landing pages"}</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:0.65rem;">
+            <Database size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "CRM attribution & lead follow-up automation" : "Atribución en CRM y automatización del seguimiento comercial"}</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:0.65rem;">
+            <CheckCircle2 size={17} color="#b92f0e" aria-hidden="true" />
+            <span>{lang === "en" ? "Prioritized action roadmap with zero obligation" : "Hoja de ruta priorizada sin compromiso"}</span>
+          </li>
+        </ul>
       </div>
       <div class="lc-bone-panel">
         <LivingInquiryForm

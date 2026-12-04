@@ -1,5 +1,6 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
 
 const jsonLdNodes = [
@@ -66,7 +67,8 @@ const entries = [
 >
   <section class="wk-hero">
     <div class="lc-container">
-      <span class="lc-mono-tag">ENIX WORK · ARCHIVO EDITORIAL VERIFICABLE</span>
+      <PageBreadcrumb items={[{ label: "Inicio", href: "/" }, { label: "Work" }]} />
+      <span class="lc-mono-tag">Archivo de capacidades</span>
       <h1 class="lc-display-h1" style="max-width:18ch;">
         Capacidades demostrables en software, IA y web.
       </h1>
