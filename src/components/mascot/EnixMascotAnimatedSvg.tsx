@@ -1,6 +1,20 @@
 import { useId } from "react";
-import type { ENIXMood } from "./ENIXMascot";
 import "./EnixMascotAnimatedSvg.css";
+
+export const ENIX_MOOD = {
+  idle: 0,
+  welcome: 1,
+  greeting: 1,
+  thinking: 2,
+  attentive: 2,
+  talking: 2,
+  ready: 3,
+  success: 3,
+  celebrate: 3,
+  error: 4
+} as const;
+
+export type ENIXMood = (typeof ENIX_MOOD)[keyof typeof ENIX_MOOD];
 
 interface EnixMascotAnimatedSvgProps {
   mood?: ENIXMood;

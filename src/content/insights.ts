@@ -83,7 +83,7 @@ export const insightArticles: InsightArticle[] = [
       }
     ],
     relatedLinks: [
-      { label: "Probar configurador 3D en Experiences", href: "/experiences/" },
+      { label: "Probar configurador 3D en Factory", href: "/factory/#experiencias" },
       { label: "Ver Creative Dev Sprint", href: "/sprints/#creative" }
     ]
   },

@@ -1,130 +1,35 @@
 import type { APIRoute } from "astro";
 import { briefToPlainText } from "@/lib/project/export";
 import { computeBriefReadiness, type ProjectBrief } from "@/lib/project/schema";
-import { getRedisClient } from "@/lib/redis";
 import { siteConfig } from "@/content/site";
+import {
+  checkRateLimit,
+  escapeHtml,
+  getClientIp,
+  getIdempotentRef,
+  isAllowedOrigin,
+  isValidEmail,
+  jsonResponse,
+  persistLeadRecord,
+  sanitizeAttribution,
+  sanitizeText,
+  saveIdempotentRef
+} from "@/lib/server/lead-utils";
 
 export const prerender = false;
 
 const RESEND_API_URL = "https://api.resend.com/emails";
-const idempotencyCache = new Map<string, { referenceId: string; createdAt: number }>();
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-
-const ALLOWED_ORIGINS = [
-  "https://www.enix.studio",
-  "https://enix.studio",
-  "http://localhost:4321",
-  "http://localhost:4322",
-  "http://localhost:4324",
-  "http://localhost:4325",
-  "http://127.0.0.1:4322",
-  "http://127.0.0.1:4325"
-];
-
-function isAllowedOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  if (ALLOWED_ORIGINS.includes(origin)) return true;
-  if (/^https:\/\/enix-[a-z0-9-]+-danifronters-projects\.vercel\.app$/.test(origin)) {
-    return true;
-  }
-  return false;
-}
-
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "x-robots-tag": "noindex, nofollow"
-    }
-  });
-}
-
-function sanitize(value: unknown, maxLen = 500): string {
-  return String(value ?? "")
-    .replace(/[<>]/g, "")
-    .trim()
-    .slice(0, maxLen);
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-}
-
-async function checkSubmitRateLimit(ip: string): Promise<boolean> {
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      const key = `enix:submit:rate:${ip}`;
-      const count = await redis.incr(key);
-      if (count === 1) await redis.expire(key, 60);
-      return count > 5;
-    } catch {
-      // Fall through to local memory guard if Redis temporarily fails
-    }
-  }
-  const now = Date.now();
-  const record = rateLimitMap.get(ip);
-  if (!record || now > record.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + 60_000 });
-    return false;
-  }
-  record.count += 1;
-  return record.count > 5;
-}
-
-async function getIdempotentReference(key: string): Promise<string | null> {
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      const val = await redis.get<string>(`enix:submit:idem:${key}`);
-      if (typeof val === "string" && val) return val;
-    } catch {
-      // fall through
-    }
-  }
-  const existing = idempotencyCache.get(key);
-  if (existing && Date.now() - existing.createdAt < 30 * 60_000) {
-    return existing.referenceId;
-  }
-  return null;
-}
-
-async function saveIdempotentReference(key: string, referenceId: string): Promise<void> {
-  idempotencyCache.set(key, { referenceId, createdAt: Date.now() });
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      await redis.set(`enix:submit:idem:${key}`, referenceId, { ex: 1800 });
-    } catch {
-      // non-fatal
-    }
-  }
-}
 
 export const POST: APIRoute = async ({ request }) => {
   try {
     if (!isAllowedOrigin(request)) {
-      return json({ ok: false, code: "forbidden_origin", message: "Origen no autorizado." }, 403);
+      return jsonResponse({ ok: false, code: "forbidden_origin", message: "Origen no autorizado." }, 403);
     }
 
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      "local";
+    const ip = getClientIp(request);
 
-    if (await checkSubmitRateLimit(ip)) {
-      return json(
+    if (await checkRateLimit("submit", ip, 5)) {
+      return jsonResponse(
         {
           ok: false,
           code: "rate_limited",
@@ -145,43 +50,45 @@ export const POST: APIRoute = async ({ request }) => {
       idempotencyKey?: string;
       quickContact?: boolean;
       sourcePage?: string;
+      attribution?: Record<string, unknown>;
       brief?: ProjectBrief;
       conversationExcerpt?: Array<{ role?: string; text?: string }>;
       contact?: { name?: string; email?: string; company?: string; role?: string; phone?: string };
     } | null;
 
     if (!body) {
-      return json({ ok: false, code: "invalid_payload", message: "Datos inválidos." }, 400);
+      return jsonResponse({ ok: false, code: "invalid_payload", message: "Datos inválidos." }, 400);
     }
 
-    if (sanitize(body.honeypot, 100)) {
-      return json({ ok: false, code: "spam_detected", message: "No pudimos procesar la solicitud." }, 400);
+    if (sanitizeText(body.honeypot, 100)) {
+      return jsonResponse({ ok: false, code: "spam_detected", message: "No pudimos procesar la solicitud." }, 400);
     }
 
     const isQuickContact = Boolean(body.quickContact);
-    const rawName = sanitize(body.name ?? body.contact?.name, 140);
+    const rawName = sanitizeText(body.name ?? body.contact?.name, 140);
     const name = rawName || (isQuickContact ? "Visitante web" : "");
-    const email = sanitize(body.email ?? body.contact?.email, 180);
-    const company = sanitize(body.company ?? body.contact?.company, 140);
-    const role = sanitize(body.role ?? body.contact?.role, 120);
-    const phone = sanitize(body.phone ?? body.contact?.phone, 60);
-    const notes = sanitize(body.notes, 2000);
-    const sourcePage = sanitize(body.sourcePage, 120);
-    const idempotencyKey = sanitize(body.idempotencyKey, 80);
+    const email = sanitizeText(body.email ?? body.contact?.email, 180);
+    const company = sanitizeText(body.company ?? body.contact?.company, 140);
+    const role = sanitizeText(body.role ?? body.contact?.role, 120);
+    const phone = sanitizeText(body.phone ?? body.contact?.phone, 60);
+    const notes = sanitizeText(body.notes, 2000);
+    const sourcePage = sanitizeText(body.sourcePage, 120);
+    const idempotencyKey = sanitizeText(body.idempotencyKey, 80);
+    const attribution = sanitizeAttribution(body.attribution);
 
     if (!isQuickContact && (!name || name.length < 2)) {
-      return json({ ok: false, code: "invalid_name", message: "Ingresa tu nombre." }, 400);
+      return jsonResponse({ ok: false, code: "invalid_name", message: "Ingresa tu nombre." }, 400);
     }
 
     if (!email || !isValidEmail(email)) {
-      return json({ ok: false, code: "invalid_email", message: "Ingresa un correo electrónico válido." }, 400);
+      return jsonResponse({ ok: false, code: "invalid_email", message: "Ingresa un correo electrónico válido." }, 400);
     }
 
     // Distributed idempotency protection: prevent duplicate sends on double-click or retry
     if (idempotencyKey) {
-      const existingRef = await getIdempotentReference(idempotencyKey);
+      const existingRef = await getIdempotentRef("submit", idempotencyKey);
       if (existingRef) {
-        return json({
+        return jsonResponse({
           ok: true,
           deduplicated: true,
           referenceId: existingRef,
@@ -202,7 +109,7 @@ export const POST: APIRoute = async ({ request }) => {
     ).trim();
 
     if (!resendApiKey) {
-      return json(
+      return jsonResponse(
         {
           ok: false,
           code: "missing_mail_config",
@@ -225,7 +132,7 @@ export const POST: APIRoute = async ({ request }) => {
           .slice(-10)
           .map((item) => {
             const who = item?.role === "Steve" || item?.role === "assistant" ? "Steve" : "Visitante";
-            const txt = sanitize(item?.text, 400);
+            const txt = sanitizeText(item?.text, 400);
             return txt ? `[${who}]: ${txt}` : "";
           })
           .filter(Boolean)
@@ -238,6 +145,14 @@ export const POST: APIRoute = async ({ request }) => {
       `${baseSummary}${pendingSection}${conversationSection}`.trim() ||
       "Solicitud rápida desde el chat (sin ficha ampliada aún).";
 
+    const attributionSummary = [
+      attribution.utm_source ? `utm_source=${attribution.utm_source}` : "",
+      attribution.utm_medium ? `utm_medium=${attribution.utm_medium}` : "",
+      attribution.utm_campaign ? `utm_campaign=${attribution.utm_campaign}` : ""
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
     const internalHtml = `
       <div style="font-family:Inter,Arial,sans-serif;background:#FAF8F6;padding:24px;color:#301B3C;">
         <div style="max-width:640px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(48,27,60,0.12);border-radius:16px;padding:28px;">
@@ -245,6 +160,7 @@ export const POST: APIRoute = async ({ request }) => {
           <h1 style="font-size:22px;margin:0 0 16px;">${isQuickContact ? "Solicitud de contacto rápido" : "Nueva ficha de proyecto"} — ${escapeHtml(name)}</h1>
           <p style="margin:4px 0;"><strong>Correo:</strong> ${escapeHtml(email)}</p>
           ${sourcePage ? `<p style="margin:4px 0;"><strong>Página de origen:</strong> ${escapeHtml(sourcePage)}</p>` : ""}
+          ${attributionSummary ? `<p style="margin:4px 0;"><strong>Atribución:</strong> ${escapeHtml(attributionSummary)}</p>` : ""}
           ${company ? `<p style="margin:4px 0;"><strong>Empresa:</strong> ${escapeHtml(company)}</p>` : ""}
           ${role ? `<p style="margin:4px 0;"><strong>Cargo:</strong> ${escapeHtml(role)}</p>` : ""}
           ${phone ? `<p style="margin:4px 0;"><strong>Teléfono:</strong> ${escapeHtml(phone)}</p>` : ""}
@@ -270,7 +186,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     if (!resendRes.ok) {
-      return json(
+      return jsonResponse(
         {
           ok: false,
           code: "provider_error",
@@ -284,8 +200,16 @@ export const POST: APIRoute = async ({ request }) => {
     const providerMessageId = typeof resendData?.id === "string" ? resendData.id : null;
 
     if (idempotencyKey) {
-      await saveIdempotentReference(idempotencyKey, referenceId);
+      await saveIdempotentRef("submit", idempotencyKey, referenceId);
     }
+
+    // Best-effort durable lead backup in Redis (90 days) when configured
+    await persistLeadRecord("lead:project", referenceId, {
+      sourcePage: sourcePage || "/",
+      company,
+      attribution,
+      isQuickContact
+    });
 
     // Non-blocking visitor confirmation receipt when sending from a verified domain
     let confirmationSent = false;
@@ -325,7 +249,7 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    return json({
+    return jsonResponse({
       ok: true,
       referenceId,
       deliveryStatus: "accepted_by_mail_provider",
@@ -336,7 +260,7 @@ export const POST: APIRoute = async ({ request }) => {
         : `Tu solicitud fue recibida para el equipo de ENIX Studio (referencia ${referenceId}). Conserva este código o descarga tu ficha como respaldo.`
     });
   } catch {
-    return json(
+    return jsonResponse(
       {
         ok: false,
         code: "server_error",

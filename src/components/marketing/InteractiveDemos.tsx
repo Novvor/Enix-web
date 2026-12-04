@@ -219,7 +219,7 @@ export default function InteractiveDemos({ activeSlug, compact = false, darkSurf
             </button>
             {compact && (
               <a
-                href={`/demos/${currentMeta.slug}/`}
+                href="/lab/#demos"
                 className={`btn ${darkSurface ? "btn-ghost-dark" : "btn-secondary"}`}
               >
                 Abrir vista completa

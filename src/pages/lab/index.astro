@@ -1,50 +1,100 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
-import LabWorkbench from "@/components/creative/LabWorkbench";
+import InteractiveDemos from "@/components/marketing/InteractiveDemos";
+import EnixIcon from "@/components/icons/EnixIcon.astro";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
 
 const jsonLdNodes = [
   buildBreadcrumbSchema([
     { name: "Inicio", path: "/" },
-    { name: "Lab", path: "/lab/" }
+    { name: "Lab & Demos", path: "/lab/" }
   ])
+];
+
+const interactiveHighlights = [
+  {
+    glyph: "ai" as const,
+    title: "Simulador Agentic AI",
+    desc: "Orquestación de 10 pasos con consulta de conocimiento verificado (RAG), control de permisos y aprobación humana.",
+    href: "/factory/agentic-systems/#simulador-agentic",
+    cta: "Probar simulador IA →"
+  },
+  {
+    glyph: "creative" as const,
+    title: "Configurador 3D en tiempo real",
+    desc: "Demostrador WebGL con materiales PBR, iluminación de estudio y control paramétrico integrado en Factory.",
+    href: "/factory/#experiencias",
+    cta: "Abrir configurador 3D →"
+  },
+  {
+    glyph: "growth" as const,
+    title: "Simulador de embudo Growth",
+    desc: "Modelo interactivo de impacto combinando velocidad web, conversión y calificación comercial.",
+    href: "/growth/",
+    cta: "Probar simulador Growth →"
+  },
+  {
+    glyph: "rescue" as const,
+    title: "Comparador Software Rescue",
+    desc: "Análisis antes/después de sistemas estabilizados con pruebas, monitoreo y deuda técnica controlada.",
+    href: "/rescue/#rescue-compare",
+    cta: "Ver comparador →"
+  }
 ];
 ---
 
 <ExperienceLayout
-  title="ENIX Lab — Experimentos interactivos, WebGL y Agentic AI | ENIX Studio"
-  description="Laboratorio público de ENIX Studio: prototipos reales de Creative Dev, configuradores 3D, simulación agentic AI y demostradores operativos."
-  shaderPalette="mineral"
-  shaderOpacity={0.34}
+  title="Lab & Demos — Demostradores interactivos y prototipos en vivo | ENIX Studio"
+  description="Prueba en vivo las demostraciones operativas de ENIX Studio: reservas, gestión de pedidos, automatización B2B, Agentic AI y configuradores 3D."
+  shaderPalette="none"
   jsonLdNodes={jsonLdNodes}
 >
   <section class="lab-hero">
-    <div class="lc-container">
-      <span class="lc-mono-tag">ENIX LAB · R&amp;D INTERACTIVO</span>
-      <h1 class="lc-display-h1" style="max-width:16ch;">
-        Prototipos reales, no maquetas estáticas.
+    <div class="lc-container" style="max-width:860px;">
+      <span class="lab-kicker">ENIX Lab &amp; Demos</span>
+      <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">
+        Demostraciones reales funcionando en el navegador.
       </h1>
       <p class="lc-lead">
-        Todo lo que ves en ENIX Lab corre de verdad en el navegador. Explora nuestras pruebas de Creative Dev,
-        WebGL, orquestación agéntica y flujos operativos en vista espacial o lista accesible.
+        Explora flujos operativos interactivos de reservas, órdenes de trabajo y automatización construidos con datos
+        de ejemplo para mostrar cómo estructuramos sistemas antes de llevarlos a tu operación.
       </p>
     </div>
   </section>
 
-  <section class="lc-section" style="padding-top:1.5rem; border-top:none;">
+  <!-- Consolidated Live Operational Demos (absorbed from /demos/*) -->
+  <section id="demos-interactivas" class="lc-section lc-section-bone">
     <div class="lc-container">
-      <LabWorkbench client:visible />
+      <div id="bookings" style="scroll-margin-top:90px;"></div>
+      <div id="order-management" style="scroll-margin-top:90px;"></div>
+      <div id="automation" style="scroll-margin-top:90px;"></div>
+      <InteractiveDemos client:visible />
     </div>
   </section>
 
+  <!-- Direct Access to Specialized Interactive Showcases -->
   <section class="lc-section">
-    <div class="lc-container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5rem;">
-      <div>
-        <span class="lc-mono-tag">DE EXPERIMENTO A PRODUCCIÓN</span>
-        <h2 class="lc-display-h2">¿Quieres adaptar alguna de estas capacidades a tu producto?</h2>
+    <div class="lc-container">
+      <div style="max-width:720px; margin-bottom:2rem;">
+        <span class="lab-kicker">Más demostradores especializados</span>
+        <h2 class="lc-display-h2" style="margin:0.45rem 0 0;">Otras herramientas interactivas del sitio</h2>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
-        <a href="/sprints/" class="lc-btn-vermilion">Ver Sprints disponibles →</a>
+
+      <div class="lab-links-grid">
+        {interactiveHighlights.map((item) => (
+          <a href={item.href} class="lab-link-card">
+            <div style="color:#ffffff;">
+              <EnixIcon name={item.glyph} size={32} />
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.desc}</p>
+            <span>{item.cta}</span>
+          </a>
+        ))}
+      </div>
+
+      <div style="margin-top:2.5rem; display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href="/sprints/" class="lc-btn-vermilion">Solicitar un Sprint →</a>
         <a href="/contact/" class="lc-btn-ghost">Conversar con el equipo</a>
       </div>
     </div>
@@ -53,6 +103,53 @@ const jsonLdNodes = [
 
 <style>
   .lab-hero {
-    padding: clamp(3.25rem, 7vh, 5rem) 0 1.5rem;
+    padding: clamp(3.5rem, 7.5vh, 5.25rem) 0 clamp(2.25rem, 5vh, 3.5rem);
+  }
+  .lab-kicker {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f6bf9a;
+  }
+  .lab-links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.25rem;
+  }
+  .lab-link-card {
+    text-decoration: none;
+    padding: 1.5rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .lab-link-card:hover {
+    border-color: #e8451e;
+    background: rgba(232, 69, 30, 0.08);
+  }
+  .lab-link-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin: 0.25rem 0 0;
+    color: #ffffff;
+  }
+  .lab-link-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.74);
+    flex: 1;
+  }
+  .lab-link-card span {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #f6bf9a;
+    margin-top: 0.35rem;
   }
 </style>

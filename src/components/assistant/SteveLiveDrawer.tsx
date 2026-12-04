@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
-import { ENIX_MOOD } from "@/components/mascot/ENIXMascot";
+import { ENIX_MOOD, EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
 import QuickReplyPanel from "@/components/assistant/QuickReplyPanel";
 import "@/components/assistant/assistant.css";
 import {

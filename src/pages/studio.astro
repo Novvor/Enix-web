@@ -1,6 +1,7 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
-import { siteConfig } from "@/content/site";
+import EnixIcon from "@/components/icons/EnixIcon.astro";
+import { processStages } from "@/content/site";
 import { buildBreadcrumbSchema } from "@/lib/seo/schema";
 
 const jsonLdNodes = [
@@ -12,74 +13,107 @@ const jsonLdNodes = [
 
 const principles = [
   {
-    code: "01",
-    title: "Ingeniería y dirección visual en un mismo equipo",
-    text: "No separamos la ambición estética del código real. Lo que se diseña nace pensado para velocidad, SEO, accesibilidad y mantenimiento."
+    glyph: "engineering" as const,
+    title: "Ingeniería senior directa",
+    text: "Trabajas con quienes diseñan la arquitectura y escriben el código, sin intermediarios ni traspasos ocultos."
   },
   {
-    code: "02",
-    title: "Honestidad técnica antes que promesas vacías",
-    text: "No inventamos clientes, certificaciones ni retornos garantizados. Explicamos riesgos, alternativas y costos con transparencia."
+    glyph: "creative" as const,
+    title: "Claridad comercial y diseño",
+    text: "Unimos criterio estético con velocidad móvil, accesibilidad y objetivos de negocio medibles."
   },
   {
-    code: "03",
-    title: "Ecosistema NOVVOR",
-    text: "ENIX Studio opera como estudio de ingeniería creativa, software y crecimiento dentro de NOVVOR, conectando servicios a medida con infraestructura moderna."
+    glyph: "discovery" as const,
+    title: "Alcance transparente",
+    text: "Definimos qué incluye cada entrega, qué queda fuera y qué recibes en tu repositorio antes de comenzar."
   },
   {
-    code: "04",
-    title: "Transferencia sin dependencia cautiva",
-    text: "Entregamos código limpio, documentado y reproducible para que tu negocio sea dueño real de sus activos digitales."
+    glyph: "partners" as const,
+    title: "Continuidad sin ataduras",
+    text: "Entregamos código limpio, documentado y pruebas automatizadas para que tu equipo pueda evolucionar con libertad."
   }
 ];
 ---
 
 <ExperienceLayout
-  title="ENIX Studio — Estudio internacional de ingeniería creativa y software"
-  description="Conoce cómo piensa y trabaja ENIX Studio (parte de NOVVOR): dirección artística, ingeniería de software senior, sistemas agénticos y crecimiento medible."
-  shaderPalette="obsidian"
-  shaderOpacity={0.34}
+  title="Studio — Equipo, principios y método de trabajo | ENIX Studio"
+  description="Conoce cómo trabaja ENIX Studio: ingeniería senior directa, diseño comercial, proceso en cuatro etapas y colaboración transparente."
+  shaderPalette="none"
   jsonLdNodes={jsonLdNodes}
 >
   <section class="st-hero">
-    <div class="lc-container">
-      <span class="lc-mono-tag">ENIX STUDIO · PARTE DE {siteConfig.legalParent}</span>
-      <h1 class="lc-display-h1" style="max-width:16ch;">
-        Un estudio internacional de ingeniería creativa, software y crecimiento.
+    <div class="lc-container" style="max-width:860px;">
+      <span class="st-kicker">ENIX Studio</span>
+      <h1 class="lc-display-h1" style="margin:0.5rem 0 1.15rem;">
+        Un estudio de diseño, software e IA orientado a resultados reales.
       </h1>
       <p class="lc-lead">
-        {siteConfig.location}. Construimos plataformas, sitios flagship, agentes de IA supervisados y sistemas de
-        adquisición para empresas y agencias que necesitan capacidades técnicas por encima de una agencia tradicional.
+        Operamos con foco en empresas y agencias que necesitan criterio técnico senior, ejecución ordenada y productos
+        digitales que funcionen en producción desde el primer día.
       </p>
     </div>
   </section>
 
-  <section class="lc-section">
+  <!-- Principles on Clean Light Surface -->
+  <section class="lc-section lc-section-bone">
     <div class="lc-container">
-      <span class="lc-mono-tag">NUESTROS PRINCIPIOS</span>
-      <h2 class="lc-display-h2">Cómo entendemos nuestro oficio</h2>
+      <div style="max-width:720px; margin-bottom:2rem;">
+        <span class="st-kicker" style="color:#b92f0e;">Cómo trabajamos</span>
+        <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0;">Cuatro principios no negociables</h2>
+      </div>
       <div class="st-grid">
         {principles.map((p) => (
-          <article class="lc-glass-panel">
-            <h3 style="font-family:var(--font-display); font-size:1.35rem; margin:0 0 0.6rem; color:#fff;">
-              {p.title}
-            </h3>
-            <p style="color:rgba(255,255,255,0.8); line-height:1.6; font-size:0.96rem;">{p.text}</p>
+          <article class="st-card">
+            <div style="color:#131110;">
+              <EnixIcon name={p.glyph} size={32} />
+            </div>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="lc-section lc-section-bone">
-    <div class="lc-container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5rem;">
-      <div style="max-width:660px;">
-        <span class="lc-mono-tag">METODOLOGÍA Y PRÓXIMOS PASOS</span>
-        <h2 class="lc-display-h2" style="color:#131110;">Revisa nuestro método de trabajo o escríbenos directo</h2>
+  <!-- Consolidated Process Section (absorbed from /how-we-work/) -->
+  <section id="proceso" class="lc-section" style="scroll-margin-top:88px;">
+    <div class="lc-container">
+      <div style="max-width:760px; margin-bottom:2.25rem;">
+        <span class="st-kicker">Proceso de ejecución</span>
+        <h2 class="lc-display-h2" style="margin:0.45rem 0 0.75rem;">
+          Claridad en cada etapa y entregables concretos en cada hito
+        </h2>
+        <p class="lc-lead" style="margin:0;">
+          Ya sea un Sprint acotado o una plataforma completa, trabajamos con validación temprana en navegador y
+          documentación lista para tu equipo.
+        </p>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.85rem;">
-        <a href="/how-we-work/" class="lc-btn-dark-on-bone">Cómo trabajamos →</a>
-        <a href="/contact/" class="lc-btn-vermilion">Hablar con el equipo</a>
+
+      <div style="display:grid; gap:1.25rem;">
+        {processStages.map((stage) => (
+          <article class="st-stage-row">
+            <div>
+              <h3>{stage.name}</h3>
+              <p class="st-stage-sum">{stage.summary}</p>
+              <p class="st-stage-desc">{stage.description}</p>
+            </div>
+            <div class="st-stage-meta">
+              <div>
+                <span>Entregable</span>
+                <p>{stage.deliverable}</p>
+              </div>
+              <div>
+                <span>Participación del cliente</span>
+                <p>{stage.clientParticipation}</p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div style="margin-top:2.5rem; display:flex; flex-wrap:wrap; gap:0.85rem;">
+        <a href="/sprints/" class="lc-btn-vermilion">Ver Sprints disponibles →</a>
+        <a href="/contact/" class="lc-btn-ghost">Conversar con el equipo</a>
       </div>
     </div>
   </section>
@@ -87,12 +121,99 @@ const principles = [
 
 <style>
   .st-hero {
-    padding: clamp(3.25rem, 7.5vh, 5.25rem) 0 clamp(2.25rem, 5vh, 3.75rem);
+    padding: clamp(3.5rem, 7.5vh, 5.5rem) 0 clamp(2.5rem, 5vh, 3.75rem);
+  }
+  .st-kicker {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f6bf9a;
   }
   .st-grid {
-    margin-top: 2rem;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 1.25rem;
+  }
+  .st-card {
+    background: #ffffff;
+    border: 1px solid rgba(19, 17, 16, 0.12);
+    border-radius: 14px;
+    padding: 1.5rem;
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+  }
+  .st-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    font-weight: 600;
+    margin: 0.25rem 0 0;
+    color: #131110;
+  }
+  .st-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.56;
+    color: #463f3a;
+  }
+  .st-stage-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 1.75rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    align-items: start;
+  }
+  .st-stage-row h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    margin: 0 0 0.45rem;
+    color: #ffffff;
+  }
+  .st-stage-sum {
+    margin: 0 0 0.55rem;
+    color: #f6bf9a;
+    font-weight: 500;
+    font-size: 0.98rem;
+  }
+  .st-stage-desc {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.76);
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+  .st-stage-meta {
+    display: grid;
+    gap: 1rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .st-stage-meta span {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 0.25rem;
+  }
+  .st-stage-meta p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.84);
+  }
+  @media (max-width: 860px) {
+    .st-stage-row {
+      grid-template-columns: 1fr;
+    }
+    .st-stage-meta {
+      padding-left: 0;
+      padding-top: 1rem;
+      border-left: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
   }
 </style>

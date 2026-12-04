@@ -69,8 +69,7 @@ import {
 } from "@/lib/project/export";
 import { siteConfig } from "@/content/site";
 import { trackProjectEvent } from "@/lib/analytics/events";
-import { ENIXMascot, ENIX_MOOD, type ENIXMood } from "@/components/mascot/ENIXMascot";
-import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
+import { ENIX_MOOD, EnixMascotAnimatedSvg, type ENIXMood } from "@/components/mascot/EnixMascotAnimatedSvg";
 import "./workspace.css";
 
 function uid(prefix: string): string {
@@ -613,14 +612,8 @@ export default function ProjectWorkspace({ hasRiveAsset = false }: ProjectWorksp
                 <p>{currentTip}</p>
               </div>
 
-              <div className="studio-mascot-pedestal" aria-hidden="true">
-                <ENIXMascot
-                  src="/brand/enix-mascot-rive.riv"
-                  fallbackSvg={<EnixMascotAnimatedSvg mood={mascotMood} />}
-                  mood={mascotMood}
-                  paused={!hasRiveAsset || activeView !== "chat"}
-                  size={132}
-                />
+              <div className="studio-mascot-pedestal" aria-hidden="true" style={{ width: 132, height: 132 }}>
+                <EnixMascotAnimatedSvg mood={mascotMood} />
               </div>
 
               <div className="studio-mini-brief-card">
@@ -882,14 +875,8 @@ export default function ProjectWorkspace({ hasRiveAsset = false }: ProjectWorksp
               </div>
             </div>
 
-            <div className="studio-brief-mascot-figure" aria-hidden="true">
-              <ENIXMascot
-                src="/brand/enix-mascot-rive.riv"
-                fallbackSvg={<EnixMascotAnimatedSvg mood={mascotMood} />}
-                mood={mascotMood}
-                paused={!hasRiveAsset || activeView !== "brief"}
-                size={122}
-              />
+            <div className="studio-brief-mascot-figure" aria-hidden="true" style={{ width: 122, height: 122 }}>
+              <EnixMascotAnimatedSvg mood={mascotMood} />
             </div>
           </div>
 
@@ -1140,14 +1127,8 @@ export default function ProjectWorkspace({ hasRiveAsset = false }: ProjectWorksp
                 </span>
                 <p>{currentTip}</p>
               </div>
-              <div className="studio-mascot-pedestal" aria-hidden="true">
-                <ENIXMascot
-                  src="/brand/enix-mascot-rive.riv"
-                  fallbackSvg={<EnixMascotAnimatedSvg mood={mascotMood} />}
-                  mood={mascotMood}
-                  paused={!hasRiveAsset || activeView !== "submit"}
-                  size={136}
-                />
+              <div className="studio-mascot-pedestal" aria-hidden="true" style={{ width: 136, height: 136 }}>
+                <EnixMascotAnimatedSvg mood={mascotMood} />
               </div>
             </div>
 

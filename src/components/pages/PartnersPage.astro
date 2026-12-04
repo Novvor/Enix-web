@@ -180,8 +180,7 @@ const jsonLdNodes = [
   description={T.description}
   lang={lang}
   alternates={{ es: "/partners/", en: "/en/partners/" }}
-  shaderPalette="obsidian"
-  shaderOpacity={0.62}
+  shaderPalette="none"
   hideFloatingSteve={true}
   jsonLdNodes={jsonLdNodes}
 >
@@ -351,12 +350,20 @@ const jsonLdNodes = [
   .pt-cinema-plate {
     margin: 0;
     position: relative;
+    width: 100%;
+    max-width: 100%;
     border-radius: 16px;
     overflow: hidden;
     aspect-ratio: 21 / 8;
     min-height: 240px;
     background: #0d0c0c;
     border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  @media (max-width: 720px) {
+    .pt-cinema-plate {
+      aspect-ratio: 16 / 9;
+      min-height: 190px;
+    }
   }
   .pt-cinema-plate img {
     width: 100%;

@@ -125,16 +125,25 @@ const jsonLdNodes = [
   description={T.description}
   lang={lang}
   alternates={{ es: "/factory/agentic-systems/", en: "/en/factory/agentic-systems/" }}
-  shaderPalette="amber"
-  shaderOpacity={0.44}
+  shaderPalette="none"
+  hideFloatingSteve={true}
   jsonLdNodes={jsonLdNodes}
 >
   <section class="ag-hero">
     <div class="lc-container">
       <a href={href("/factory/")} class="lc-mono-tag" style="text-decoration:none;">{T.back}</a>
-      <h1 class="lc-display-h1" style="max-width:15ch;">
-        Beyond Chatbots.<br />
-        <span style="color:#f6b88e; font-weight:500;">Intelligence in Action.</span>
+      <h1 class="lc-display-h1" style="max-width:16ch;">
+        {lang === "en" ? (
+          <>
+            Beyond Chatbots.<br />
+            <span style="color:#f6b88e; font-weight:500;">Intelligence in Action.</span>
+          </>
+        ) : (
+          <>
+            Más allá de los chatbots.<br />
+            <span style="color:#f6b88e; font-weight:500;">Inteligencia en acción.</span>
+          </>
+        )}
       </h1>
       <p class="lc-lead">{T.lead}</p>
       <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">

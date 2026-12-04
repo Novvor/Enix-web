@@ -1,4 +1,20 @@
 import { useEffect, useState, type SyntheticEvent } from "react";
+import { trackProjectEvent } from "@/lib/analytics/events";
+
+function readUtmAttribution(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const out: Record<string, string> = {};
+    for (const key of ["utm_source", "utm_medium", "utm_campaign"] as const) {
+      const val = params.get(key)?.trim();
+      if (val) out[key] = val.slice(0, 100);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
 
 export type InquiryType = "project" | "partner" | "rescue" | "sprint" | "opportunity-scan";
 
@@ -149,7 +165,8 @@ export default function LivingInquiryForm({
           notes: composedNotes,
           honeypot,
           idempotencyKey,
-          sourcePage
+          sourcePage,
+          attribution: readUtmAttribution()
         })
       });
       const data = (await res.json().catch(() => null)) as {
@@ -161,6 +178,7 @@ export default function LivingInquiryForm({
       if (res.ok && data?.ok) {
         setStatus("success");
         setReferenceId(data.referenceId || null);
+        trackProjectEvent("enix_project_submit_confirmed", { category: selectedType });
         setFeedback(
           data.message ||
             (lang === "en"

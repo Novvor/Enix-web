@@ -28,8 +28,8 @@ const year = new Date().getFullYear();
         </a>
         <p class="enix-footer-copy">
           {isEn
-            ? "Creative engineering, custom software, agentic AI systems and measurable growth for ambitious companies and agencies."
-            : "Ingeniería creativa, software a medida, sistemas agénticos de IA y crecimiento medible para empresas y agencias exigentes."}
+            ? "Web engineering, custom software, AI agents and measurable digital growth for ambitious companies and agencies."
+            : "Diseño y desarrollo web, software a medida, inteligencia artificial y crecimiento digital para empresas y agencias."}
         </p>
         <div class="enix-footer-direct">
           <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
@@ -40,30 +40,29 @@ const year = new Date().getFullYear();
 
       <div class="enix-footer-cols">
         <div class="enix-footer-col">
-          <span class="lc-mono-tag">{isEn ? "Disciplines" : "Disciplinas"}</span>
-          <a href={href("/industries/")}>ENIX Industries</a>
-          <a href={href("/factory/")}>ENIX Factory</a>
+          <span class="enix-footer-heading">{isEn ? "Core Services" : "Servicios"}</span>
+          <a href={href("/industries/")}>{isEn ? "Industries" : "Industrias"}</a>
+          <a href={href("/factory/")}>{isEn ? "Software & AI (Factory)" : "Software e IA (Factory)"}</a>
           <a href={href("/factory/agentic-systems/")}>Agentic Systems</a>
-          <a href={href("/growth/")}>ENIX Growth</a>
-          <a href={href("/experiences/")}>ENIX Experiences</a>
+          <a href={href("/growth/")}>{isEn ? "Digital Growth" : "Crecimiento digital"}</a>
+          <a href={href("/factory/#experiencias")}>{isEn ? "Digital Experiences" : "Experiencias digitales"}</a>
         </div>
 
         <div class="enix-footer-col">
-          <span class="lc-mono-tag">{isEn ? "Commercial" : "Comercial"}</span>
-          <a href={href("/partners/")}>ENIX Partners</a>
-          <a href={href("/rescue/")}>ENIX Rescue</a>
+          <span class="enix-footer-heading">{isEn ? "Engagement" : "Contratación"}</span>
           <a href={href("/sprints/")}>ENIX Sprints</a>
-          <a href={href("/opportunity-scan/")}>Opportunity Scan</a>
-          <a href={href("/demos/")}>{isEn ? "Simulations" : "Simulaciones"}</a>
+          <a href={href("/rescue/")}>{isEn ? "Software Rescue" : "Rescate de software"}</a>
+          <a href={href("/partners/")}>ENIX Partners</a>
+          <a href={href("/growth/#diagnostico")}>{isEn ? "Growth Diagnostic" : "Diagnóstico digital"}</a>
+          <a href="/create-project/">{isEn ? "Talk to Steve" : "Hablar con Steve"}</a>
         </div>
 
         <div class="enix-footer-col">
-          <span class="lc-mono-tag">{isEn ? "Studio" : "Estudio"}</span>
+          <span class="enix-footer-heading">{isEn ? "Company" : "Estudio"}</span>
+          <a href={href("/studio/")}>Studio &amp; {isEn ? "Process" : "Proceso"}</a>
+          <a href={href("/lab/")}>Lab &amp; Demos</a>
           <a href={href("/work/")}>Work</a>
-          <a href={href("/lab/")}>ENIX Lab</a>
           <a href={href("/insights/")}>Insights</a>
-          <a href={href("/studio/")}>Studio</a>
-          <a href={href("/how-we-work/")}>{isEn ? "How we work" : "Cómo trabajamos"}</a>
           <a href={href("/contact/")}>{isEn ? "Contact" : "Contacto"}</a>
         </div>
       </div>
@@ -73,8 +72,6 @@ const year = new Date().getFullYear();
       <span>© {year} ENIX Studio · {siteConfig.legalParent}.</span>
       <div class="enix-footer-meta-links">
         <a href="/privacy/">{isEn ? "Privacy" : "Privacidad"}</a>
-        <a href="/solutions/">{isEn ? "Technical catalog" : "Catálogo técnico"}</a>
-        <a href="/marketing/">Marketing</a>
         <a href={isEn ? "/" : "/en/"}>{isEn ? "Español (ES)" : "English (EN)"}</a>
       </div>
     </div>
@@ -88,7 +85,8 @@ const year = new Date().getFullYear();
     background: #070606;
     color: #ffffff;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding: clamp(3.25rem, 6vw, 4.75rem) var(--gutter, 2rem) 2rem;
+    /* Extra bottom clearance so floating Steve pill never overlaps footer links */
+    padding: clamp(3.25rem, 6vw, 4.75rem) var(--gutter, 2rem) 4.75rem;
   }
 
   .enix-footer-inner {
@@ -135,6 +133,15 @@ const year = new Date().getFullYear();
     gap: 1.5rem;
   }
 
+  .enix-footer-heading {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.48);
+    margin-bottom: 0.25rem;
+  }
+
   .enix-footer-col {
     display: flex;
     flex-direction: column;
@@ -142,7 +149,7 @@ const year = new Date().getFullYear();
   }
 
   .enix-footer-col a {
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.8);
     text-decoration: none;
     font-size: 0.9rem;
     transition: color 150ms ease;
@@ -167,11 +174,11 @@ const year = new Date().getFullYear();
   .enix-footer-meta-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.15rem;
+    gap: 1.25rem;
   }
 
   .enix-footer-meta-links a {
-    color: rgba(255, 255, 255, 0.64);
+    color: rgba(255, 255, 255, 0.68);
     text-decoration: none;
   }
 

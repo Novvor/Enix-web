@@ -3,25 +3,30 @@ import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 ---
 
 <ExperienceLayout
-  title="Página no encontrada — ENIX Studio"
-  description="No encontramos la página que buscabas. Explora ENIX Studio o inicia tu ficha de proyecto con Steve."
+  title="Página no encontrada | ENIX Studio"
+  description="La ruta solicitada no está disponible. Vuelve al inicio o contáctanos directamente."
   noindex={true}
   omitCanonical={true}
-  shaderPalette="obsidian"
-  shaderOpacity={0.35}
+  shaderPalette="none"
+  hideFloatingSteve={true}
 >
-  <section style="padding:clamp(4.5rem, 12vh, 8rem) 0; text-align:center;">
-    <div class="lc-container" style="max-width:680px; display:flex; flex-direction:column; align-items:center; gap:1rem;">
-      <span class="lc-mono-tag">ERROR 404 · RUTA NO ENCONTRADA</span>
-      <h1 class="lc-display-h1">Esta página no está disponible</h1>
-      <p class="lc-lead">
-        Es posible que la dirección haya cambiado o tenga un error de escritura. Puedes volver a la portada o navegar
-        directamente a nuestras divisiones.
+  <section style="padding: clamp(5rem, 12vh, 8rem) 0; min-height: 60vh; display: flex; align-items: center;">
+    <div class="lc-container" style="max-width: 680px; display: grid; gap: 1.25rem;">
+      <span style="font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #f6bf9a;">
+        Error 404
+      </span>
+      <h1 class="lc-display-h1" style="margin: 0;">
+        Esta página no está disponible.
+      </h1>
+      <p class="lc-lead" style="margin: 0;">
+        La ruta puede haberse movido o consolidado. Puedes volver al inicio, explorar nuestros servicios o escribirnos directamente.
       </p>
-      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.85rem; margin-top:1rem;">
-        <a href="/" class="lc-btn-vermilion">Volver a la portada</a>
-        <a href="/factory/" class="lc-btn-ghost">Explorar Factory</a>
-        <a href="/contact/" class="lc-btn-ghost">Contacto directo</a>
+      <p style="margin: 0; font-size: 0.92rem; color: rgba(255,255,255,0.56);">
+        Looking for the English site? Visit <a href="/en/" style="color: #f6bf9a; text-decoration: underline;">ENIX Studio (EN)</a> or <a href="/en/contact/" style="color: #f6bf9a; text-decoration: underline;">Contact</a>.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.75rem;">
+        <a href="/" class="lc-btn-vermilion">Ir al inicio →</a>
+        <a href="/contact/" class="lc-btn-ghost">Contacto</a>
       </div>
     </div>
   </section>

@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LivingShaderBackdrop from "@/components/creative/LivingShaderBackdrop";
-import { EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
-import { ENIX_MOOD } from "@/components/mascot/ENIXMascot";
-import SteveLiveDrawer from "@/components/playground/SteveLiveDrawer";
+import { ENIX_MOOD, EnixMascotAnimatedSvg } from "@/components/mascot/EnixMascotAnimatedSvg";
+import SteveLiveDrawer from "@/components/assistant/SteveLiveDrawer";
 import {
   getOrInitDraft,
   makeRequestId,
@@ -15,7 +14,7 @@ import {
   getSharedMenssageController,
   resolveSteveProviderConfig
 } from "@/lib/assistant/providers";
-import "@/components/playground/living-canvas.css";
+import "@/styles/living-canvas.css";
 import { localizedHref } from "@/lib/i18n";
 
 interface FullScreenScene {
@@ -116,7 +115,7 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryLabel: "Explorar The Industrial Atlas",
         primaryHref: "/industries/",
         secondaryLabel: "Probar demo de pedidos →",
-        secondaryHref: "/demos/order-management/",
+        secondaryHref: "/lab/#demos",
         chapterHint: "INDUSTRIES"
       },
       {
@@ -154,7 +153,7 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryLabel: "Ver The Growth Engine",
         primaryHref: "/growth/",
         secondaryLabel: "Pedir Opportunity Scan →",
-        secondaryHref: "/opportunity-scan/",
+        secondaryHref: "/growth/#diagnostico",
         chapterHint: "GROWTH ENGINE"
       },
       {
@@ -171,7 +170,7 @@ const COPY: Record<Lang, HomeCopy> = {
           "Rendimiento real en móvil, SEO intacto y accesibilidad"
         ],
         primaryLabel: "Explorar ENIX Experiences",
-        primaryHref: "/experiences/",
+        primaryHref: "/factory/#experiencias",
         secondaryLabel: "Entrar a ENIX Lab →",
         secondaryHref: "/lab/",
         chapterHint: "CREATIVE EXPERIENCES"
@@ -185,10 +184,10 @@ const COPY: Record<Lang, HomeCopy> = {
       { tag: "INTERVENCIÓN", title: "ENIX Rescue", sub: "Recuperamos proyectos detenidos o lentos", img: `${P}plate-partners.jpg`, href: "/rescue/" }
     ],
     bottomPosters: [
-      { tag: "DEMO EN VIVO", title: "Agenda & Reservas", sub: "Flujo interactivo comercial sin fricción", img: `${P}plate-growth.jpg`, href: "/demos/bookings/" },
-      { tag: "DEMO EN VIVO", title: "Pedidos Multi-Área", sub: "Ventas, bodega, logística y entrega", img: `${P}plate-industries.jpg`, href: "/demos/order-management/" },
-      { tag: "DEMO EN VIVO", title: "Automatización B2B", sub: "Clasificación IA con aprobación humana", img: `${P}plate-factory.jpg`, href: "/demos/automation/" },
-      { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y conversión", img: `${P}plate-partners.jpg`, href: "/opportunity-scan/" },
+      { tag: "DEMO EN VIVO", title: "Agenda & Reservas", sub: "Flujo interactivo comercial sin fricción", img: `${P}plate-growth.jpg`, href: "/lab/#demos" },
+      { tag: "DEMO EN VIVO", title: "Pedidos Multi-Área", sub: "Ventas, bodega, logística y entrega", img: `${P}plate-industries.jpg`, href: "/lab/#demos" },
+      { tag: "DEMO EN VIVO", title: "Automatización B2B", sub: "Clasificación IA con aprobación humana", img: `${P}plate-factory.jpg`, href: "/lab/#demos" },
+      { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y conversión", img: `${P}plate-partners.jpg`, href: "/growth/#diagnostico" },
       { tag: "B2B AGENCIAS", title: "ENIX Partners", sub: "Ingeniería marca blanca para tu agencia", img: `${P}plate-experiences.jpg`, href: "/partners/" }
     ],
     heroEyebrow: "ESTUDIO INTERNACIONAL · INGENIERÍA CREATIVA, SOFTWARE Y AGENTES IA",
@@ -266,7 +265,7 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryLabel: "Explore The Industrial Atlas",
         primaryHref: "/industries/",
         secondaryLabel: "Try the orders demo →",
-        secondaryHref: "/demos/order-management/",
+        secondaryHref: "/lab/#demos",
         chapterHint: "INDUSTRIES"
       },
       {
@@ -304,7 +303,7 @@ const COPY: Record<Lang, HomeCopy> = {
         primaryLabel: "See The Growth Engine",
         primaryHref: "/growth/",
         secondaryLabel: "Request an Opportunity Scan →",
-        secondaryHref: "/opportunity-scan/",
+        secondaryHref: "/growth/#diagnostico",
         chapterHint: "GROWTH ENGINE"
       },
       {
@@ -321,7 +320,7 @@ const COPY: Record<Lang, HomeCopy> = {
           "Real mobile performance, intact SEO and accessibility"
         ],
         primaryLabel: "Explore ENIX Experiences",
-        primaryHref: "/experiences/",
+        primaryHref: "/factory/#experiencias",
         secondaryLabel: "Enter ENIX Lab →",
         secondaryHref: "/lab/",
         chapterHint: "CREATIVE EXPERIENCES"
@@ -335,10 +334,10 @@ const COPY: Record<Lang, HomeCopy> = {
       { tag: "INTERVENTION", title: "ENIX Rescue", sub: "We recover stalled or slow projects", img: `${P}plate-partners.jpg`, href: "/rescue/" }
     ],
     bottomPosters: [
-      { tag: "LIVE DEMO", title: "Scheduling & Bookings", sub: "Frictionless interactive booking flow", img: `${P}plate-growth.jpg`, href: "/demos/bookings/" },
-      { tag: "LIVE DEMO", title: "Multi-Team Orders", sub: "Sales, warehouse, logistics and delivery", img: `${P}plate-industries.jpg`, href: "/demos/order-management/" },
-      { tag: "LIVE DEMO", title: "B2B Automation", sub: "AI triage with human approval", img: `${P}plate-factory.jpg`, href: "/demos/automation/" },
-      { tag: "DIAGNOSTIC", title: "Opportunity Scan", sub: "Real review of SEO, speed and conversion", img: `${P}plate-partners.jpg`, href: "/opportunity-scan/" },
+      { tag: "LIVE DEMO", title: "Scheduling & Bookings", sub: "Frictionless interactive booking flow", img: `${P}plate-growth.jpg`, href: "/lab/#demos" },
+      { tag: "LIVE DEMO", title: "Multi-Team Orders", sub: "Sales, warehouse, logistics and delivery", img: `${P}plate-industries.jpg`, href: "/lab/#demos" },
+      { tag: "LIVE DEMO", title: "B2B Automation", sub: "AI triage with human approval", img: `${P}plate-factory.jpg`, href: "/lab/#demos" },
+      { tag: "DIAGNOSTIC", title: "Opportunity Scan", sub: "Real review of SEO, speed and conversion", img: `${P}plate-partners.jpg`, href: "/en/growth/#diagnostico" },
       { tag: "B2B AGENCIES", title: "ENIX Partners", sub: "White-label engineering for your agency", img: `${P}plate-experiences.jpg`, href: "/partners/" }
     ],
     heroEyebrow: "INTERNATIONAL STUDIO · CREATIVE ENGINEERING, SOFTWARE & AI AGENTS",
@@ -691,7 +690,7 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
           </span>
 
           <h1 className="lc-hero-title">
-            <strong>{t.heroStrong}</strong>
+            <strong>{t.heroStrong} </strong>
             <em>{t.heroEm}</em>
           </h1>
 

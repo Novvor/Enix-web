@@ -9,7 +9,7 @@ import SeoHead from "@/components/seo/SeoHead.astro";
 import SiteHeader from "@/components/navigation/SiteHeader.astro";
 import SiteFooter from "@/components/navigation/SiteFooter.astro";
 import LivingShaderBackdrop, { type ShaderPalette } from "@/components/creative/LivingShaderBackdrop";
-import SteveLiveDrawer from "@/components/playground/SteveLiveDrawer";
+import SteveLauncher from "@/components/assistant/SteveLauncher";
 import { siteConfig } from "@/content/site";
 
 interface Props {
@@ -45,6 +45,11 @@ const {
   hideFloatingSteve = false,
   fullBleedMain = false
 } = Astro.props;
+const isStaticEditorialOrLegal =
+  Astro.url.pathname.startsWith("/privacy") ||
+  Astro.url.pathname.startsWith("/insights") ||
+  Astro.url.pathname === "/404" ||
+  Astro.url.pathname === "/404.html";
 ---
 
 <!doctype html>
@@ -68,7 +73,7 @@ const {
       {lang === "en" ? "Skip to main content" : "Saltar al contenido principal"}
     </a>
 
-    {shaderPalette !== "none" && (
+    {shaderPalette !== "none" && !isStaticEditorialOrLegal && (
       <LivingShaderBackdrop
         client:idle
         palette={shaderPalette}
@@ -83,10 +88,9 @@ const {
       <slot />
     </main>
 
-    {!hideFloatingSteve && !Astro.url.pathname.startsWith("/create-project") && (
-      <SteveLiveDrawer
+    {!hideFloatingSteve && !isStaticEditorialOrLegal && !Astro.url.pathname.startsWith("/create-project") && (
+      <SteveLauncher
         client:idle
-        theme="living"
         pageId={Astro.url.pathname}
         lang={lang}
       />

@@ -75,6 +75,7 @@ const existingRoutes = new Set(htmlFiles.map(fileToRoute));
 const seenTitles = new Map();
 const seenDescs = new Map();
 const linkedRoutes = new Set(["/"]);
+const adjacency = new Map();
 
 for (const relFile of htmlFiles) {
   const route = fileToRoute(relFile);
@@ -176,6 +177,8 @@ for (const relFile of htmlFiles) {
     }
     const normalized = href === "/" || href.endsWith("/") ? href : `${href}/`;
     linkedRoutes.add(normalized);
+    if (!adjacency.has(route)) adjacency.set(route, new Set());
+    adjacency.get(route).add(normalized);
     if (!existingRoutes.has(normalized)) {
       errors.push(`${route}: broken internal link -> ${href}`);
     }
@@ -190,10 +193,24 @@ for (const relFile of htmlFiles) {
   });
 }
 
-// Check orphan indexable pages
+// BFS reachability from primary entry points ("/" and "/en/") so mutual orphan islands cannot pass
+const reachable = new Set(["/", "/en/"]);
+const queue = ["/", "/en/"];
+while (queue.length > 0) {
+  const current = queue.shift();
+  const neighbors = adjacency.get(current);
+  if (!neighbors) continue;
+  for (const next of neighbors) {
+    if (!reachable.has(next)) {
+      reachable.add(next);
+      queue.push(next);
+    }
+  }
+}
+
 for (const item of inventory) {
-  if (item.indexable && !linkedRoutes.has(item.route)) {
-    warnings.push(`Orphan indexable page (no internal links found): ${item.route}`);
+  if (item.indexable && !reachable.has(item.route)) {
+    errors.push(`Orphan indexable page (unreachable from / or /en/ via BFS): ${item.route}`);
   }
 }
 

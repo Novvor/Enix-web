@@ -2,6 +2,8 @@
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 import GrowthEngineSimulator from "@/components/creative/GrowthEngineSimulator";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import EnixIcon from "@/components/icons/EnixIcon.astro";
+import type { EnixGlyphName } from "@/components/icons/EnixIcons";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
 import { localizedHref, type Lang } from "@/lib/i18n";
 
@@ -15,78 +17,134 @@ const path = href("/growth/");
 
 const T = {
   es: {
-    title: "Growth — Sistemas de crecimiento, SEO, Ads y CRO | ENIX Studio",
+    title: "Crecimiento digital (ENIX Growth) — SEO, Google/Meta Ads, CRO y CRM | ENIX Studio",
     description:
-      "Conectamos ingeniería web, SEO técnico, publicidad digital, analítica y calificación comercial para construir demanda predecible sin promesas vacías.",
+      "Estrategia digital, Google Ads, Meta Ads, SEO técnico y local, optimización de conversiones, branding, automatización comercial, CRM y diagnóstico digital.",
     crumbHome: "Inicio",
-    serviceName: "ENIX Growth — Adquisición, SEO Técnico, Paid Media y CRO",
+    serviceName: "ENIX Growth — Adquisición, SEO, CRO y Automatización Comercial",
     serviceDesc:
-      "Sistemas de crecimiento medible que conectan ingeniería web, SEO técnico, campañas en Google y Meta, optimización de conversión y CRM.",
-    tag: "ENIX GROWTH · THE GROWTH ENGINE",
-    h1: "Adquisición diseñada como sistema de ingeniería, no como campañas sueltas.",
+      "Google Ads, Meta Ads, SEO técnico y local, landing pages, branding, analítica, CRM y diagnóstico comercial de oportunidades.",
+    eyebrow: "ENIX Growth · Crecimiento digital",
+    h1: "Captación medible que convierte tráfico en oportunidades reales.",
     lead:
-      "Traer tráfico a un sitio lento o genérico desperdicia presupuesto. Unimos posicionamiento, pauta pagada, ingeniería de conversión y trazabilidad comercial bajo un mismo equipo.",
-    ctaFunnel: "Explorar las 6 etapas ↓",
-    ctaScan: "Solicitar Opportunity Scan",
-    plateAlt: "Dirección visual de sistemas de crecimiento ENIX Growth",
-    funTag: "ARQUITECTURA DE CONVERSIÓN",
-    funH2: "De la búsqueda inicial al cierre con trazabilidad completa",
-    funLead:
-      "Explora las 6 etapas del sistema y modela un escenario ilustrativo para ver cómo se amplifican tráfico, conversión y calificación.",
-    capTag: "CAPACIDADES DE CRECIMIENTO",
-    capH2: "Marketing conectado al código y a tus ventas",
+      "Unimos ingeniería web, SEO, campañas transparentes en Google y Meta Ads, landing pages de conversión y automatización CRM para hacer crecer tu operación comercial.",
+    ctaPrimary: "Solicitar diagnóstico →",
+    ctaSprint: "Ver Growth Sprint",
+    capEyebrow: "Qué cubre ENIX Growth",
+    capH2: "Todas las piezas de adquisición conectadas en un solo embudo",
     pillars: [
-      { code: "GR-01", title: "SEO Técnico & Arquitectura de Demanda", text: "Estructura indexable real, velocidad móvil, contenido editorial útil y datos estructurados que posicionan por mérito técnico." },
-      { code: "GR-02", title: "Google Ads & Meta Ads Transparentes", text: "Campañas por intención y remarketing pagadas siempre directo desde tus cuentas publicitarias, separadas de nuestros honorarios." },
-      { code: "GR-03", title: "CRO & Páginas de Captación", text: "Diseñamos y programamos landings veloces con mensajes claros, prueba real y formularios o calificación asistida sin fricción." },
-      { code: "GR-04", title: "Analítica, Atribución y CRM", text: "Medición confiable de eventos, conexión con tu flujo comercial y reportes centrados en oportunidades reales, no en vanidad." }
+      {
+        id: "seo",
+        glyph: "performance" as EnixGlyphName,
+        title: "SEO técnico y SEO local",
+        text: "Arquitectura indexable, velocidad móvil, estructura semántica y posicionamiento orgánico orientado a intención de compra."
+      },
+      {
+        id: "ads",
+        glyph: "growth" as EnixGlyphName,
+        title: "Google Ads y Meta Ads",
+        text: "Campañas por intención y remarketing pagadas siempre directo desde tus propias cuentas, separadas de nuestros honorarios."
+      },
+      {
+        id: "conversion",
+        glyph: "creative" as EnixGlyphName,
+        title: "CRO y landing pages",
+        text: "Páginas de captación rápidas con mensajes claros, prueba real y formularios de baja fricción diseñados para convertir."
+      },
+      {
+        id: "estrategia",
+        glyph: "discovery" as EnixGlyphName,
+        title: "Estrategia digital y medición",
+        text: "Priorización de canales, definición de embudo y analítica confiable orientada a oportunidades calificadas."
+      },
+      {
+        id: "branding",
+        glyph: "partners" as EnixGlyphName,
+        title: "Branding y contenido comercial",
+        text: "Claridad de propuesta de valor, identidad visual consistente y piezas editoriales alineadas a ventas."
+      },
+      {
+        id: "crm",
+        glyph: "engineering" as EnixGlyphName,
+        title: "Automatización comercial y CRM",
+        text: "Conexión directa de formularios y leads hacia tu CRM con seguimiento ordenado y atribución limpia."
+      }
     ],
-    transTag: "TRANSPARENCIA COMERCIAL",
-    transH3: "Pauta directa en tus cuentas. Cero promesas falsas de ROAS garantizado.",
-    transP:
-      "Siempre separamos la inversión publicitaria (pagada directamente a Google o Meta desde tu cuenta) de nuestros honorarios de estrategia, diseño, implementación y optimización. Acordamos métricas verificables desde la primera semana.",
-    transCta: "Ver Growth Sprint →",
-    formTag: "EVALUACIÓN DE CRECIMIENTO",
-    formH2: "Conversemos sobre tu embudo actual",
-    formLead: "Cuéntanos qué canales utilizas hoy, qué vendes y dónde sientes la mayor fuga de oportunidades.",
-    formPlaceholder: "Ej: Invertimos en Google Ads pero la web actual convierte poco y no medimos qué leads cierran."
+    simEyebrow: "Modelo ilustrativo",
+    simH2: "Cómo se combinan velocidad, conversión y calificación",
+    simLead:
+      "Explora el embudo de 6 etapas y prueba escenarios hipotéticos de impacto sobre tus propios números.",
+    diagEyebrow: "Diagnóstico de oportunidades",
+    diagH2: "Evaluamos tu sitio, SEO, conversión y automatización",
+    diagLead:
+      "Revisamos rendimiento móvil, indexación en Google, fricción de conversión y oportunidades de automatización para entregarte un plan claro de prioridades.",
+    submitLabel: "Solicitar diagnóstico de Growth",
+    notesPlaceholder: "Ej: Queremos mejorar conversión en landing pages, ordenar Google Ads y medir leads en nuestro CRM."
   },
   en: {
-    title: "Growth — Technical SEO, Paid Media & Conversion Engineering | ENIX Studio",
+    title: "Digital Growth (ENIX Growth) — SEO, Google/Meta Ads, CRO & CRM | ENIX Studio",
     description:
-      "We connect web engineering, technical SEO, paid acquisition, analytics and lead qualification to build predictable demand without empty promises.",
+      "Digital strategy, Google Ads, Meta Ads, technical & local SEO, conversion rate optimization, branding, CRM automation and growth diagnostics.",
     crumbHome: "Home",
-    serviceName: "ENIX Growth — Acquisition, Technical SEO, Paid Media & CRO",
+    serviceName: "ENIX Growth — Acquisition, SEO, CRO & Commercial Automation",
     serviceDesc:
-      "Measurable growth systems combining web engineering, technical SEO, Google and Meta campaigns, conversion optimization and CRM.",
-    tag: "ENIX GROWTH · THE GROWTH ENGINE",
-    h1: "Acquisition engineered as a system, not scattered campaigns.",
+      "Google Ads, Meta Ads, technical & local SEO, landing pages, branding, analytics, CRM and commercial opportunity diagnostics.",
+    eyebrow: "ENIX Growth · Digital Growth",
+    h1: "Measurable acquisition that turns traffic into qualified pipeline.",
     lead:
-      "Sending traffic to a slow or generic site wastes budget. We unite search visibility, paid media, conversion engineering and commercial attribution under one team.",
-    ctaFunnel: "Explore the 6 stages ↓",
-    ctaScan: "Request an Opportunity Scan",
-    plateAlt: "Visual direction for ENIX Growth systems",
-    funTag: "CONVERSION ARCHITECTURE",
-    funH2: "From initial search to close with full traceability",
-    funLead:
-      "Explore the 6 stages of the system and adjust an illustrative scenario to see how traffic, conversion and qualification compound.",
-    capTag: "GROWTH CAPABILITIES",
-    capH2: "Marketing connected to code and real sales",
+      "We unite web engineering, SEO, transparent Google and Meta Ads, conversion landing pages and CRM automation to grow your commercial pipeline.",
+    ctaPrimary: "Request a diagnostic →",
+    ctaSprint: "See Growth Sprint",
+    capEyebrow: "What ENIX Growth covers",
+    capH2: "Every acquisition piece wired into one measurable funnel",
     pillars: [
-      { code: "GR-01", title: "Technical SEO & Demand Architecture", text: "Clean indexable structure, mobile speed, useful editorial content and structured data that rank on technical merit." },
-      { code: "GR-02", title: "Transparent Google & Meta Ads", text: "High-intent search and remarketing paid directly from your own ad accounts, always separate from our studio fees." },
-      { code: "GR-03", title: "CRO & Conversion Landings", text: "Fast landing pages engineered with clear positioning, real proof and frictionless forms or guided qualification." },
-      { code: "GR-04", title: "Analytics, Attribution & CRM", text: "Reliable event tracking, direct CRM wiring and reporting centered on qualified opportunities instead of vanity clicks." }
+      {
+        id: "seo",
+        glyph: "performance" as EnixGlyphName,
+        title: "Technical & local SEO",
+        text: "Clean indexable architecture, mobile speed, structured data and search positioning around buyer intent."
+      },
+      {
+        id: "ads",
+        glyph: "growth" as EnixGlyphName,
+        title: "Google Ads & Meta Ads",
+        text: "High-intent search and remarketing paid directly from your own ad accounts, always separate from our fees."
+      },
+      {
+        id: "conversion",
+        glyph: "creative" as EnixGlyphName,
+        title: "CRO & landing pages",
+        text: "Fast conversion landing pages with clear positioning, real proof and low-friction inquiry forms."
+      },
+      {
+        id: "estrategia",
+        glyph: "discovery" as EnixGlyphName,
+        title: "Digital strategy & analytics",
+        text: "Channel prioritization, funnel design and reliable attribution centered on qualified opportunities."
+      },
+      {
+        id: "branding",
+        glyph: "partners" as EnixGlyphName,
+        title: "Branding & commercial content",
+        text: "Sharp value proposition, cohesive visual identity and editorial assets aligned with sales."
+      },
+      {
+        id: "crm",
+        glyph: "engineering" as EnixGlyphName,
+        title: "Commercial automation & CRM",
+        text: "Direct wiring of forms and leads into your CRM with structured follow-up and clean attribution."
+      }
     ],
-    transTag: "COMMERCIAL TRANSPARENCY",
-    transH3: "Media spend in your own accounts. Zero fake ROAS guarantees.",
-    transP:
-      "We always separate ad spend (paid directly to Google or Meta from your account) from our strategy, design, engineering and optimization fees. We agree on verifiable metrics from week one.",
-    transCta: "See Growth Sprint →",
-    formTag: "GROWTH REVIEW",
-    formH2: "Let's review your current funnel",
-    formLead: "Tell us which channels you run today, what you sell and where you see the biggest drop-off.",
-    formPlaceholder: "E.g. We invest in Google Ads but our site converts poorly and we can't trace which leads close."
+    simEyebrow: "Illustrative model",
+    simH2: "How speed, conversion and qualification compound",
+    simLead:
+      "Explore our 6-stage funnel and test hypothetical impact scenarios with your own baseline numbers.",
+    diagEyebrow: "Opportunity diagnostic",
+    diagH2: "We audit your site, SEO, conversion and automation",
+    diagLead:
+      "We review mobile speed, search indexing, conversion friction and automation opportunities to deliver a clear priority roadmap.",
+    submitLabel: "Request Growth diagnostic",
+    notesPlaceholder: "E.g. We want to improve landing page conversion, structure Google Ads and track leads in our CRM."
   }
 }[lang];
 
@@ -95,7 +153,12 @@ const jsonLdNodes = [
     { name: T.crumbHome, path: href("/") },
     { name: "Growth", path }
   ]),
-  buildServiceSchema({ name: T.serviceName, description: T.serviceDesc, path, serviceType: "Growth Engineering & Performance Marketing" })
+  buildServiceSchema({
+    name: T.serviceName,
+    description: T.serviceDesc,
+    path,
+    serviceType: "Digital Growth, SEO & Conversion Optimization"
+  })
 ];
 ---
 
@@ -104,82 +167,86 @@ const jsonLdNodes = [
   description={T.description}
   lang={lang}
   alternates={{ es: "/growth/", en: "/en/growth/" }}
-  shaderPalette="amber"
-  shaderOpacity={0.32}
+  shaderPalette="none"
+  hideFloatingSteve={true}
   jsonLdNodes={jsonLdNodes}
 >
   <section class="gr-hero">
-    <div class="lc-container">
-      <div class="gr-hero-top">
-        <div>
-          <span class="lc-mono-tag">{T.tag}</span>
-          <h1 class="lc-display-h1" style="max-width:16ch;">{T.h1}</h1>
-        </div>
-        <div class="gr-hero-right">
-          <p class="lc-lead">{T.lead}</p>
-          <div style="display:flex; flex-wrap:wrap; gap:0.8rem; margin-top:1.35rem;">
-            <a href="#funnel-growth" class="lc-btn-vermilion">{T.ctaFunnel}</a>
-            <a href={href("/opportunity-scan/")} class="lc-btn-ghost">{T.ctaScan}</a>
-          </div>
+    <div class="lc-container gr-hero-grid">
+      <div>
+        <span class="gr-kicker">{T.eyebrow}</span>
+        <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">{T.h1}</h1>
+        <p class="lc-lead">{T.lead}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+          <a href="#diagnostico" class="lc-btn-vermilion">{T.ctaPrimary}</a>
+          <a href="/sprints/#growth" class="lc-btn-ghost">{T.ctaSprint}</a>
         </div>
       </div>
 
-      <figure class="gr-wide-plate">
-        <img src="/assets/plates/plate-growth.jpg" alt={T.plateAlt} width="1600" height="900" loading="eager" decoding="async" />
+      <figure class="gr-hero-media">
+        <img
+          src="/assets/plates/plate-growth.jpg"
+          alt={T.serviceName}
+          width="1600"
+          height="1067"
+          loading="eager"
+          decoding="async"
+        />
       </figure>
     </div>
   </section>
 
-  <section id="funnel-growth" class="lc-section">
+  <!-- Commercial Capabilities on Light Editorial Surface -->
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <div style="max-width:740px; margin-bottom:2.25rem;">
+        <span class="gr-kicker" style="color:#b92f0e;">{T.capEyebrow}</span>
+        <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0;">{T.capH2}</h2>
+      </div>
+
+      <div class="gr-pillars-grid">
+        {T.pillars.map((item) => (
+          <article id={item.id} class="gr-card">
+            <div style="color:#131110;">
+              <EnixIcon name={item.glyph} size={32} />
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Funnel Simulator -->
+  <section class="lc-section">
     <div class="lc-container">
       <div style="max-width:740px; margin-bottom:2rem;">
-        <span class="lc-mono-tag">{T.funTag}</span>
-        <h2 class="lc-display-h2">{T.funH2}</h2>
-        <p class="lc-lead">{T.funLead}</p>
+        <span class="gr-kicker">{T.simEyebrow}</span>
+        <h2 class="lc-display-h2" style="margin:0.45rem 0 0.75rem;">{T.simH2}</h2>
+        <p class="lc-lead" style="margin:0;">{T.simLead}</p>
       </div>
       <GrowthEngineSimulator client:visible lang={lang} />
     </div>
   </section>
 
-  <section class="lc-section lc-section-bone">
-    <div class="lc-container">
-      <span class="lc-mono-tag">{T.capTag}</span>
-      <h2 class="lc-display-h2" style="color:#131110;">{T.capH2}</h2>
-
-      <div class="gr-pillars-grid">
-        {T.pillars.map((item) => (
-          <article class="lc-bone-panel">
-            <h3 style="font-family:var(--font-display); font-size:1.3rem; margin:0 0 0.6rem; color:#131110;">{item.title}</h3>
-            <p style="font-size:0.95rem; line-height:1.58;">{item.text}</p>
-          </article>
-        ))}
-      </div>
-
-      <div class="gr-transparency-box">
-        <div>
-          <span class="lc-mono-tag">{T.transTag}</span>
-          <h3 style="font-family:var(--font-display); font-size:1.45rem; margin:0.45rem 0; color:#fff;">{T.transH3}</h3>
-          <p style="color:rgba(255,255,255,0.82); max-width:66ch; line-height:1.58;">{T.transP}</p>
-        </div>
-        <a href={href("/sprints/#growth")} class="lc-btn-vermilion">{T.transCta}</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="lc-section">
+  <!-- Consolidated Diagnostic / Opportunity Scan Section -->
+  <section id="diagnostico" class="lc-section lc-section-bone" style="scroll-margin-top:88px;">
     <div class="lc-container gr-form-split">
       <div>
-        <span class="lc-mono-tag">{T.formTag}</span>
-        <h2 class="lc-display-h2">{T.formH2}</h2>
-        <p class="lc-lead">{T.formLead}</p>
+        <span class="gr-kicker" style="color:#b92f0e;">{T.diagEyebrow}</span>
+        <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0.85rem;">{T.diagH2}</h2>
+        <p style="color:#3e3733; font-size:1.02rem; line-height:1.62; margin:0;">{T.diagLead}</p>
       </div>
-      <div class="lc-glass-panel">
+      <div class="lc-bone-panel">
         <LivingInquiryForm
           client:visible
           lang={lang}
-          inquiryType="project"
+          tone="bone"
+          inquiryType="opportunity-scan"
           sourcePage={path}
-          notesPlaceholder={T.formPlaceholder}
+          submitLabel={T.submitLabel}
+          notesPlaceholder={T.notesPlaceholder}
         />
       </div>
     </div>
@@ -188,45 +255,62 @@ const jsonLdNodes = [
 
 <style>
   .gr-hero {
-    padding: clamp(3rem, 7vh, 5rem) 0 clamp(2rem, 5vh, 3.5rem);
+    padding: clamp(3.25rem, 7vh, 5.25rem) 0 clamp(2.5rem, 5vh, 4rem);
   }
-  .gr-hero-top {
+  .gr-hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    align-items: end;
-    margin-bottom: 2.25rem;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
+    align-items: center;
   }
-  .gr-wide-plate {
+  .gr-hero-media {
     margin: 0;
-    border-radius: 18px;
+    border-radius: 16px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    aspect-ratio: 21 / 8;
+    aspect-ratio: 4 / 3;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     background: #121010;
   }
-  .gr-wide-plate img {
+  .gr-hero-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
+  .gr-kicker {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f6bf9a;
+  }
   .gr-pillars-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
     gap: 1.25rem;
-    margin-top: 2rem;
   }
-  .gr-transparency-box {
-    margin-top: 2rem;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border-radius: 16px;
-    background: #121010;
-    color: #ffffff;
+  .gr-card {
+    scroll-margin-top: 92px;
+    background: #ffffff;
+    border: 1px solid rgba(19, 17, 16, 0.12);
+    border-radius: 14px;
+    padding: 1.5rem;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .gr-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0.25rem 0 0;
+    color: #131110;
+  }
+  .gr-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.56;
+    color: #463f3a;
   }
   .gr-form-split {
     display: grid;
@@ -234,13 +318,10 @@ const jsonLdNodes = [
     gap: clamp(1.75rem, 4vw, 3.5rem);
     align-items: start;
   }
-  @media (max-width: 920px) {
-    .gr-hero-top,
+  @media (max-width: 900px) {
+    .gr-hero-grid,
     .gr-form-split {
       grid-template-columns: 1fr;
-    }
-    .gr-wide-plate {
-      aspect-ratio: 16 / 9;
     }
   }
 </style>

@@ -1,30 +1,25 @@
 import type { APIRoute } from "astro";
 import { siteConfig } from "@/content/site";
-import { getRedisClient } from "@/lib/redis";
 import {
   sanitizeField,
   validatePartnerApplication,
   type PartnerApplication,
   type PartnerApplicationInput
 } from "@/lib/partners/schema";
+import {
+  checkRateLimit,
+  escapeHtml,
+  getClientIp,
+  getIdempotentRef,
+  isAllowedOrigin,
+  jsonResponse,
+  persistLeadRecord,
+  saveIdempotentRef
+} from "@/lib/server/lead-utils";
 
 export const prerender = false;
 
 const RESEND_API_URL = "https://api.resend.com/emails";
-const idempotencyCache = new Map<string, { referenceId: string; createdAt: number }>();
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-
-const ALLOWED_ORIGINS = [
-  "https://www.enix.studio",
-  "https://enix.studio",
-  "http://localhost:4321",
-  "http://localhost:4322",
-  "http://localhost:4324",
-  "http://localhost:4325",
-  "http://127.0.0.1:4321",
-  "http://127.0.0.1:4322",
-  "http://127.0.0.1:4325"
-];
 
 const MODALITY_LABELS: Record<PartnerApplication["modality"], string> = {
   agency: "Agency Partner (Marca blanca / Ingeniería)",
@@ -33,108 +28,21 @@ const MODALITY_LABELS: Record<PartnerApplication["modality"], string> = {
   referral: "Referral Partner (Oportunidades comerciales)"
 };
 
-function isAllowedOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  if (ALLOWED_ORIGINS.includes(origin)) return true;
-  if (/^https:\/\/enix-[a-z0-9-]+-danifronters-projects\.vercel\.app$/.test(origin)) {
-    return true;
-  }
-  return false;
-}
-
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "x-robots-tag": "noindex, nofollow"
-    }
-  });
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-async function checkPartnerRateLimit(ip: string): Promise<boolean> {
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      const key = `enix:partner:rate:${ip}`;
-      const count = await redis.incr(key);
-      if (count === 1) await redis.expire(key, 60);
-      return count > 5;
-    } catch {
-      // Fall through to local memory guard
-    }
-  }
-  const now = Date.now();
-  const record = rateLimitMap.get(ip);
-  if (!record || now > record.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + 60_000 });
-    return false;
-  }
-  record.count += 1;
-  return record.count > 5;
-}
-
-async function getIdempotentPartnerRef(key: string): Promise<string | null> {
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      const val = await redis.get<string>(`enix:partner:idem:${key}`);
-      if (typeof val === "string" && val) return val;
-    } catch {
-      // fall through
-    }
-  }
-  const existing = idempotencyCache.get(key);
-  if (existing && Date.now() - existing.createdAt < 30 * 60_000) {
-    return existing.referenceId;
-  }
-  return null;
-}
-
-async function saveIdempotentPartnerRef(key: string, referenceId: string): Promise<void> {
-  idempotencyCache.set(key, { referenceId, createdAt: Date.now() });
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      await redis.set(`enix:partner:idem:${key}`, referenceId, { ex: 1800 });
-    } catch {
-      // non-fatal
-    }
-  }
-}
+const json = jsonResponse;
+const checkPartnerRateLimit = (ip: string) => checkRateLimit("partner", ip, 5);
+const getIdempotentPartnerRef = (key: string) => getIdempotentRef("partner", key);
+const saveIdempotentPartnerRef = (key: string, referenceId: string) =>
+  saveIdempotentRef("partner", key, referenceId);
 
 async function persistPartnerApplicationRecord(
   referenceId: string,
   application: PartnerApplication,
   originHeader: string
 ): Promise<boolean> {
-  const redis = getRedisClient();
-  if (!redis) return false;
-  try {
-    await redis.set(
-      `enix:partner:app:${referenceId}`,
-      JSON.stringify({
-        referenceId,
-        receivedAt: new Date().toISOString(),
-        origin: originHeader || "direct",
-        ...application
-      }),
-      { ex: 60 * 60 * 24 * 90 }
-    );
-    return true;
-  } catch {
-    return false;
-  }
+  return persistLeadRecord("partner:app", referenceId, {
+    origin: originHeader || "direct",
+    ...application
+  });
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -143,10 +51,7 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ ok: false, code: "forbidden_origin", message: "Origen no autorizado." }, 403);
     }
 
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      "local";
+    const ip = getClientIp(request);
 
     if (await checkPartnerRateLimit(ip)) {
       return json(
