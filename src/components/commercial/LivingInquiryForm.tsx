@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 
 export type InquiryType = "project" | "partner" | "rescue" | "sprint" | "opportunity-scan";
 
@@ -76,6 +76,21 @@ export default function LivingInquiryForm({
   const [idempotencyKey] = useState(
     () => `inq-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
   );
+
+  // Allow page-local interactive selectors (like Sprint Finder) to prefill interest cleanly
+  useEffect(() => {
+    const onPrefill = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ notes?: string; inquiryType?: InquiryType }>).detail;
+      if (detail?.inquiryType) {
+        setSelectedType(detail.inquiryType);
+      }
+      if (detail?.notes) {
+        setNotes(detail.notes);
+      }
+    };
+    window.addEventListener("enix:prefill-inquiry", onPrefill);
+    return () => window.removeEventListener("enix:prefill-inquiry", onPrefill);
+  }, []);
 
   const isBone = tone === "bone";
   const inputStyle: React.CSSProperties = isBone

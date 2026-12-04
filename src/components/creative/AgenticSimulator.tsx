@@ -587,8 +587,8 @@ export default function AgenticSimulator({ lang = "es" }: { lang?: "es" | "en" }
               overflowX: "auto"
             }}
           >
-            <div style={{ fontSize: "0.64rem", color: "rgba(255,255,255,0.45)", marginBottom: "0.35rem" }}>
-              SIMULATED TELEMETRY PAYLOAD
+            <div style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.5)", marginBottom: "0.35rem" }}>
+              {lang === "en" ? "Sample execution output" : "Ejemplo de salida ejecutada"}
             </div>
             <code>{step.output}</code>
           </div>

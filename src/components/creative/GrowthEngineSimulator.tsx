@@ -201,7 +201,7 @@ export default function GrowthEngineSimulator({ lang = "es" }: { lang?: "es" | "
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.85rem" }}>
           <div>
             <span className="lc-mono-tag">
-              {lang === "en" ? "ILLUSTRATIVE SCENARIO EXPLORER" : "EXPLORADOR DE ESCENARIO ILUSTRATIVO"}
+              {lang === "en" ? "Scenario simulator" : "Simulador de impacto"}
             </span>
             <h3 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.35rem, 2.4vw, 1.85rem)", marginTop: "0.45rem", color: "#fff" }}>
               {lang === "en"
@@ -211,8 +211,8 @@ export default function GrowthEngineSimulator({ lang = "es" }: { lang?: "es" | "
           </div>
           <span className="lc-sim-banner">
             {lang === "en"
-              ? "HYPOTHETICAL MODEL · NOT A GUARANTEE OR HISTORICAL METRIC"
-              : "ESCENARIO HIPOTÉTICO · NO ES GARANTÍA NI MÉTRICA HISTÓRICA"}
+              ? "Illustrative estimate · Not a guarantee"
+              : "Estimación ilustrativa · No es garantía"}
           </span>
         </div>
 

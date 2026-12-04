@@ -1,0 +1,13 @@
+---
+import { EnixGlyph, type EnixGlyphName } from "./EnixIcons";
+
+interface Props {
+  name: EnixGlyphName;
+  size?: number;
+  accent?: string;
+  class?: string;
+}
+
+const { name, size = 32, accent = "#E8451E", class: className } = Astro.props;
+---
+<EnixGlyph name={name} size={size} accent={accent} className={className} />

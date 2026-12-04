@@ -1,5 +1,7 @@
 ---
 import { alternateLangHref, isHomePath, localizedHref, toBasePath } from "@/lib/i18n";
+import EnixIcon from "@/components/icons/EnixIcon.astro";
+import type { EnixGlyphName } from "@/components/icons/EnixIcons";
 
 interface Props {
   currentPath?: string;
@@ -28,10 +30,10 @@ const primaryLinks = [
   { href: href("/contact/"), label: isEn ? "Contact" : "Contacto" }
 ];
 
-const coreDisciplines = [
-  { code: "01", href: href("/industries/"), label: "ENIX Industries", desc: isEn ? "Platforms for industry, mining, contractors and education." : "Plataformas para industria, minería, contratistas y educación." },
-  { code: "02", href: href("/factory/"), label: "ENIX Factory", desc: isEn ? "Custom software, apps, APIs and on-demand engineering." : "Software a medida, apps, APIs e ingeniería bajo demanda." },
-  { code: "03", href: href("/growth/"), label: "ENIX Growth", desc: isEn ? "Google/Meta Ads, technical SEO, CRO and CRM automation." : "Google/Meta Ads, SEO técnico, CRO y automatización CRM." }
+const coreDisciplines: Array<{ glyph: EnixGlyphName; href: string; label: string; desc: string }> = [
+  { glyph: "industries", href: href("/industries/"), label: "ENIX Industries", desc: isEn ? "Platforms for industry, mining, contractors and education." : "Plataformas para industria, minería, contratistas y educación." },
+  { glyph: "factory", href: href("/factory/"), label: "ENIX Factory", desc: isEn ? "Custom software, apps, APIs and on-demand engineering." : "Software a medida, apps, APIs e ingeniería bajo demanda." },
+  { glyph: "growth", href: href("/growth/"), label: "ENIX Growth", desc: isEn ? "Google/Meta Ads, technical SEO, CRO and CRM automation." : "Google/Meta Ads, SEO técnico, CRO y automatización CRM." }
 ];
 
 const specializedLinks = [
@@ -126,6 +128,9 @@ const altLangLabel = isEn ? "ES" : "EN";
         <div class="enix-exp-core-list">
           {coreDisciplines.map((d) => (
             <a href={d.href} class="enix-exp-core-item">
+              <span class="enix-exp-glyph" aria-hidden="true">
+                <EnixIcon name={d.glyph} size={28} />
+              </span>
               <div>
                 <strong>{d.label}</strong>
                 <span>{d.desc}</span>
@@ -172,7 +177,9 @@ const altLangLabel = isEn ? "ES" : "EN";
       {coreDisciplines.map((d) => (
         <a href={d.href} class={`enix-mobile-link ${isCurrent(d.href) ? "is-active" : ""}`}>
           <span>{d.label}</span>
-          <small>{d.code}</small>
+          <span style="display:inline-flex; color:rgba(255,255,255,0.72);" aria-hidden="true">
+            <EnixIcon name={d.glyph} size={22} />
+          </span>
         </a>
       ))}
     </div>
@@ -461,7 +468,7 @@ const altLangLabel = isEn ? "ES" : "EN";
 
   .enix-exp-core-item {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 32px 1fr auto;
     align-items: center;
     gap: 1rem;
     padding: 1.15rem 0.5rem;

@@ -168,8 +168,8 @@ export default function EngineeringRoom({ lang = "es" }: { lang?: "es" | "en" })
               }}
             >
               <span style={{ fontWeight: 600, fontSize: "0.98rem" }}>{item.name}</span>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: active ? "#f6bf9a" : "rgba(255,255,255,0.38)" }}>
-                {active ? "ACTIVE" : "INSPECT"}
+              <span style={{ fontSize: "0.85rem", color: active ? "#e8451e" : "rgba(255,255,255,0.34)" }}>
+                {active ? "→" : ""}
               </span>
             </button>
           );
@@ -194,7 +194,6 @@ export default function EngineeringRoom({ lang = "es" }: { lang?: "es" | "en" })
             <span className="lc-mono-tag">
               {current.name}
             </span>
-            <span className="lc-chip-pill">ENGINEERING SPEC</span>
           </div>
 
           <h3 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.5rem, 2.6vw, 2.15rem)", marginTop: "1rem", lineHeight: 1.1, color: "#fff" }}>
