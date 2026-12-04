@@ -1,11 +1,11 @@
 {
   "name": "ENIX Studio",
   "short_name": "ENIX Studio",
-  "description": "Diseño, desarrollo y marketing digital a medida para emprendedores y empresas.",
+  "description": "Diseño y desarrollo web, software a medida, inteligencia artificial y crecimiento digital.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF8F6",
-  "theme_color": "#301B3C",
+  "background_color": "#090808",
+  "theme_color": "#090808",
   "lang": "es",
   "icons": [
     {

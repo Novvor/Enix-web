@@ -44,13 +44,13 @@ export function buildOrganizationSchema() {
   };
 }
 
-export function buildWebSiteSchema() {
+export function buildWebSiteSchema(lang: "es" | "en" = "es") {
   return {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     url: `${siteConfig.siteUrl}/`,
     name: siteConfig.brandName,
-    inLanguage: "es",
+    inLanguage: lang,
     publisher: {
       "@id": ORG_ID
     }

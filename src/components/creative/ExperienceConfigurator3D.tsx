@@ -280,11 +280,13 @@ export default function ExperienceConfigurator3D() {
     );
     observer.observe(container);
 
-    const clock = new THREE.Clock();
+    let lastTime = performance.now();
     const renderLoop = () => {
       rafId = requestAnimationFrame(renderLoop);
+      const now = performance.now();
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
       if (!visible) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
       if (!reducedMotion && !isDragging) {
         targetRotY += dt * 0.28;
       }
@@ -368,7 +370,10 @@ export default function ExperienceConfigurator3D() {
           <div ref={mountRef} style={{ width: "100%", height: "100%", minHeight: 440 }} />
         ) : (
           <img
-            src="/assets/plates/plate-experiences.jpg"
+            src="/assets/plates/plate-experiences.webp"
+            width={1600}
+            height={893}
+            decoding="async"
             alt="Escultura interactiva ENIX Experiences (fallback sin WebGL)"
             style={{ width: "100%", height: "100%", objectFit: "cover", minHeight: 440 }}
           />

@@ -1300,7 +1300,7 @@ export function processCommercialTurn(
     users: [...brief.users, ...newUsers],
     requirements: [...brief.requirements, ...newReqs]
   };
-  const readiness = computeBriefReadiness(previewBrief);
+  void computeBriefReadiness(previewBrief);
 
   // 3. Craft concise, value-first recommendation (25–55 words target) + low-friction contact capture
   const links: { label: string; href: string }[] = [];

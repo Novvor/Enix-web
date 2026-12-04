@@ -52,7 +52,7 @@ const ogImageUrl = new URL(ogImage, siteConfig.siteUrl).toString();
 
 const graphNodes: Record<string, unknown>[] = [
   buildOrganizationSchema(),
-  buildWebSiteSchema(),
+  buildWebSiteSchema(lang),
   ...jsonLdNodes
 ];
 const structuredData = JSON.stringify(buildJsonLdGraph(graphNodes));
@@ -85,6 +85,9 @@ const structuredData = JSON.stringify(buildJsonLdGraph(graphNodes));
 <!-- Open Graph / Social -->
 <meta property="og:type" content={ogType} />
 <meta property="og:locale" content={lang === "en" ? "en_US" : "es_CL"} />
+{alternates?.es && alternates?.en && (
+  <meta property="og:locale:alternate" content={lang === "en" ? "es_CL" : "en_US"} />
+)}
 <meta property="og:site_name" content={siteConfig.brandName} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
@@ -99,6 +102,7 @@ const structuredData = JSON.stringify(buildJsonLdGraph(graphNodes));
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={title} />
 
 <!-- Structured Data (JSON-LD) -->
 {!omitCanonical && <script type="application/ld+json" set:html={structuredData} />}

@@ -1,31 +1,32 @@
-# ENIX Studio — Resumen estructurado del sitio público
+# ENIX Studio — Public Site Overview
 
-> ENIX Studio (https://www.enix.studio), parte de NOVVOR, diseña y desarrolla soluciones digitales a medida y estrategias de marketing digital para emprendedores y empresas desde Santiago de Chile hacia Latinoamérica y mercados globales.
-> El asistente web ayuda a definir el alcance del proyecto; el equipo de ENIX diseña, desarrolla, planifica y acompaña su implementación.
+> ENIX Studio (https://www.enix.studio), part of NOVVOR, is a digital engineering, AI systems and measurable growth studio serving companies and agencies across Latin America and globally.
+> Visitors can scope projects interactively with Steve or contact our senior engineering team directly at hello@enix.studio.
 
-## Soluciones tecnológicas
-- [Vista general de soluciones](https://www.enix.studio/solutions/): Capacidades tecnológicas a medida.
-- [Sitios web](https://www.enix.studio/solutions/websites/): Webs comerciales, corporativas y páginas de captación.
-- [Aplicaciones](https://www.enix.studio/solutions/applications/): Aplicaciones web y móviles centradas en el uso real.
-- [Sistemas de gestión](https://www.enix.studio/solutions/management-systems/): Organización de pedidos, inventario, roles y operación interna.
-- [Portales y plataformas](https://www.enix.studio/solutions/platforms/): Espacios compartidos para clientes, equipos y colaboradores.
-- [Automatizaciones](https://www.enix.studio/solutions/automations/): Integración de herramientas y reducción de tareas repetitivas.
-- [Soluciones de IA](https://www.enix.studio/solutions/ai-solutions/): Asistentes sobre fuentes verificadas con revisión humana.
+## Core Commercial Pillars (ES)
+- [Inicio](https://www.enix.studio/): Presentación general de ENIX Studio y asistente comercial Steve.
+- [Industrias](https://www.enix.studio/industries/): Software y sistemas digitales por sector (minería, industria, contratistas, educación, salud, comercio B2B y servicios).
+- [Minería, Industria y Contratistas](https://www.enix.studio/industries/industrial/): Aplicaciones offline-first en terreno, trazabilidad e integraciones ERP.
+- [Educación, OTEC y Capacitación](https://www.enix.studio/industries/education/): Admisión digital, operación académica y portales de alumnos y empresas.
+- [Software e IA — ENIX Factory](https://www.enix.studio/factory/): Diseño y desarrollo web, aplicaciones, sistemas empresariales, APIs/MCP, experiencias digitales y modernización.
+- [Agentic Systems](https://www.enix.studio/factory/agentic-systems/): Agentes de IA supervisados con RAG, control de costos y derivación humana.
+- [Crecimiento digital — ENIX Growth](https://www.enix.studio/growth/): SEO técnico y local, Google Ads, Meta Ads, CRO, landing pages, branding, CRM y diagnóstico digital.
+- [ENIX Sprints](https://www.enix.studio/sprints/): Seis intervenciones de alcance acotado con entregable concreto (Discovery, Engineering, Agentic AI, Creative, Growth, Performance & SEO).
+- [Rescate de software](https://www.enix.studio/rescue/): Auditoría forense, contención y estabilización de software heredado o detenido.
+- [ENIX Partners](https://www.enix.studio/partners/): Programa de colaboración tecnológica y comercial (Agency, Technology, Solution y Referral Partners).
 
-## Marketing digital y marca
-- [Marketing digital](https://www.enix.studio/marketing/): Estrategia, campañas, contenido, SEO y analítica conectados a la experiencia digital.
-- [Estrategia digital](https://www.enix.studio/marketing/digital-strategy/): Diagnóstico, objetivos, público y selección de canales.
-- [Publicidad digital](https://www.enix.studio/marketing/digital-advertising/): Google Ads y Meta Ads con inversión publicitaria separada de honorarios.
-- [SEO y presencia local](https://www.enix.studio/marketing/seo-local/): Arquitectura orgánica, contenidos y búsquedas locales.
-- [Contenido y redes sociales](https://www.enix.studio/marketing/content-social/): Estrategia editorial, textos y diseño de piezas.
-- [Email y automatización comercial](https://www.enix.studio/marketing/email-crm-automation/): Seguimiento oportuno y conexión con herramientas existentes.
-- [Analítica y conversión](https://www.enix.studio/marketing/analytics-cro/): Medición de eventos clave y mejora de recorridos.
-- [Branding y diseño de marca](https://www.enix.studio/marketing/brand-design/): Identidad de marca completa o piezas acotadas para campaña.
+## Proof, Demos & Studio
+- [Lab y Demos](https://www.enix.studio/lab/): Demostraciones operativas en vivo de reservas, pedidos multi-área y automatización B2B.
+- [Work](https://www.enix.studio/work/): Archivo verificable de capacidades y plataformas propias.
+- [Studio y Proceso](https://www.enix.studio/studio/): Principios de ingeniería y método de entrega en cuatro etapas.
+- [Insights](https://www.enix.studio/insights/): Artículos técnicos sobre ingeniería, IA gobernada, Web Vitals y rescate de software.
+- [Contacto](https://www.enix.studio/contact/): Evaluación directa con el equipo (hello@enix.studio).
 
-## Públicos, demostraciones y estudio
-- [Emprendedores y negocios](https://www.enix.studio/for/entrepreneurs/)
-- [Empresas y operaciones](https://www.enix.studio/for/businesses/)
-- [Demostraciones interactivas con datos de ejemplo](https://www.enix.studio/demos/): Reservas, gestión de pedidos y automatización.
-- [Cómo trabajamos](https://www.enix.studio/how-we-work/): Etapas, entregables y colaboración.
-- [Estudio](https://www.enix.studio/studio/): Enfoque y principios de trabajo.
-- [Contacto](https://www.enix.studio/contact/): hello@enix.studio
+## English Pages (EN)
+- [Home (EN)](https://www.enix.studio/en/)
+- [Industries (EN)](https://www.enix.studio/en/industries/)
+- [Software & AI — Factory (EN)](https://www.enix.studio/en/factory/)
+- [Agentic Systems (EN)](https://www.enix.studio/en/factory/agentic-systems/)
+- [Digital Growth (EN)](https://www.enix.studio/en/growth/)
+- [Partners (EN)](https://www.enix.studio/en/partners/)
+- [Contact (EN)](https://www.enix.studio/en/contact/)

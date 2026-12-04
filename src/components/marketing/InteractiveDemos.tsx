@@ -172,9 +172,9 @@ export default function InteractiveDemos({ activeSlug, compact = false, darkSurf
 
           {!hideHeader && (
             <>
-              <h3 className="heading-md" style={{ color: textMain }}>
+              <h2 className="heading-md" style={{ color: textMain }}>
                 {currentMeta.title}
-              </h3>
+              </h2>
 
               <p style={{ fontSize: "0.95rem", color: textMain, fontWeight: 500, lineHeight: 1.5 }}>
                 {currentMeta.businessNeed}

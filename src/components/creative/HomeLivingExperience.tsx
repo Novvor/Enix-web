@@ -92,7 +92,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "POR QUÉ ENIX STUDIO",
         title: "Tu sitio y tu software deberían cerrar negocios por sí solos.",
         copy: "Unimos dirección artística internacional, ingeniería de software senior, sistemas agénticos de IA y crecimiento medible bajo un solo techo.",
-        image: `${P}plate-experiences.jpg`,
+        image: `${P}plate-experiences.webp`,
         alt: "Escultura en cromo líquido y vidrio ahumado ENIX Studio",
         primaryLabel: "Ver casos y trabajo",
         primaryHref: "/work/",
@@ -106,7 +106,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX INDUSTRIES",
         title: "Operaciones críticas sin fricción ni planillas.",
         copy: "Plataformas sectoriales para industria, minería, contratistas y educación: diseñadas para el trabajo real en terreno y operación compleja.",
-        image: `${P}plate-industries.jpg`,
+        image: `${P}plate-industries.webp`,
         alt: "Macro escultórico industrial en titanio anodizado y acero cepillado",
         specs: [
           "Portales de contratistas, mantenimiento y control documental",
@@ -125,7 +125,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX FACTORY",
         title: "Tu fábrica de software senior y sistemas agénticos.",
         copy: "Software a medida, apps web y móviles, APIs críticas, sistemas multiagente en producción y ENIX Rescue para recuperar proyectos detenidos.",
-        image: `${P}plate-factory.jpg`,
+        image: `${P}plate-factory.webp`,
         alt: "Escultura arquitectónica de vidrio ahumado, cerámica y refracción óptica bermellón",
         specs: [
           "Software a medida, arquitectura limpia y modernización",
@@ -144,7 +144,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX GROWTH",
         title: "Captación medible y ventas. Cero humo.",
         copy: "Google Ads, Meta Ads, SEO técnico de alto rendimiento, CRO, analítica y CRM conectados en un sistema comercial orientado a ingresos.",
-        image: `${P}plate-growth.jpg`,
+        image: `${P}plate-growth.webp`,
         alt: "Ondas escultóricas laqueadas en bermellón y marfil sobre negro carbón",
         specs: [
           "Adquisición pagada con separación clara de pauta y gestión",
@@ -163,7 +163,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX EXPERIENCES",
         title: "Experiencias WebGL que imponen autoridad.",
         copy: "Sitios inmersivos, configuradores 3D, showrooms digitales y visualización de maquinaria para empresas que compiten en serio.",
-        image: `${P}plate-experiences.jpg`,
+        image: `${P}plate-experiences.webp`,
         alt: "Onda escultórica vertical en vidrio ahumado y cromo líquido con cáusticas cobre",
         specs: [
           "Creative development en Astro, Three.js, GLSL y GSAP",
@@ -178,18 +178,18 @@ const COPY: Record<Lang, HomeCopy> = {
       }
     ],
     topPosters: [
-      { tag: "SPRINT 01", title: "Discovery Sprint", sub: "Arquitectura, alcance y plan V1 claro", img: `${P}plate-factory.jpg`, href: "/sprints/#discovery" },
-      { tag: "SPRINT 02", title: "AI & Agentic Sprint", sub: "Agentes y automatización con gobernanza real", img: `${P}plate-experiences.jpg`, href: "/sprints/#ai" },
-      { tag: "SPRINT 03", title: "Engineering Sprint", sub: "Destrabamos módulos e integraciones críticas", img: `${P}plate-industries.jpg`, href: "/sprints/#engineering" },
-      { tag: "SPRINT 04", title: "Growth Sprint", sub: "Landing de conversión + Ads + CRM", img: `${P}plate-growth.jpg`, href: "/sprints/#growth" },
-      { tag: "INTERVENCIÓN", title: "ENIX Rescue", sub: "Recuperamos proyectos detenidos o lentos", img: `${P}plate-partners.jpg`, href: "/rescue/" }
+      { tag: "SPRINT 01", title: "Discovery Sprint", sub: "Arquitectura, alcance y plan V1 claro", img: `${P}plate-factory.webp`, href: "/sprints/#discovery" },
+      { tag: "SPRINT 02", title: "AI & Agentic Sprint", sub: "Agentes y automatización con gobernanza real", img: `${P}plate-experiences.webp`, href: "/sprints/#ai" },
+      { tag: "SPRINT 03", title: "Engineering Sprint", sub: "Destrabamos módulos e integraciones críticas", img: `${P}plate-industries.webp`, href: "/sprints/#engineering" },
+      { tag: "SPRINT 04", title: "Growth Sprint", sub: "Landing de conversión + Ads + CRM", img: `${P}plate-growth.webp`, href: "/sprints/#growth" },
+      { tag: "INTERVENCIÓN", title: "ENIX Rescue", sub: "Recuperamos proyectos detenidos o lentos", img: `${P}plate-partners.webp`, href: "/rescue/" }
     ],
     bottomPosters: [
-      { tag: "DEMO EN VIVO", title: "Agenda & Reservas", sub: "Flujo interactivo comercial sin fricción", img: `${P}plate-growth.jpg`, href: "/lab/#demos" },
-      { tag: "DEMO EN VIVO", title: "Pedidos Multi-Área", sub: "Ventas, bodega, logística y entrega", img: `${P}plate-industries.jpg`, href: "/lab/#demos" },
-      { tag: "DEMO EN VIVO", title: "Automatización B2B", sub: "Clasificación IA con aprobación humana", img: `${P}plate-factory.jpg`, href: "/lab/#demos" },
-      { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y conversión", img: `${P}plate-partners.jpg`, href: "/growth/#diagnostico" },
-      { tag: "B2B AGENCIAS", title: "ENIX Partners", sub: "Ingeniería marca blanca para tu agencia", img: `${P}plate-experiences.jpg`, href: "/partners/" }
+      { tag: "DEMO EN VIVO", title: "Agenda & Reservas", sub: "Flujo interactivo comercial sin fricción", img: `${P}plate-growth.webp`, href: "/lab/#demos" },
+      { tag: "DEMO EN VIVO", title: "Pedidos Multi-Área", sub: "Ventas, bodega, logística y entrega", img: `${P}plate-industries.webp`, href: "/lab/#demos" },
+      { tag: "DEMO EN VIVO", title: "Automatización B2B", sub: "Clasificación IA con aprobación humana", img: `${P}plate-factory.webp`, href: "/lab/#demos" },
+      { tag: "DIAGNÓSTICO", title: "Opportunity Scan", sub: "Revisión real de SEO, velocidad y conversión", img: `${P}plate-partners.webp`, href: "/growth/#diagnostico" },
+      { tag: "B2B AGENCIAS", title: "ENIX Partners", sub: "Ingeniería marca blanca para tu agencia", img: `${P}plate-experiences.webp`, href: "/partners/" }
     ],
     heroEyebrow: "ESTUDIO INTERNACIONAL · INGENIERÍA CREATIVA, SOFTWARE Y AGENTES IA",
     heroStrong: "Diseño, software e IA",
@@ -242,7 +242,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "WHY ENIX STUDIO",
         title: "Your website and software should close deals on their own.",
         copy: "We bring international art direction, senior software engineering, agentic AI systems and measurable growth under one roof.",
-        image: `${P}plate-experiences.jpg`,
+        image: `${P}plate-experiences.webp`,
         alt: "Liquid chrome and smoked glass sculpture by ENIX Studio",
         primaryLabel: "See our work",
         primaryHref: "/work/",
@@ -256,7 +256,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX INDUSTRIES",
         title: "Critical operations without friction or spreadsheets.",
         copy: "Sector platforms for industry, mining, contractors and education — built for real field work and complex operations.",
-        image: `${P}plate-industries.jpg`,
+        image: `${P}plate-industries.webp`,
         alt: "Industrial sculptural macro in anodized titanium and brushed steel",
         specs: [
           "Contractor portals, maintenance and document control",
@@ -275,7 +275,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX FACTORY",
         title: "Your senior software and agentic systems factory.",
         copy: "Custom software, web and mobile apps, critical APIs, multi-agent systems in production and ENIX Rescue to revive stalled projects.",
-        image: `${P}plate-factory.jpg`,
+        image: `${P}plate-factory.webp`,
         alt: "Architectural sculpture of smoked glass, ceramic and vermilion refraction",
         specs: [
           "Custom software, clean architecture and modernization",
@@ -294,7 +294,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX GROWTH",
         title: "Measurable acquisition and sales. Zero fluff.",
         copy: "Google Ads, Meta Ads, high-performance technical SEO, CRO, analytics and CRM connected into one revenue-focused system.",
-        image: `${P}plate-growth.jpg`,
+        image: `${P}plate-growth.webp`,
         alt: "Lacquered sculptural waves in vermilion and ivory over charcoal",
         specs: [
           "Paid acquisition with media spend clearly separated from fees",
@@ -313,7 +313,7 @@ const COPY: Record<Lang, HomeCopy> = {
         code: "ENIX EXPERIENCES",
         title: "WebGL experiences that command authority.",
         copy: "Immersive websites, 3D configurators, digital showrooms and machinery visualization for companies that compete seriously.",
-        image: `${P}plate-experiences.jpg`,
+        image: `${P}plate-experiences.webp`,
         alt: "Vertical sculptural wave in smoked glass and liquid chrome with copper caustics",
         specs: [
           "Creative development with Astro, Three.js, GLSL and GSAP",
@@ -328,18 +328,18 @@ const COPY: Record<Lang, HomeCopy> = {
       }
     ],
     topPosters: [
-      { tag: "SPRINT 01", title: "Discovery Sprint", sub: "Architecture, scope and a clear V1 plan", img: `${P}plate-factory.jpg`, href: "/sprints/#discovery" },
-      { tag: "SPRINT 02", title: "AI & Agentic Sprint", sub: "Agents and automation with real governance", img: `${P}plate-experiences.jpg`, href: "/sprints/#ai" },
-      { tag: "SPRINT 03", title: "Engineering Sprint", sub: "We unblock critical modules and integrations", img: `${P}plate-industries.jpg`, href: "/sprints/#engineering" },
-      { tag: "SPRINT 04", title: "Growth Sprint", sub: "Conversion landing + Ads + CRM", img: `${P}plate-growth.jpg`, href: "/sprints/#growth" },
-      { tag: "INTERVENTION", title: "ENIX Rescue", sub: "We recover stalled or slow projects", img: `${P}plate-partners.jpg`, href: "/rescue/" }
+      { tag: "SPRINT 01", title: "Discovery Sprint", sub: "Architecture, scope and a clear V1 plan", img: `${P}plate-factory.webp`, href: "/sprints/#discovery" },
+      { tag: "SPRINT 02", title: "AI & Agentic Sprint", sub: "Agents and automation with real governance", img: `${P}plate-experiences.webp`, href: "/sprints/#ai" },
+      { tag: "SPRINT 03", title: "Engineering Sprint", sub: "We unblock critical modules and integrations", img: `${P}plate-industries.webp`, href: "/sprints/#engineering" },
+      { tag: "SPRINT 04", title: "Growth Sprint", sub: "Conversion landing + Ads + CRM", img: `${P}plate-growth.webp`, href: "/sprints/#growth" },
+      { tag: "INTERVENTION", title: "ENIX Rescue", sub: "We recover stalled or slow projects", img: `${P}plate-partners.webp`, href: "/rescue/" }
     ],
     bottomPosters: [
-      { tag: "LIVE DEMO", title: "Scheduling & Bookings", sub: "Frictionless interactive booking flow", img: `${P}plate-growth.jpg`, href: "/lab/#demos" },
-      { tag: "LIVE DEMO", title: "Multi-Team Orders", sub: "Sales, warehouse, logistics and delivery", img: `${P}plate-industries.jpg`, href: "/lab/#demos" },
-      { tag: "LIVE DEMO", title: "B2B Automation", sub: "AI triage with human approval", img: `${P}plate-factory.jpg`, href: "/lab/#demos" },
-      { tag: "DIAGNOSTIC", title: "Opportunity Scan", sub: "Real review of SEO, speed and conversion", img: `${P}plate-partners.jpg`, href: "/en/growth/#diagnostico" },
-      { tag: "B2B AGENCIES", title: "ENIX Partners", sub: "White-label engineering for your agency", img: `${P}plate-experiences.jpg`, href: "/partners/" }
+      { tag: "LIVE DEMO", title: "Scheduling & Bookings", sub: "Frictionless interactive booking flow", img: `${P}plate-growth.webp`, href: "/lab/#demos" },
+      { tag: "LIVE DEMO", title: "Multi-Team Orders", sub: "Sales, warehouse, logistics and delivery", img: `${P}plate-industries.webp`, href: "/lab/#demos" },
+      { tag: "LIVE DEMO", title: "B2B Automation", sub: "AI triage with human approval", img: `${P}plate-factory.webp`, href: "/lab/#demos" },
+      { tag: "DIAGNOSTIC", title: "Opportunity Scan", sub: "Real review of SEO, speed and conversion", img: `${P}plate-partners.webp`, href: "/en/growth/#diagnostico" },
+      { tag: "B2B AGENCIES", title: "ENIX Partners", sub: "White-label engineering for your agency", img: `${P}plate-experiences.webp`, href: "/partners/" }
     ],
     heroEyebrow: "INTERNATIONAL STUDIO · CREATIVE ENGINEERING, SOFTWARE & AI AGENTS",
     heroStrong: "Design, software and AI",
@@ -776,8 +776,12 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
                   <img
                     src={scene.image}
                     alt={scene.alt}
+                    width={1600}
+                    height={893}
                     className="lc-scene-img"
-                    loading={index <= 1 ? "eager" : "lazy"}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : undefined}
+                    decoding="async"
                   />
                   <div className="lc-scene-scrim" />
                 </div>
@@ -852,9 +856,17 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
           </div>
 
           <div className="lc-marquee-track dir-left" role="region" aria-label={t.wallTopAria}>
-            {[...t.topPosters, ...t.topPosters].map((item, i) => (
-              <a key={`top-${i}`} href={href(item.href)} className="lc-poster-card">
-                <img src={item.img} alt="" className="lc-poster-bg" loading="lazy" />
+            {[...t.topPosters, ...t.topPosters].map((item, i) => {
+              const isClone = i >= t.topPosters.length;
+              return (
+              <a
+                key={`top-${i}`}
+                href={href(item.href)}
+                className="lc-poster-card"
+                aria-hidden={isClone || undefined}
+                tabIndex={isClone ? -1 : undefined}
+              >
+                <img src={item.img} alt="" width={1600} height={893} className="lc-poster-bg" loading="lazy" decoding="async" />
                 <div className="lc-poster-overlay" />
                 <div className="lc-poster-top">
                   <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.7rem", letterSpacing: "0.1em", color: "#f6bf9a", fontWeight: 600 }}>
@@ -870,13 +882,22 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
                   </span>
                 </div>
               </a>
-            ))}
+              );
+            })}
           </div>
 
           <div className="lc-marquee-track dir-right" role="region" aria-label={t.wallBottomAria}>
-            {[...t.bottomPosters, ...t.bottomPosters].map((item, i) => (
-              <a key={`bot-${i}`} href={href(item.href)} className="lc-poster-card">
-                <img src={item.img} alt="" className="lc-poster-bg" loading="lazy" />
+            {[...t.bottomPosters, ...t.bottomPosters].map((item, i) => {
+              const isClone = i >= t.bottomPosters.length;
+              return (
+              <a
+                key={`bot-${i}`}
+                href={href(item.href)}
+                className="lc-poster-card"
+                aria-hidden={isClone || undefined}
+                tabIndex={isClone ? -1 : undefined}
+              >
+                <img src={item.img} alt="" width={1600} height={893} className="lc-poster-bg" loading="lazy" decoding="async" />
                 <div className="lc-poster-overlay" />
                 <div className="lc-poster-top">
                   <span style={{ fontFamily: "'JetBrains Mono Variable', monospace", fontSize: "0.7rem", letterSpacing: "0.1em", color: "#E8FF47", fontWeight: 600 }}>
@@ -892,13 +913,22 @@ export default function HomeLivingExperience({ lang = "es" }: { lang?: Lang }) {
                   </span>
                 </div>
               </a>
-            ))}
+              );
+            })}
           </div>
         </section>
 
         {/* ACT 5 — PARTNERS ARCHITECTURAL MONOLITH */}
         <section id="partners" className="lc-partners-monolith">
-          <img src="/assets/plates/plate-partners.jpg" alt={t.partnersAlt} className="lc-partners-bg" loading="lazy" />
+          <img
+            src="/assets/plates/plate-partners.webp"
+            alt={t.partnersAlt}
+            width={1600}
+            height={893}
+            className="lc-partners-bg"
+            loading="lazy"
+            decoding="async"
+          />
           <div className="lc-partners-scrim" />
 
           <div style={{ position: "relative", zIndex: 2, maxWidth: 1380, marginInline: "auto", width: "100%", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "2.5rem", alignItems: "end" }}>

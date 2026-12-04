@@ -1,6 +1,8 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
+import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
 import { insightArticles, type InsightArticle } from "@/content/insights";
+import { siteConfig } from "@/content/site";
 import { buildBreadcrumbSchema, normalizeCanonicalUrl, ORG_ID } from "@/lib/seo/schema";
 
 export function getStaticPaths() {
@@ -16,6 +18,8 @@ interface Props {
 
 const { article } = Astro.props;
 const url = normalizeCanonicalUrl(`/insights/${article.slug}/`);
+const shortTitle =
+  article.title.length > 48 ? `${article.title.slice(0, 47).replace(/\s+\S*$/, "")}…` : article.title;
 const jsonLdNodes = [
   buildBreadcrumbSchema([
     { name: "Inicio", path: "/" },
@@ -27,6 +31,9 @@ const jsonLdNodes = [
     headline: article.title,
     description: article.description,
     url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    image: `${siteConfig.siteUrl}/og-enix-studio.png`,
+    datePublished: "2026-01-15",
     inLanguage: "es",
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID }
@@ -35,7 +42,7 @@ const jsonLdNodes = [
 ---
 
 <ExperienceLayout
-  title={`${article.title} | ENIX Insights`}
+  title={`${shortTitle} | ENIX Studio`}
   description={article.description}
   ogType="article"
   shaderPalette="none"
@@ -43,7 +50,13 @@ const jsonLdNodes = [
 >
   <article class="ins-article">
     <div class="lc-container" style="max-width:820px;">
-      <a href="/insights/" class="lc-mono-tag" style="text-decoration:none;">← VOLVER A INSIGHTS</a>
+      <PageBreadcrumb
+        items={[
+          { label: "Inicio", href: "/" },
+          { label: "Insights", href: "/insights/" },
+          { label: article.category }
+        ]}
+      />
       <div style="margin-top:1.25rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
         <span class="lc-chip-pill">{article.category}</span>
         <span style="font-family:var(--font-mono); font-size:0.74rem; color:rgba(255,255,255,0.6);">

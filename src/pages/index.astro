@@ -1,17 +1,13 @@
 ---
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 import HomeLivingExperience from "@/components/creative/HomeLivingExperience";
-import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/seo/schema";
-
-const jsonLdNodes = [buildOrganizationSchema(), buildWebSiteSchema()];
 ---
 
 <ExperienceLayout
-  title="ENIX Studio — Ingeniería Creativa, Software a Medida, Agentes IA y Growth"
-  description="Estudio internacional de ingeniería creativa, software a medida (Factory), sistemas agénticos de IA, digitalización por industria (Industries) y crecimiento medible (Growth)."
+  title="ENIX Studio — Diseño Web, Software a Medida, IA y Growth"
+  description="Estudio de diseño y desarrollo web, software a medida, sistemas agénticos de IA, digitalización por industria y crecimiento digital medible."
   lang="es"
   alternates={{ es: "/", en: "/en/" }}
-  jsonLdNodes={jsonLdNodes}
   shaderPalette="none"
   hideFloatingSteve={true}
   fullBleedMain={true}

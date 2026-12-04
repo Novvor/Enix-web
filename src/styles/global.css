@@ -19,6 +19,13 @@ html {
   html {
     scroll-behavior: auto;
   }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
@@ -65,7 +72,7 @@ ol {
 }
 
 /* Focus Indicators (WCAG 2.4.7 / 1.4.11) */
-:where(a:any-link, button, input, textarea, select, [tabindex]:not([tabindex="-1"])):focus-visible {
+:where(a:any-link, button, summary, input, textarea, select, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2.5px solid var(--accent-orange);
   outline-offset: 3px;
 }

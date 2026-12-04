@@ -102,7 +102,7 @@ interface ProjectWorkspaceProps {
   hasRiveAsset?: boolean;
 }
 
-export default function ProjectWorkspace({ hasRiveAsset = false }: ProjectWorkspaceProps) {
+export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }: ProjectWorkspaceProps) {
   const [activeView, setActiveView] = useState<StudioView>("chat");
   const [tipIndex, setTipIndex] = useState(0);
   const [viewGreeting, setViewGreeting] = useState(false);
@@ -327,7 +327,7 @@ export default function ProjectWorkspace({ hasRiveAsset = false }: ProjectWorksp
     }
   }
 
-  function handleAddRequirement(e: React.FormEvent) {
+  function handleAddRequirement(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     const clean = newReqText.trim();
     if (!clean) return;
@@ -370,7 +370,7 @@ export default function ProjectWorkspace({ hasRiveAsset = false }: ProjectWorksp
     idempotencyRef.current = uid("idem");
   }
 
-  async function handleSubmitProject(e: React.FormEvent) {
+  async function handleSubmitProject(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!contactName.trim() || !contactEmail.trim()) {
       setSendState({ kind: "error", message: "Indica tu nombre y correo para poder responderte." });

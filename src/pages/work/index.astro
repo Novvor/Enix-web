@@ -24,7 +24,7 @@ const entries = [
     ],
     href: "/create-project/",
     cta: "Probar Steve en vivo →",
-    image: "/assets/plates/plate-factory.jpg"
+    image: "/assets/plates/plate-factory.webp"
   },
   {
     tag: "INGENIERÍA CREATIVA PROPIA · EN PRODUCCIÓN",
@@ -39,7 +39,7 @@ const entries = [
     ],
     href: "/factory/#experiencias",
     cta: "Ver configurador 3D →",
-    image: "/assets/plates/plate-experiences.jpg"
+    image: "/assets/plates/plate-experiences.webp"
   },
   {
     tag: "DEMOSTRADORES OPERATIVOS B2B · DATOS DE EJEMPLO",
@@ -54,13 +54,13 @@ const entries = [
     ],
     href: "/lab/",
     cta: "Explorar demostradores →",
-    image: "/assets/plates/plate-industries.jpg"
+    image: "/assets/plates/plate-industries.webp"
   }
 ];
 ---
 
 <ExperienceLayout
-  title="Work — Sistemas propios, ingeniería creativa y demostradores | ENIX Studio"
+  title="Work — Sistemas, Ingeniería Creativa y Demos | ENIX Studio"
   description="Archivo honesto de capacidades de ENIX Studio: productos propios en producción, ingeniería creativa Living Canvas y demostradores B2B sin métricas inventadas."
   shaderPalette="none"
   jsonLdNodes={jsonLdNodes}
@@ -84,7 +84,15 @@ const entries = [
       {entries.map((entry, idx) => (
         <article class="wk-case-card">
           <div class="wk-case-media">
-            <img src={entry.image} alt={entry.title} loading={idx === 0 ? "eager" : "lazy"} decoding="async" />
+            <img
+              src={entry.image}
+              alt={entry.title}
+              width="1600"
+              height="893"
+              loading={idx === 0 ? "eager" : "lazy"}
+              fetchpriority={idx === 0 ? "high" : undefined}
+              decoding="async"
+            />
           </div>
           <div class="wk-case-body">
             <span class="lc-mono-tag">{entry.tag}</span>
