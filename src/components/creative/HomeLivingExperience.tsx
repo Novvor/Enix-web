@@ -206,7 +206,7 @@ const COPY: Record<Lang, HomeCopy> = {
       { label: "Web + Growth", prompt: "Necesito una web + Google Ads y SEO para captar clientes" }
     ],
     partnerChip: "Soy agencia / Partner →",
-    scrollCue: "{t.scrollCue}",
+    scrollCue: "↓ HAZ SCROLL PARA EXPLORAR LAS DISCIPLINAS",
     ribbon1: "NO VENDEMOS PLANTILLAS — INGENIAMOS VENTAJA REAL —",
     ribbon2: "— INDUSTRIES · FACTORY · AGENTIC SYSTEMS · GROWTH · EXPERIENCES —",
     manifestoAria: "Manifiesto de diferenciación",
@@ -218,7 +218,7 @@ const COPY: Record<Lang, HomeCopy> = {
     wallTopAria: "Ofertas de Sprints y rescate",
     wallBottomAria: "Demostraciones interactivas y diagnósticos",
     partnersAlt: "Arquitectura minimalista en travertino y bronce",
-    partnersCode: "{t.partnersCode}",
+    partnersCode: "ENIX PARTNERS · MARCA BLANCA PARA AGENCIAS Y CONSULTORAS",
     partnersCopy:
       "Ejecutamos software complejo, experiencias WebGL, sistemas agénticos e integraciones detrás de tu marca con total confidencialidad, cuidando la relación con tus clientes.",
     partnersSpecsTitle: "MODELO DE COLABORACIÓN PARTNER",
@@ -229,7 +229,7 @@ const COPY: Record<Lang, HomeCopy> = {
     ],
     partnersCta: "Explorar ENIX Partners →",
     partnersContact: "Contacto directo",
-    steveCode: "{t.steveCode}",
+    steveCode: "STEVE · ASESOR COMERCIAL INTERACTIVO",
     steveTitle: "Cuéntanos tu proyecto y armamos el siguiente paso.",
     steveCopy:
       "Steve ordena tu idea en segundos, te propone un punto de partida concreto y, cuando quieras avanzar con nuestro equipo, toma tus datos y nos envía todo directo al correo."
