@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
+  Calendar,
   Check,
   CheckCircle2,
   Copy,
@@ -509,7 +510,7 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
               onClick={() => setActiveView("submit")}
             >
               <Send size={15} aria-hidden="true" />
-              <span>Evaluar con ENIX</span>
+              <span>Evaluar</span>
             </button>
           </nav>
 
@@ -1164,9 +1165,23 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
               {sendState.kind === "success" ? (
                 <div className="ws-submit-success" role="status">
                   <CheckCircle2 size={20} aria-hidden="true" />
-                  <div>
-                    <strong>Ficha enviada ({sendState.referenceId})</strong>
-                    <p>{sendState.message}</p>
+                  <div style={{ display: "grid", gap: "0.65rem" }}>
+                    <div>
+                      <strong>Ficha enviada ({sendState.referenceId})</strong>
+                      <p>{sendState.message}</p>
+                    </div>
+                    <div>
+                      <a
+                        href={siteConfig.bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-primary btn-sm"
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}
+                      >
+                        <Calendar size={14} aria-hidden="true" />
+                        <span>Agendar llamada de 30 min →</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               ) : (
