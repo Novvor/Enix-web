@@ -1,5 +1,14 @@
 import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { EnixGlyph, type EnixGlyphName } from "@/components/icons/EnixIcons";
 import type { PartnerModality } from "@/lib/partners/schema";
+
+const MODALITY_GLYPH: Record<PartnerModality, EnixGlyphName> = {
+  agency: "engineering",
+  technology: "factory",
+  solution: "industries",
+  referral: "partners"
+};
 
 interface ModalityDetail {
   id: PartnerModality;
@@ -200,16 +209,15 @@ export default function PartnerModalityExplorer({ lang = "es" }: { lang?: "es" |
   };
 
   return (
-    <div style={{ display: "grid", gap: "0" }}>
-      {/* Editorial Hairline Tab Index (Swiss architectural strip — zero generic boxed cards) */}
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {/* Light Editorial 4-Modality Selector Cards (exact Growth & Industries aesthetic) */}
       <div
         role="tablist"
         aria-label={lang === "en" ? "Partner collaboration modalities" : "Modalidades de colaboración"}
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 210px), 1fr))",
-          borderTop: "1px solid rgba(255, 255, 255, 0.16)",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.16)"
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+          gap: "0.75rem"
         }}
       >
         {list.map((item) => {
@@ -223,23 +231,32 @@ export default function PartnerModalityExplorer({ lang = "es" }: { lang?: "es" |
               onClick={() => setActiveId(item.id)}
               style={{
                 textAlign: "left",
-                padding: "1.45rem 1.25rem",
-                background: selected ? "rgba(255, 255, 255, 0.045)" : "transparent",
-                border: "none",
-                borderBottom: selected ? "2px solid #e8451e" : "2px solid transparent",
-                color: "#ffffff",
+                padding: "1.15rem 1.2rem",
+                borderRadius: 16,
+                background: selected ? "#131110" : "#ffffff",
+                border: selected ? "1.5px solid #131110" : "1px solid rgba(19, 17, 16, 0.12)",
+                color: selected ? "#ffffff" : "#131110",
                 cursor: "pointer",
-                transition: "background 180ms ease, border-color 180ms ease"
+                display: "grid",
+                gap: "0.55rem",
+                boxShadow: selected ? "0 12px 26px rgba(19, 17, 16, 0.14)" : "none",
+                transition: "background 160ms ease, border-color 160ms ease"
               }}
             >
+              <EnixGlyph
+                name={MODALITY_GLYPH[item.id]}
+                size={26}
+                accent={selected ? "#f6b88e" : "#e8451e"}
+                style={{ color: selected ? "#ffffff" : "#131110" }}
+              />
               <strong
                 style={{
                   display: "block",
                   fontFamily: "var(--font-display)",
-                  fontSize: "1.18rem",
-                  fontWeight: selected ? 600 : 400,
+                  fontSize: "1.1rem",
+                  fontWeight: 600,
                   letterSpacing: "-0.02em",
-                  color: selected ? "#ffffff" : "rgba(255, 255, 255, 0.56)"
+                  color: selected ? "#ffffff" : "#131110"
                 }}
               >
                 {item.name}
@@ -247,9 +264,8 @@ export default function PartnerModalityExplorer({ lang = "es" }: { lang?: "es" |
               <span
                 style={{
                   display: "block",
-                  marginTop: "0.32rem",
-                  fontSize: "0.78rem",
-                  color: selected ? "#f6bf9a" : "rgba(255, 255, 255, 0.38)"
+                  fontSize: "0.82rem",
+                  color: selected ? "#f6b88e" : "#5a524d"
                 }}
               >
                 {item.scope}
@@ -259,53 +275,49 @@ export default function PartnerModalityExplorer({ lang = "es" }: { lang?: "es" |
         })}
       </div>
 
-      {/* Editorial Stage */}
+      {/* Clean White Editorial Detail Card */}
       <div
         role="tabpanel"
         style={{
-          padding: "clamp(2.2rem, 4.5vw, 3.8rem) 0 1.5rem",
+          padding: "clamp(1.5rem, 3.2vw, 2.5rem)",
+          borderRadius: 20,
+          border: "1px solid rgba(19, 17, 16, 0.12)",
+          background: "#ffffff",
+          boxShadow: "0 16px 38px rgba(19, 17, 16, 0.05)",
           display: "grid",
-          gap: "2.5rem"
+          gap: "2rem"
         }}
       >
-        {/* Top Monumental Statement + Primary Action */}
+        {/* Top Statement + Primary Action */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
-            gap: "2rem",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+            gap: "1.75rem",
             alignItems: "end"
           }}
         >
           <div>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.78rem",
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "#f6bf9a"
-              }}
-            >
+            <p style={{ margin: 0, fontSize: "0.82rem", fontWeight: 600, color: "#b92f0e" }}>
               {active.name}
             </p>
             <h3
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: "clamp(2.1rem, 4.2vw, 3.6rem)",
-                lineHeight: 1.02,
-                letterSpacing: "-0.035em",
-                fontWeight: 500,
-                margin: "0.65rem 0 0",
-                color: "#ffffff"
+                fontSize: "clamp(1.7rem, 3.2vw, 2.45rem)",
+                lineHeight: 1.08,
+                letterSpacing: "-0.03em",
+                fontWeight: 600,
+                margin: "0.45rem 0 0",
+                color: "#131110"
               }}
             >
               {active.tagline}
             </h3>
           </div>
 
-          <div style={{ display: "grid", gap: "1.25rem", justifyItems: "start" }}>
-            <p style={{ margin: 0, color: "rgba(255,255,255,0.78)", fontSize: "1.05rem", lineHeight: 1.62 }}>
+          <div style={{ display: "grid", gap: "1.1rem", justifyItems: "start" }}>
+            <p style={{ margin: 0, color: "#463f3a", fontSize: "0.98rem", lineHeight: 1.6 }}>
               {active.summary}
             </p>
             <button
@@ -318,80 +330,78 @@ export default function PartnerModalityExplorer({ lang = "es" }: { lang?: "es" |
           </div>
         </div>
 
-        {/* Architectural Flow Strip (minimal horizontal line progression) */}
+        {/* Clean 3-Step Collaboration Flow */}
         <div
           aria-label={lang === "en" ? "Collaboration flow" : "Flujo de colaboración"}
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
-            borderTop: "1px solid rgba(255,255,255,0.12)",
-            borderBottom: "1px solid rgba(255,255,255,0.12)"
+            gap: "0.85rem",
+            padding: "1.15rem",
+            borderRadius: 14,
+            background: "#f7f3ed",
+            border: "1px solid rgba(19, 17, 16, 0.08)"
           }}
         >
           {active.flow.map((node, idx) => {
             const [head, detail] = node.split(" — ");
             return (
-              <div
-                key={node}
-                style={{
-                  padding: "1.25rem 1rem 1.25rem 0",
-                  display: "grid",
-                  gap: "0.25rem"
-                }}
-              >
-                <span style={{ fontSize: "0.74rem", color: idx === 1 ? "#e8451e" : "rgba(255,255,255,0.45)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                  {idx === 0 ? "→" : idx === 1 ? "⇄" : "✓"} {head}
+              <div key={node} style={{ display: "grid", gap: "0.25rem" }}>
+                <span style={{ fontSize: "0.78rem", fontWeight: 600, color: idx === 1 ? "#b92f0e" : "#5a524d" }}>
+                  {idx === 0 ? "1 ·" : idx === 1 ? "2 ·" : "3 ·"} {head}
                 </span>
-                <span style={{ fontSize: "0.95rem", color: "#ffffff", fontWeight: 500 }}>{detail}</span>
+                <span style={{ fontSize: "0.94rem", color: "#131110", fontWeight: 500 }}>{detail}</span>
               </div>
             );
           })}
         </div>
 
-        {/* Clean 2-Column Editorial Specification */}
+        {/* Clean 2-Column Specification */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
-            gap: "clamp(1.75rem, 4vw, 3.5rem)"
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 290px), 1fr))",
+            gap: "clamp(1.5rem, 3.5vw, 3rem)"
           }}
         >
           <div>
-            <span style={{ display: "block", fontSize: "0.74rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.48)", marginBottom: "1rem" }}>
+            <span style={{ display: "block", fontSize: "0.84rem", fontWeight: 600, color: "#131110", marginBottom: "0.85rem" }}>
               {lang === "en" ? "What ENIX brings" : "Qué aporta ENIX"}
             </span>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.85rem" }}>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.75rem" }}>
               {active.enixBrings.map((pt) => (
                 <li
                   key={pt}
                   style={{
-                    color: "rgba(255,255,255,0.86)",
-                    fontSize: "0.96rem",
-                    lineHeight: 1.58,
-                    paddingLeft: "1rem",
-                    borderLeft: "1px solid rgba(232, 69, 30, 0.55)"
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "0.6rem",
+                    color: "#2f2926",
+                    fontSize: "0.94rem",
+                    lineHeight: 1.55
                   }}
                 >
-                  {pt}
+                  <CheckCircle2 size={16} color="#b92f0e" style={{ marginTop: "0.2rem", flexShrink: 0 }} aria-hidden="true" />
+                  <span>{pt}</span>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <span style={{ display: "block", fontSize: "0.74rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.48)", marginBottom: "1rem" }}>
+            <span style={{ display: "block", fontSize: "0.84rem", fontWeight: 600, color: "#131110", marginBottom: "0.85rem" }}>
               {lang === "en" ? "How we work together" : "Cómo trabajamos juntos"}
             </span>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.85rem" }}>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.75rem" }}>
               {active.workflow.map((step) => (
                 <li
                   key={step}
                   style={{
-                    color: "rgba(255,255,255,0.8)",
-                    fontSize: "0.96rem",
-                    lineHeight: 1.58,
-                    paddingLeft: "1rem",
-                    borderLeft: "1px solid rgba(255, 255, 255, 0.18)"
+                    color: "#463f3a",
+                    fontSize: "0.94rem",
+                    lineHeight: 1.55,
+                    paddingLeft: "0.9rem",
+                    borderLeft: "2px solid rgba(19, 17, 16, 0.14)"
                   }}
                 >
                   {step}
@@ -409,19 +419,19 @@ export default function PartnerModalityExplorer({ lang = "es" }: { lang?: "es" |
             alignItems: "baseline",
             justifyContent: "space-between",
             gap: "1rem",
-            paddingTop: "1.25rem",
-            borderTop: "1px solid rgba(255,255,255,0.1)",
+            paddingTop: "1.15rem",
+            borderTop: "1px solid rgba(19, 17, 16, 0.1)",
             fontSize: "0.86rem",
-            color: "rgba(255,255,255,0.58)"
+            color: "#5a524d"
           }}
         >
           <span>
-            <strong style={{ color: "rgba(255,255,255,0.9)", fontWeight: 500 }}>
+            <strong style={{ color: "#131110", fontWeight: 600 }}>
               {lang === "en" ? "Profile: " : "Perfil: "}
             </strong>
             {active.who}
           </span>
-          <span style={{ color: "rgba(255,255,255,0.72)" }}>{active.ecosystem.join(" · ")}</span>
+          <span style={{ color: "#3f3935", fontWeight: 500 }}>{active.ecosystem.join(" · ")}</span>
         </div>
       </div>
     </div>

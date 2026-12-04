@@ -35,15 +35,15 @@ const T = {
     ctaSecondary: "Explorar modalidades",
     plateAlt: "Arquitectura ENIX Partner Ecosystem",
     plateCaption: "AGENCY · TECHNOLOGY · SOLUTION · REFERRAL",
-    modEyebrow: "MODALIDADES DE COLABORACIÓN",
+    modEyebrow: "Modalidades de colaboración",
     modH2: "Cuatro caminos claros para colaborar",
     modLead:
       "Explora las diferencias, beneficios y forma de trabajo de cada modalidad. Para agencias creativas y consultoras mantenemos nuestro compromiso: Your clients. Our engineering.",
-    ecoEyebrow: "ECOSISTEMA TECNOLÓGICO",
+    ecoEyebrow: "Ecosistema tecnológico",
     ecoH2: "Tecnologías y capacidades disponibles",
     ecoLead:
       "Diferenciamos con transparencia las tecnologías disponibles hoy, nuestras capacidades directas de implementación y las plataformas actualmente en desarrollo.",
-    comEyebrow: "MODELO COMERCIAL",
+    comEyebrow: "Modelo comercial",
     comH2: "Acuerdos claros, sin letra chica",
     comLead:
       "Cada colaboración se construye sobre confidencialidad, protección de cartera y condiciones acordadas de manera individual.",
@@ -83,7 +83,7 @@ const T = {
     ],
     approvalNotice:
       "Enviar una solicitud inicia un proceso directo de evaluación con nuestro equipo; no significa que la alianza haya sido automáticamente aprobada.",
-    intakeEyebrow: "STEVE PARTNER INTAKE",
+    intakeEyebrow: "Incorporación guiada",
     intakeH2: "Solicitar colaboración",
     intakeLead:
       "Completa este recorrido guiado con Steve. Se adapta a la modalidad que selecciones y envía tu solicitud directamente a nuestro equipo."
@@ -107,15 +107,15 @@ const T = {
     ctaSecondary: "Explore modalities",
     plateAlt: "ENIX Partner Ecosystem architecture",
     plateCaption: "AGENCY · TECHNOLOGY · SOLUTION · REFERRAL",
-    modEyebrow: "COLLABORATION MODALITIES",
+    modEyebrow: "Collaboration modalities",
     modH2: "Four clear paths to collaborate",
     modLead:
       "Compare differences, benefits and working models across each modality. For creative agencies and consultancies we keep our signature standard: Your clients. Our engineering.",
-    ecoEyebrow: "TECHNOLOGY ECOSYSTEM",
+    ecoEyebrow: "Technology ecosystem",
     ecoH2: "Available technologies and capabilities",
     ecoLead:
       "We clearly separate technologies available today, our direct implementation capabilities and platforms currently in active development.",
-    comEyebrow: "COMMERCIAL MODEL",
+    comEyebrow: "Commercial model",
     comH2: "Clear agreements, zero fine print",
     comLead:
       "Every partnership is built on confidentiality, account protection and commercial terms agreed individually.",
@@ -155,7 +155,7 @@ const T = {
     ],
     approvalNotice:
       "Submitting an application starts a direct evaluation with our team; it does not mean the partnership has been automatically approved.",
-    intakeEyebrow: "STEVE PARTNER INTAKE",
+    intakeEyebrow: "Guided onboarding",
     intakeH2: "Request collaboration",
     intakeLead:
       "Complete this structured walkthrough with Steve. It adapts to your chosen modality and delivers your application directly to our team."
@@ -185,83 +185,78 @@ const jsonLdNodes = [
   hideFloatingSteve={true}
   jsonLdNodes={jsonLdNodes}
 >
-  <!-- 1. Cinema Obsidian Hero (exact Living Canvas atmosphere as Home) -->
-  <section class="pt-cinema-hero">
-    <div class="lc-container pt-hero-inner">
-      <div class="pt-hero-top">
-        <PageBreadcrumb items={[{ label: T.crumbHome, href: href("/") }, { label: "Partners" }]} />
-        <span class="lc-mono-tag">{lang === "en" ? "ENIX Partner Ecosystem" : "Programa ENIX Partners"}</span>
-
-        <h1 class="pt-monumental-h1">
-          <strong>{T.h1Top}</strong>
-          <em>{T.h1Bottom}</em>
-        </h1>
-
-        <div class="pt-hero-bottom-grid">
-          <div>
-            <p class="pt-hero-lead">{T.lead}</p>
-            <p class="pt-hero-sub">{T.subLead}</p>
-          </div>
-          <div class="pt-hero-actions">
+  <!-- 1. 2-Column Editorial Hero (aligned with Growth & Factory) -->
+  <section class="pt-hero">
+    <div class="lc-container">
+      <PageBreadcrumb items={[{ label: T.crumbHome, href: href("/") }, { label: "Partners" }]} />
+      <div class="pt-hero-grid">
+        <div>
+          <span class="pt-kicker">{lang === "en" ? "ENIX Partner Ecosystem" : "Programa ENIX Partners"}</span>
+          <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">
+            {T.h1Top} {T.h1Bottom}
+          </h1>
+          <p class="lc-lead">{T.lead}</p>
+          <p style="margin:0.65rem 0 0; font-size:0.95rem; line-height:1.6; color:rgba(255,255,255,0.62); max-width:56ch;">
+            {T.subLead}
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
             <a href="#steve-partner-intake" class="lc-btn-vermilion">{T.ctaPrimary}</a>
             <a href="#partner-modalities" class="lc-btn-ghost">{T.ctaSecondary}</a>
           </div>
         </div>
-      </div>
 
-      <figure class="pt-cinema-plate">
-        <img
-          src="/assets/plates/plate-partners.jpg"
-          alt={T.plateAlt}
-          width="1600"
-          height="1067"
-          loading="eager"
-          decoding="async"
-        />
-        <div class="pt-plate-scrim" aria-hidden="true"></div>
-        <figcaption>{T.plateCaption}</figcaption>
-      </figure>
+        <figure class="pt-hero-media">
+          <img
+            src="/assets/plates/plate-partners.jpg"
+            alt={T.plateAlt}
+            width="1600"
+            height="1067"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Interactive 4-Modality Explorer (Swiss hairline architecture) -->
-  <section id="partner-modalities" class="lc-section">
+  <!-- 2. Interactive 4-Modality Explorer on Clean Light Bone Surface (exact Growth cadence) -->
+  <section id="partner-modalities" class="lc-section lc-section-bone" style="scroll-margin-top:84px;">
     <div class="lc-container">
       <div class="pt-section-head">
-        <span class="lc-mono-tag">{T.modEyebrow}</span>
-        <h2 class="lc-display-h2">{T.modH2}</h2>
-        <p class="lc-lead">{T.modLead}</p>
+        <span class="pt-kicker" style="color:#b92f0e;">{T.modEyebrow}</span>
+        <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0.75rem;">{T.modH2}</h2>
+        <p style="color:#463f3a; font-size:1.02rem; line-height:1.6; margin:0; max-width:60ch;">{T.modLead}</p>
       </div>
       <PartnerModalityExplorer client:visible lang={lang} />
     </div>
   </section>
 
-  <!-- 3. Technology & Capability Ecosystem (Editorial index) -->
-  <section id="partner-ecosystem" class="lc-section pt-eco-band">
+  <!-- 3. Technology & Capability Ecosystem on Obsidian -->
+  <section id="partner-ecosystem" class="lc-section">
     <div class="lc-container">
       <div class="pt-section-head">
-        <span class="lc-mono-tag">{T.ecoEyebrow}</span>
-        <h2 class="lc-display-h2">{T.ecoH2}</h2>
-        <p class="lc-lead">{T.ecoLead}</p>
+        <span class="pt-kicker">{T.ecoEyebrow}</span>
+        <h2 class="lc-display-h2" style="margin:0.45rem 0 0.75rem;">{T.ecoH2}</h2>
+        <p class="lc-lead" style="margin:0;">{T.ecoLead}</p>
       </div>
       <PartnerEcosystemMatrix client:visible lang={lang} />
     </div>
   </section>
 
-  <!-- 4. Commercial Model (Travertine Bone editorial spread — hairline grid, zero boxed cards) -->
+  <!-- 4. Commercial Model on Warm Travertine Bone (exact Growth white card grid) -->
   <section id="commercial-model" class="lc-section lc-section-bone">
     <div class="lc-container">
       <div class="pt-section-head">
-        <span class="lc-mono-tag" style="color:#b92f0e;">{T.comEyebrow}</span>
-        <h2 class="lc-display-h2" style="color:#131110;">{T.comH2}</h2>
-        <p style="color:#463f3a; font-size:1.05rem; line-height:1.62; margin:0.75rem 0 0; max-width:60ch;">
+        <span class="pt-kicker" style="color:#b92f0e;">{T.comEyebrow}</span>
+        <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0.75rem;">{T.comH2}</h2>
+        <p style="color:#463f3a; font-size:1.02rem; line-height:1.6; margin:0; max-width:60ch;">
           {T.comLead}
         </p>
       </div>
 
-      <div class="pt-commercial-table">
+      <div class="pt-commercial-grid">
         {T.commercialPillars.map((pillar) => (
-          <article class="pt-commercial-row">
+          <article class="pt-commercial-card">
             <h3>{pillar.title}</h3>
             <p>{pillar.text}</p>
           </article>
@@ -276,12 +271,12 @@ const jsonLdNodes = [
   </section>
 
   <!-- 5. Exclusive Deterministic Steve Partner Intake -->
-  <section id="steve-partner-intake" class="lc-section">
+  <section id="steve-partner-intake" class="lc-section" style="scroll-margin-top:88px;">
     <div class="lc-container">
       <div class="pt-section-head">
-        <span class="lc-mono-tag">{T.intakeEyebrow}</span>
-        <h2 class="lc-display-h2">{T.intakeH2}</h2>
-        <p class="lc-lead">{T.intakeLead}</p>
+        <span class="pt-kicker">{T.intakeEyebrow}</span>
+        <h2 class="lc-display-h2" style="margin:0.45rem 0 0.75rem;">{T.intakeH2}</h2>
+        <p class="lc-lead" style="margin:0;">{T.intakeLead}</p>
       </div>
       <StevePartnerIntake client:visible lang={lang} sourcePage={path} />
     </div>
@@ -289,137 +284,72 @@ const jsonLdNodes = [
 </ExperienceLayout>
 
 <style>
-  .pt-cinema-hero {
-    padding: clamp(3.5rem, 8vh, 6rem) 0 clamp(2.5rem, 5vh, 4rem);
+  .pt-hero {
+    padding: clamp(2.5rem, 6vh, 4.75rem) 0 clamp(2.5rem, 5vh, 4rem);
   }
-  .pt-hero-inner {
+  .pt-hero-grid {
     display: grid;
-    gap: clamp(2.25rem, 5vh, 3.75rem);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
+    align-items: center;
   }
-  .pt-hero-top {
-    display: grid;
-    gap: 1.35rem;
-  }
-  .pt-monumental-h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(3.1rem, 7.6vw, 6.8rem);
-    line-height: 0.94;
-    letter-spacing: -0.04em;
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-  }
-  .pt-monumental-h1 strong {
+  .pt-kicker {
+    display: inline-block;
+    font-size: 0.82rem;
     font-weight: 600;
+    color: #f6b88e;
   }
-  .pt-monumental-h1 em {
-    font-style: italic;
-    font-weight: 400;
-    color: #f6bf9a;
-  }
-  .pt-hero-bottom-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) auto;
-    gap: 1.75rem 3rem;
-    align-items: end;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .pt-hero-lead {
+  .pt-hero-media {
     margin: 0;
-    font-size: clamp(1.12rem, 1.65vw, 1.38rem);
-    line-height: 1.48;
-    color: #ffffff;
-    max-width: 52ch;
-    font-weight: 400;
-  }
-  .pt-hero-sub {
-    margin: 0.65rem 0 0;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.58);
-    max-width: 56ch;
-  }
-  .pt-hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.85rem;
-  }
-  .pt-cinema-plate {
-    margin: 0;
-    position: relative;
-    width: 100%;
-    max-width: 100%;
     border-radius: 16px;
     overflow: hidden;
-    aspect-ratio: 21 / 8;
-    min-height: 240px;
-    background: #0d0c0c;
     border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #121010;
+    aspect-ratio: 4 / 3;
   }
-  @media (max-width: 720px) {
-    .pt-cinema-plate {
-      aspect-ratio: 16 / 9;
-      min-height: 190px;
-    }
-  }
-  .pt-cinema-plate img {
+  .pt-hero-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 42%;
-  }
-  .pt-plate-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(10, 9, 9, 0.12) 0%, rgba(10, 9, 9, 0.72) 100%);
-  }
-  .pt-cinema-plate figcaption {
-    position: absolute;
-    left: 1.4rem;
-    bottom: 1.15rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    color: rgba(255, 255, 255, 0.78);
   }
   .pt-section-head {
-    max-width: 760px;
+    max-width: 740px;
     margin-bottom: 2.25rem;
   }
-  .pt-eco-band {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .pt-commercial-table {
+  .pt-commercial-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 3.5rem;
-    border-top: 1px solid rgba(19, 17, 16, 0.16);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+    gap: 1.25rem;
   }
-  .pt-commercial-row {
-    padding: 1.45rem 0;
-    border-bottom: 1px solid rgba(19, 17, 16, 0.14);
-    display: grid;
-    gap: 0.45rem;
+  .pt-commercial-card {
+    background: #ffffff;
+    border: 1px solid rgba(19, 17, 16, 0.12);
+    border-radius: 16px;
+    padding: 1.45rem 1.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
   }
-  .pt-commercial-row h3 {
+  .pt-commercial-card h3 {
     font-family: var(--font-display);
-    font-size: 1.24rem;
-    font-weight: 500;
+    font-size: 1.16rem;
+    font-weight: 600;
     letter-spacing: -0.02em;
     margin: 0;
     color: #131110;
   }
-  .pt-commercial-row p {
+  .pt-commercial-card p {
     margin: 0;
-    font-size: 0.94rem;
-    line-height: 1.56;
+    font-size: 0.93rem;
+    line-height: 1.58;
     color: #463f3a;
   }
   .pt-approval-bar {
-    margin-top: 2.25rem;
-    padding-top: 1.75rem;
+    margin-top: 2rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid rgba(19, 17, 16, 0.12);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -433,14 +363,10 @@ const jsonLdNodes = [
     line-height: 1.55;
     color: #2f2a26;
   }
-  @media (max-width: 900px) {
-    .pt-hero-bottom-grid,
-    .pt-commercial-table,
+  @media (max-width: 920px) {
+    .pt-hero-grid,
     :global(.pt-intake-grid) {
       grid-template-columns: 1fr !important;
-    }
-    .pt-cinema-plate {
-      aspect-ratio: 16 / 9;
     }
   }
 </style>

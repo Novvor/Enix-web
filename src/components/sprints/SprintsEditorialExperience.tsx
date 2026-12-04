@@ -70,14 +70,14 @@ export default function SprintsEditorialExperience() {
       <section aria-label="Selector de Sprint recomendado" style={{ display: "grid", gap: "1.5rem" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "1rem" }}>
           <div>
-            <span style={{ fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#f6bf9a" }}>
-              Sprint Finder
+            <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f6b88e" }}>
+              Orientador de Sprints
             </span>
             <h2
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.6rem, 3vw, 2.45rem)",
-                fontWeight: 500,
+                fontSize: "clamp(1.65rem, 3vw, 2.35rem)",
+                fontWeight: 600,
                 letterSpacing: "-0.025em",
                 margin: "0.4rem 0 0",
                 color: "#ffffff"
@@ -95,7 +95,7 @@ export default function SprintsEditorialExperience() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 290px), 1fr))",
-            borderTop: "1px solid rgba(255,255,255,0.14)"
+            gap: "0.75rem"
           }}
         >
           {SPRINT_FINDER_PROMPTS.map((prompt) => {
@@ -111,17 +111,17 @@ export default function SprintsEditorialExperience() {
                 }}
                 style={{
                   textAlign: "left",
-                  padding: "1.2rem 1.25rem 1.2rem 0.25rem",
-                  background: isSelected ? "rgba(232, 69, 30, 0.1)" : "transparent",
-                  border: "none",
-                  borderBottom: "1px solid rgba(255,255,255,0.12)",
+                  padding: "1.05rem 1.15rem",
+                  borderRadius: 14,
+                  background: isSelected ? "rgba(232, 69, 30, 0.14)" : "#141211",
+                  border: isSelected ? "1.5px solid #e8451e" : "1px solid rgba(255,255,255,0.12)",
                   color: "#ffffff",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: "1rem",
-                  transition: "background 160ms ease"
+                  transition: "background 160ms ease, border-color 160ms ease"
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "0.9rem", minWidth: 0 }}>
@@ -152,23 +152,24 @@ export default function SprintsEditorialExperience() {
 
         {/* Deterministic Recommendation Banner (always bound to activeNeed's exact recommendedSprint) */}
         {activeNeed && recommendedSprint && (
-          <div
-            role="status"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "1.25rem",
-              padding: "1.35rem 1.5rem",
-              borderLeft: "2px solid #E8451E",
-              background: "rgba(255,255,255,0.035)"
-            }}
-          >
-            <div style={{ display: "grid", gap: "0.3rem", maxWidth: "62ch" }}>
-              <span style={{ fontSize: "0.74rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "#f6bf9a" }}>
-                Recomendación sugerida · {recommendedSprint.name}
-              </span>
+            <div
+              role="status"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "1.25rem",
+                padding: "1.35rem 1.5rem",
+                borderRadius: 16,
+                border: "1px solid rgba(232, 69, 30, 0.45)",
+                background: "rgba(232, 69, 30, 0.08)"
+              }}
+            >
+              <div style={{ display: "grid", gap: "0.3rem", maxWidth: "62ch" }}>
+                <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f6b88e" }}>
+                  Recomendación sugerida · {recommendedSprint.name}
+                </span>
               <p style={{ margin: 0, fontSize: "0.96rem", color: "#ffffff", lineHeight: 1.55 }}>
                 {activeNeed.rationale}
               </p>
@@ -195,17 +196,27 @@ export default function SprintsEditorialExperience() {
         )}
       </section>
 
-      {/* 2. Open Editorial Sprint Explorer (NO sidebar, NO 6 giant technical cards) */}
-      <section ref={stageRef} style={{ scrollMarginTop: "100px", display: "grid", gap: "0" }}>
-        {/* Horizontal Architectural Sprint Selector */}
+      {/* 2. Clean Framed Sprint Scope Inspector */}
+      <section
+        ref={stageRef}
+        style={{
+          scrollMarginTop: "100px",
+          display: "grid",
+          gap: "1.5rem",
+          padding: "clamp(1.35rem, 3vw, 2.25rem)",
+          borderRadius: 18,
+          border: "1px solid rgba(255,255,255,0.12)",
+          background: "#131110"
+        }}
+      >
+        {/* Clean Pill Tab Selector */}
         <div
           role="tablist"
           aria-label="Catálogo de seis Sprints"
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 165px), 1fr))",
-            borderTop: "1px solid rgba(255,255,255,0.16)",
-            borderBottom: "1px solid rgba(255,255,255,0.16)"
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.6rem"
           }}
         >
           {SPRINT_CATALOG.map((sprint) => {
@@ -219,29 +230,30 @@ export default function SprintsEditorialExperience() {
                 onClick={() => selectSprint(sprint.id, false)}
                 style={{
                   textAlign: "left",
-                  padding: "1.25rem 1rem",
-                  background: selected ? "rgba(255,255,255,0.045)" : "transparent",
-                  border: "none",
-                  borderBottom: selected ? "2px solid #E8451E" : "2px solid transparent",
+                  padding: "0.7rem 1rem",
+                  borderRadius: 12,
+                  background: selected ? "#e8451e" : "rgba(255,255,255,0.05)",
+                  border: selected ? "1px solid #e8451e" : "1px solid rgba(255,255,255,0.12)",
                   color: "#ffffff",
                   cursor: "pointer",
-                  display: "grid",
-                  gap: "0.65rem",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.55rem",
                   transition: "background 160ms ease, border-color 160ms ease"
                 }}
               >
                 <EnixGlyph
                   name={sprint.glyph}
-                  size={28}
-                  accent={selected ? "#E8451E" : "rgba(255,255,255,0.35)"}
-                  style={{ color: selected ? "#ffffff" : "rgba(255,255,255,0.48)" }}
+                  size={20}
+                  accent={selected ? "#ffffff" : "#f6b88e"}
+                  style={{ color: "#ffffff" }}
                 />
                 <strong
                   style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "0.98rem",
-                    fontWeight: selected ? 600 : 400,
-                    color: selected ? "#ffffff" : "rgba(255,255,255,0.58)",
+                    fontFamily: "var(--font-sans)",
+                    fontSize: "0.88rem",
+                    fontWeight: 600,
+                    color: "#ffffff",
                     lineHeight: 1.2
                   }}
                 >
@@ -252,38 +264,39 @@ export default function SprintsEditorialExperience() {
           })}
         </div>
 
-        {/* Active Sprint Editorial Spread (Commercial benefit FIRST, technical scope SECOND) */}
+        {/* Active Sprint Detail Panel */}
         <div
           key={activeSprint.id}
           role="tabpanel"
           style={{
-            padding: "clamp(2.25rem, 4.8vw, 3.75rem) 0 1rem",
+            padding: "1.25rem 0 0",
+            borderTop: "1px solid rgba(255,255,255,0.1)",
             display: "grid",
-            gap: "2.5rem"
+            gap: "2rem"
           }}
         >
-          {/* Top Monumental Pictogram + Commercial Outcome */}
+          {/* Top Icon + Commercial Outcome */}
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "minmax(0, auto) minmax(0, 1fr)",
-              gap: "clamp(1.5rem, 4vw, 3.25rem)",
+              gap: "clamp(1.25rem, 3vw, 2.25rem)",
               alignItems: "start"
             }}
             className="sp-stage-head"
           >
-            <div style={{ paddingTop: "0.25rem", color: "#ffffff" }}>
-              <EnixGlyph name={activeSprint.glyph} size={82} accent="#E8451E" />
+            <div style={{ paddingTop: "0.2rem", color: "#ffffff" }}>
+              <EnixGlyph name={activeSprint.glyph} size={52} accent="#E8451E" />
             </div>
 
-            <div style={{ display: "grid", gap: "1rem" }}>
+            <div style={{ display: "grid", gap: "0.85rem" }}>
               <h3
                 style={{
                   fontFamily: "var(--font-display)",
-                  fontSize: "clamp(2rem, 4vw, 3.4rem)",
-                  lineHeight: 1.02,
-                  letterSpacing: "-0.035em",
-                  fontWeight: 500,
+                  fontSize: "clamp(1.6rem, 3vw, 2.3rem)",
+                  lineHeight: 1.08,
+                  letterSpacing: "-0.03em",
+                  fontWeight: 600,
                   margin: 0,
                   color: "#ffffff"
                 }}
@@ -339,7 +352,7 @@ export default function SprintsEditorialExperience() {
             }}
           >
             <div>
-              <span style={{ display: "block", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginBottom: "1rem" }}>
+              <span style={{ display: "block", fontSize: "0.84rem", fontWeight: 600, color: "#ffffff", marginBottom: "0.85rem" }}>
                 Qué incluye
               </span>
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.85rem" }}>
@@ -353,7 +366,7 @@ export default function SprintsEditorialExperience() {
             </div>
 
             <div>
-              <span style={{ display: "block", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginBottom: "1rem" }}>
+              <span style={{ display: "block", fontSize: "0.84rem", fontWeight: 600, color: "rgba(255,255,255,0.75)", marginBottom: "0.85rem" }}>
                 Qué no incluye
               </span>
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.85rem" }}>
@@ -378,7 +391,7 @@ export default function SprintsEditorialExperience() {
             }}
           >
             <div>
-              <span style={{ display: "block", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#f6bf9a", marginBottom: "0.5rem" }}>
+              <span style={{ display: "block", fontSize: "0.84rem", fontWeight: 600, color: "#f6b88e", marginBottom: "0.45rem" }}>
                 Qué se entrega
               </span>
               <p style={{ margin: 0, fontSize: "0.96rem", lineHeight: 1.58, color: "rgba(255,255,255,0.86)" }}>
@@ -386,7 +399,7 @@ export default function SprintsEditorialExperience() {
               </p>
             </div>
             <div>
-              <span style={{ display: "block", fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginBottom: "0.5rem" }}>
+              <span style={{ display: "block", fontSize: "0.84rem", fontWeight: 600, color: "rgba(255,255,255,0.78)", marginBottom: "0.45rem" }}>
                 Qué necesitas aportar
               </span>
               <p style={{ margin: 0, fontSize: "0.96rem", lineHeight: 1.58, color: "rgba(255,255,255,0.74)" }}>

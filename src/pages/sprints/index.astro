@@ -1,8 +1,11 @@
 ---
+import { CheckCircle2, Clock, FileCheck2, ShieldCheck } from "lucide-react";
 import ExperienceLayout from "@/layouts/ExperienceLayout.astro";
 import PageBreadcrumb from "@/components/navigation/PageBreadcrumb.astro";
+import EnixIcon from "@/components/icons/EnixIcon.astro";
 import SprintsEditorialExperience from "@/components/sprints/SprintsEditorialExperience";
 import LivingInquiryForm from "@/components/commercial/LivingInquiryForm";
+import { SPRINT_CATALOG } from "@/lib/sprints/catalog";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schema";
 
 const jsonLdNodes = [
@@ -27,45 +30,113 @@ const jsonLdNodes = [
   hideFloatingSteve={true}
   jsonLdNodes={jsonLdNodes}
 >
-  <section class="sp-cinema-hero">
-    <div class="lc-container sp-hero-inner">
+  <!-- 1. 2-Column Editorial Hero (aligned with Growth & Factory) -->
+  <section class="sp-hero">
+    <div class="lc-container">
       <PageBreadcrumb items={[{ label: "Inicio", href: "/" }, { label: "Sprints" }]} />
-      <span class="lc-mono-tag">ENIX Sprints</span>
-      <h1 class="sp-monumental-h1">
-        <strong>Grandes avances.</strong>
-        <em>Pequeños compromisos.</em>
-      </h1>
-      <div class="sp-hero-foot">
-        <p class="sp-hero-lead">
-          Seis intervenciones acotadas para resolver un cuello de botella real antes de comprometer un proyecto completo:
-          siempre sabes qué consigues, qué incluye y qué recibes al cierre.
-        </p>
-        <a href="#solicitar-sprint" class="lc-btn-vermilion">Solicitar un Sprint →</a>
+      <div class="sp-hero-grid">
+        <div>
+          <span class="sp-kicker">ENIX Sprints · Alcance acotado</span>
+          <h1 class="lc-display-h1" style="margin:0.5rem 0 1rem;">
+            Grandes avances con compromisos acotados.
+          </h1>
+          <p class="lc-lead">
+            Seis intervenciones enfocadas para resolver un cuello de botella real antes de comprometer un proyecto
+            completo: siempre sabes qué consigues, qué incluye y qué recibes al cierre.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.85rem; margin-top:1.75rem;">
+            <a href="#solicitar-sprint" class="lc-btn-vermilion">Solicitar un Sprint →</a>
+            <a href="#explorador-sprints" class="lc-btn-ghost">Elegir mi Sprint</a>
+          </div>
+        </div>
+
+        <figure class="sp-hero-media">
+          <img
+            src="/assets/plates/plate-experiences.jpg"
+            alt="ENIX Sprints — Intervenciones enfocadas de diseño, software e IA"
+            width="1600"
+            height="1067"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
       </div>
     </div>
   </section>
 
-  <section class="lc-section" style="padding-top: 1.5rem; border-top: none;">
+  <!-- 2. Six Sprints Overview on Clean Light Bone Surface (exact Growth card language) -->
+  <section class="lc-section lc-section-bone">
+    <div class="lc-container">
+      <div style="max-width:740px; margin-bottom:2.25rem;">
+        <span class="sp-kicker" style="color:#b92f0e;">Seis puntos de partida</span>
+        <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0;">
+          Cada Sprint resuelve un desafío concreto en semanas, no meses
+        </h2>
+      </div>
+
+      <div class="sp-pillars-grid">
+        {SPRINT_CATALOG.map((sprint) => (
+          <article class="sp-card">
+            <div style="color:#131110;">
+              <EnixIcon name={sprint.glyph} size={32} />
+            </div>
+            <h3>{sprint.name}</h3>
+            <p>{sprint.outcome}</p>
+            <div class="sp-card-foot">
+              <button
+                type="button"
+                class="sp-card-link"
+                data-inspect-sprint={sprint.id}
+              >
+                Ver detalle y alcance →
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive Deterministic Sprint Finder & Scope Inspector on Obsidian -->
+  <section id="explorador-sprints" class="lc-section" style="scroll-margin-top:84px;">
     <div class="lc-container">
       <SprintsEditorialExperience client:visible />
     </div>
   </section>
 
-  <!-- Direct Sprint Request on Travertine Bone -->
-  <section id="solicitar-sprint" class="lc-section lc-section-bone">
+  <!-- 4. Direct Sprint Request on Travertine Bone (exact Growth split conversion band) -->
+  <section id="solicitar-sprint" class="lc-section lc-section-bone" style="scroll-margin-top:88px;">
     <div class="lc-container sp-form-split">
       <div>
-        <span style="font-size:0.75rem; letter-spacing:0.14em; text-transform:uppercase; color:#b92f0e; display:block; margin-bottom:0.65rem;">
-          Siguiente paso
-        </span>
-        <h2 class="lc-display-h2" style="color:#131110; margin:0 0 1rem;">
+        <span class="sp-kicker" style="color:#b92f0e;">Siguiente paso</span>
+        <h2 class="lc-display-h2" style="color:#131110; margin:0.45rem 0 0.85rem;">
           ¿Cuál de estos sprints encaja mejor con tu etapa actual?
         </h2>
         <p style="color:#3e3733; font-size:1.02rem; line-height:1.62; margin:0;">
           Indícanos qué necesitas destrabar o selecciona un sprint arriba para precargar tu solicitud. Te responderemos
           con alcance sugerido y pasos claros para comenzar.
         </p>
+
+        <ul class="sp-trust-list">
+          <li>
+            <Clock size={17} color="#b92f0e" aria-hidden="true" />
+            <span>Respuesta directa en menos de 24 h hábiles</span>
+          </li>
+          <li>
+            <FileCheck2 size={17} color="#b92f0e" aria-hidden="true" />
+            <span>Alcance cerrado con entregable concreto desde el día uno</span>
+          </li>
+          <li>
+            <ShieldCheck size={17} color="#b92f0e" aria-hidden="true" />
+            <span>Sin amarrarte a un contrato largo si solo necesitas validar</span>
+          </li>
+          <li>
+            <CheckCircle2 size={17} color="#b92f0e" aria-hidden="true" />
+            <span>Todo el trabajo y código queda 100% en tus manos</span>
+          </li>
+        </ul>
       </div>
+
       <div class="lc-bone-panel">
         <LivingInquiryForm
           client:visible
@@ -80,55 +151,117 @@ const jsonLdNodes = [
   </section>
 </ExperienceLayout>
 
+<script is:inline>
+  (() => {
+    document.querySelectorAll("[data-inspect-sprint]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sprintId = btn.getAttribute("data-inspect-sprint");
+        if (!sprintId) return;
+        window.history.replaceState(null, "", `#${sprintId}`);
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        const target = document.getElementById("explorador-sprints");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  })();
+</script>
+
 <style>
-  .sp-cinema-hero {
-    padding: clamp(3.5rem, 8vh, 6rem) 0 clamp(2rem, 4vh, 3rem);
+  .sp-hero {
+    padding: clamp(2.5rem, 6vh, 4.75rem) 0 clamp(2.5rem, 5vh, 4rem);
   }
-  .sp-hero-inner {
+  .sp-hero-grid {
     display: grid;
-    gap: 1.4rem;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
+    align-items: center;
   }
-  .sp-monumental-h1 {
+  .sp-kicker {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #f6b88e;
+  }
+  .sp-hero-media {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(3rem, 7.2vw, 6.2rem);
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    color: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #121010;
+    aspect-ratio: 4 / 3;
+  }
+  .sp-hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sp-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1.25rem;
+  }
+  .sp-card {
+    background: #ffffff;
+    border: 1px solid rgba(19, 17, 16, 0.12);
+    border-radius: 16px;
+    padding: 1.5rem 1.6rem;
     display: flex;
     flex-direction: column;
+    gap: 0.7rem;
   }
-  .sp-monumental-h1 strong {
+  .sp-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
     font-weight: 600;
-  }
-  .sp-monumental-h1 em {
-    font-style: italic;
-    font-weight: 400;
-    color: #f6bf9a;
-  }
-  .sp-hero-foot {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.5rem 3rem;
-    align-items: end;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .sp-hero-lead {
+    color: #131110;
     margin: 0;
-    font-size: clamp(1.06rem, 1.5vw, 1.25rem);
-    line-height: 1.55;
-    color: rgba(255, 255, 255, 0.8);
-    max-width: 58ch;
+  }
+  .sp-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.58;
+    color: #463f3a;
+  }
+  .sp-card-foot {
+    margin-top: auto;
+    padding-top: 0.65rem;
+  }
+  .sp-card-link {
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: #b92f0e;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+  .sp-card-link:hover {
+    color: #131110;
   }
   .sp-form-split {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: clamp(1.75rem, 4vw, 3.5rem);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
     align-items: start;
   }
-  @media (max-width: 900px) {
-    .sp-hero-foot,
+  .sp-trust-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+    color: #2b2522;
+    font-size: 0.93rem;
+  }
+  .sp-trust-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  @media (max-width: 920px) {
+    .sp-hero-grid,
     .sp-form-split {
       grid-template-columns: 1fr;
     }

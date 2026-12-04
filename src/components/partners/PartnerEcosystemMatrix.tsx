@@ -54,14 +54,12 @@ export default function PartnerEcosystemMatrix({ lang = "es" }: { lang?: "es" | 
 
   return (
     <div style={{ display: "grid", gap: "1.75rem" }}>
-      {/* Understated Editorial Filter Bar (text underline — zero neon pill spam) */}
+      {/* Clean Pill Filter Bar */}
       <div
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: "1.5rem",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.14)",
-          paddingBottom: "0.85rem"
+          gap: "0.6rem"
         }}
       >
         {filters.map((f) => {
@@ -72,15 +70,15 @@ export default function PartnerEcosystemMatrix({ lang = "es" }: { lang?: "es" | 
               type="button"
               onClick={() => setFilter(f.key)}
               style={{
-                background: "transparent",
-                border: "none",
-                padding: "0.2rem 0",
-                borderBottom: active ? "2px solid #e8451e" : "2px solid transparent",
-                color: active ? "#ffffff" : "rgba(255, 255, 255, 0.5)",
-                fontSize: "0.88rem",
-                fontWeight: active ? 600 : 400,
+                background: active ? "#e8451e" : "rgba(255, 255, 255, 0.05)",
+                border: active ? "1px solid #e8451e" : "1px solid rgba(255, 255, 255, 0.14)",
+                borderRadius: 999,
+                padding: "0.52rem 1rem",
+                color: active ? "#ffffff" : "rgba(255, 255, 255, 0.78)",
+                fontSize: "0.86rem",
+                fontWeight: active ? 600 : 500,
                 cursor: "pointer",
-                transition: "color 140ms ease, border-color 140ms ease"
+                transition: "background 140ms ease, border-color 140ms ease, color 140ms ease"
               }}
             >
               {f.label}
@@ -89,28 +87,35 @@ export default function PartnerEcosystemMatrix({ lang = "es" }: { lang?: "es" | 
         })}
       </div>
 
-      {/* Architectural Hairline Index Rows (Collins / Swiss editorial table feel) */}
-      <div style={{ display: "grid" }}>
+      {/* Structured Obsidian Cards Grid */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+          gap: "1rem"
+        }}
+      >
         {visibleItems.map((item) => {
           const status = STATUS_LABEL[item.status];
           return (
             <article
               key={item.id}
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
-                gap: "1rem 2rem",
-                alignItems: "baseline",
-                padding: "1.35rem 0",
-                borderBottom: "1px solid rgba(255, 255, 255, 0.11)"
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.75rem",
+                padding: "1.4rem 1.5rem",
+                borderRadius: 16,
+                border: "1px solid rgba(255, 255, 255, 0.12)",
+                background: "#141211"
               }}
             >
-              <div>
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap" }}>
                 <h3
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontSize: "1.28rem",
-                    fontWeight: 500,
+                    fontSize: "1.18rem",
+                    fontWeight: 600,
                     letterSpacing: "-0.02em",
                     margin: 0,
                     color: "#ffffff"
@@ -120,11 +125,8 @@ export default function PartnerEcosystemMatrix({ lang = "es" }: { lang?: "es" | 
                 </h3>
                 <span
                   style={{
-                    display: "inline-block",
-                    marginTop: "0.3rem",
-                    fontSize: "0.74rem",
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
+                    fontSize: "0.76rem",
+                    fontWeight: 600,
                     color: status.accent
                   }}
                 >
@@ -135,19 +137,19 @@ export default function PartnerEcosystemMatrix({ lang = "es" }: { lang?: "es" | 
               <p
                 style={{
                   margin: 0,
-                  fontSize: "0.94rem",
-                  lineHeight: 1.56,
-                  color: "rgba(255, 255, 255, 0.78)"
+                  fontSize: "0.93rem",
+                  lineHeight: 1.58,
+                  color: "rgba(255, 255, 255, 0.8)"
                 }}
               >
                 {item.summary[lang]}
               </p>
 
-              <div style={{ display: "grid", gap: "0.35rem" }}>
-                <p style={{ margin: 0, fontSize: "0.84rem", lineHeight: 1.48, color: "rgba(255, 255, 255, 0.56)" }}>
+              <div style={{ marginTop: "auto", paddingTop: "0.75rem", borderTop: "1px solid rgba(255, 255, 255, 0.08)", display: "grid", gap: "0.3rem" }}>
+                <p style={{ margin: 0, fontSize: "0.84rem", lineHeight: 1.48, color: "rgba(255, 255, 255, 0.62)" }}>
                   {item.partnerRole[lang]}
                 </p>
-                <span style={{ fontSize: "0.74rem", color: "rgba(255, 255, 255, 0.42)" }}>
+                <span style={{ fontSize: "0.76rem", color: "#f6b88e" }}>
                   {item.modalities.map((m) => MODALITY_SHORT[m]).join(" · ")}
                 </span>
               </div>
