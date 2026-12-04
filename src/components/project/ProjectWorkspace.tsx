@@ -81,21 +81,21 @@ type StudioView = "chat" | "brief" | "submit";
 
 const VIEW_TIPS: Record<StudioView, string[]> = {
   chat: [
-    "Cuéntame tu idea como se la explicarías a un socio. Yo la ordeno contigo.",
-    "¿Tienes dudas de alcance, plazos o inversión? Pregúntame directo aquí.",
-    "Mientras conversamos, tu ficha se arma en vivo sin que tengas que llenar formularios eternos.",
-    "Si ya probaste algo antes (web, anuncios o Excel), cuéntamelo para partir con criterio."
+    "Cuéntame tu idea como a un socio y la ordenamos juntos paso a paso.",
+    "¿Dudas de alcance, plazos o inversión? Pregúntame directo aquí.",
+    "Mientras conversamos, tu ficha se arma en vivo sin formularios largos.",
+    "Si ya usas web, anuncios o planillas, cuéntamelo para partir mejor."
   ],
   brief: [
-    "¡Aquí mandas tú! Cualquier campo que edites a mano queda protegido frente a cambios automáticos.",
-    "Usa «Para después» para separar lo que puede esperar a una segunda etapa.",
-    "Confirma las sugerencias naranjas que sí te sirvan y quita las que no apliquen.",
-    "Puedes copiar tu ficha completa o descargarla en Markdown o PDF en cualquier momento."
+    "Lo que edites a mano queda protegido frente a cambios automáticos.",
+    "Usa «Para después» para separar lo que puede ir en una segunda etapa.",
+    "Confirma las sugerencias útiles y quita las que no apliquen a tu caso.",
+    "Copia tu ficha o descárgala en Markdown o PDF cuando quieras."
   ],
   submit: [
-    "¡Excelente avance! El equipo real de ENIX Studio revisará tu ficha para proponerte el siguiente paso.",
-    "Tu correo se usa solo para responderte sobre este proyecto, sin boletines automáticos.",
-    "Si prefieres revisarla antes con tu equipo, puedes descargarla en PDF o Markdown aquí mismo."
+    "El equipo real de ENIX Studio revisará tu ficha y te responderá pronto.",
+    "Tu correo se usa solo para este proyecto, sin boletines automáticos.",
+    "También puedes descargar una copia en PDF o Markdown para tu equipo."
   ]
 };
 
