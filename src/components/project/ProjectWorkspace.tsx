@@ -4,6 +4,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  Clock,
   Copy,
   Download,
   ExternalLink,
@@ -15,6 +16,7 @@ import {
   Printer,
   RotateCcw,
   Send,
+  ShieldCheck,
   Sparkles,
   Trash2
 } from "lucide-react";
@@ -236,7 +238,12 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
 
   useEffect(() => {
     const el = threadRef.current;
-    if (!el || !isNearBottomRef.current) return;
+    if (!el) return;
+    if (messages.length === 0) {
+      el.scrollTop = 0;
+      return;
+    }
+    if (!isNearBottomRef.current) return;
     el.scrollTop = el.scrollHeight;
   }, [messages.length, isSending, activeView]);
 
@@ -385,6 +392,7 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idempotencyKey: idempotencyRef.current,
+          sourcePage: "/create-project/",
           name: contactName.trim(),
           email: contactEmail.trim(),
           company: contactCompany.trim(),
@@ -553,47 +561,50 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
           </div>
         )}
 
-        {/* 6-Stage Commercial Journey Rail */}
-        {(() => {
-          const latestStage: CommercialStage =
-            activeView === "submit"
-              ? "evaluation"
-              : latestAssistant?.commercialStage ||
-                (messages.length === 0 ? "discover" : readiness.defined.length >= 4 ? "summary" : "possibilities");
-          const currentIdx = COMMERCIAL_STAGE_ORDER.indexOf(latestStage);
-          return (
-            <div className="studio-stage-rail no-print" aria-label="Progreso de definición del proyecto">
-              {COMMERCIAL_STAGE_ORDER.map((st, idx) => (
-                <span
-                  key={st}
-                  className={`studio-stage-step ${
-                    idx === currentIdx ? "is-current" : idx < currentIdx ? "is-done" : ""
-                  }`}
-                >
-                  <span className="studio-stage-dot" aria-hidden="true" />
-                  <span>{COMMERCIAL_STAGE_LABELS[st]}</span>
-                </span>
-              ))}
-            </div>
-          );
-        })()}
+        {/* 6-Stage Commercial Journey Rail + Readiness (revealed once user engages, zero noise at second 0) */}
+        {(messages.length > 0 || readiness.defined.length > 0 || activeView !== "chat") && (
+          <>
+            {(() => {
+              const latestStage: CommercialStage =
+                activeView === "submit"
+                  ? "evaluation"
+                  : latestAssistant?.commercialStage ||
+                    (messages.length === 0 ? "discover" : readiness.defined.length >= 4 ? "summary" : "possibilities");
+              const currentIdx = COMMERCIAL_STAGE_ORDER.indexOf(latestStage);
+              return (
+                <div className="studio-stage-rail no-print" aria-label="Progreso de definición del proyecto">
+                  {COMMERCIAL_STAGE_ORDER.map((st, idx) => (
+                    <span
+                      key={st}
+                      className={`studio-stage-step ${
+                        idx === currentIdx ? "is-current" : idx < currentIdx ? "is-done" : ""
+                      }`}
+                    >
+                      <span className="studio-stage-dot" aria-hidden="true" />
+                      <span>{COMMERCIAL_STAGE_LABELS[st]}</span>
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
 
-        {/* Real status bar: Ya definido vs Por aclarar */}
-        <div className="studio-readiness-bar no-print">
-          <div className="ws-readiness-pill is-defined">
-            <CheckCircle2 size={14} aria-hidden="true" />
-            <span>Ya definido ({readiness.defined.length}):</span>
-            <strong>
-              {readiness.defined.length > 0 ? readiness.defined.slice(0, 3).join(" · ") : "Empezando"}
-            </strong>
-          </div>
-          {readiness.toClarify.length > 0 && (
-            <div className="ws-readiness-pill is-clarify">
-              <span>Por aclarar ({readiness.toClarify.length}):</span>
-              <span>{readiness.toClarify.slice(0, 3).join(" · ")}</span>
+            <div className="studio-readiness-bar no-print">
+              <div className="ws-readiness-pill is-defined">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                <span>Ya definido ({readiness.defined.length}):</span>
+                <strong>
+                  {readiness.defined.length > 0 ? readiness.defined.slice(0, 3).join(" · ") : "Empezando"}
+                </strong>
+              </div>
+              {readiness.toClarify.length > 0 && (
+                <div className="ws-readiness-pill is-clarify">
+                  <span>Por aclarar ({readiness.toClarify.length}):</span>
+                  <span>{readiness.toClarify.slice(0, 3).join(" · ")}</span>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </>
+        )}
 
         {/* ============================================================
             VIEW 1: CONVERSAR — Mascot is LEFT protagonist + live preview
@@ -617,33 +628,57 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
                 <EnixMascotAnimatedSvg mood={mascotMood} />
               </div>
 
-              <div className="studio-mini-brief-card">
-                <div className="studio-mini-brief-head">
-                  <strong>{brief.title || "Tu proyecto en construcción"}</strong>
-                  <span className="studio-track-tag">{TRACK_LABELS[brief.track]}</span>
+              {messages.length > 0 || readiness.defined.length > 0 ? (
+                <div className="studio-mini-brief-card">
+                  <div className="studio-mini-brief-head">
+                    <strong>{brief.title || "Tu proyecto en construcción"}</strong>
+                    <span className="studio-track-tag">{TRACK_LABELS[brief.track]}</span>
+                  </div>
+                  <p className="studio-mini-brief-meta">
+                    {brief.category
+                      ? `Enfoque: ${CATEGORY_LABELS[brief.category] || brief.category}`
+                      : "Seguimos ordenando el alcance en tu ficha viva."}
+                  </p>
+                  <div className="studio-mini-brief-actions">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setActiveView("brief")}
+                    >
+                      Editar ficha
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setActiveView("submit")}
+                    >
+                      Evaluar
+                    </button>
+                  </div>
                 </div>
-                <p className="studio-mini-brief-meta">
-                  {brief.category
-                    ? `Enfoque: ${CATEGORY_LABELS[brief.category] || brief.category}`
-                    : "Cuéntame tu idea para identificar el mejor punto de partida."}
-                </p>
-                <div className="studio-mini-brief-actions">
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setActiveView("brief")}
-                  >
-                    Editar mi ficha
-                    <ArrowRight size={13} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => setActiveView("submit")}
-                  >
-                    Evaluar
-                  </button>
-                </div>
+              ) : null}
+
+              {/* Always-available Fast Track for busy decision-makers */}
+              <div className="studio-fast-track">
+                <span className="studio-fast-track-label">¿Prefieres ir directo con el equipo?</span>
+                <a
+                  href={siteConfig.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-sm studio-fast-btn"
+                >
+                  <Calendar size={14} aria-hidden="true" />
+                  <span>Agendar llamada de 30 min</span>
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm studio-fast-btn"
+                  onClick={() => setActiveView("submit")}
+                >
+                  <span>Enviar proyecto sin chatear</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                </button>
               </div>
             </div>
           </aside>
@@ -663,15 +698,17 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
             >
               {messages.length === 0 && !pendingUserText && (
                 <div className="studio-empty-chat">
-                  <h1 className="studio-empty-title">¿Qué proyecto vamos a diseñar juntos hoy?</h1>
+                  <h1 className="studio-empty-title">¿Qué proyecto quieres impulsar hoy?</h1>
                   <p className="studio-empty-sub">
-                    Escribe libremente lo que necesitas, haz preguntas directas sobre enfoque o elige un punto de partida:
+                    Cuéntame tu objetivo con tus palabras o elige una opción para empezar al instante:
                   </p>
                   <div className="studio-starter-grid">
                     {[
-                      "Tengo una peluquería y recibo reservas por WhatsApp, ¿qué recomiendas para empezar?",
-                      "Quiero atraer más clientes con publicidad digital y una web que convierta.",
-                      "Necesito un sistema a medida para dejar de coordinar pedidos en Excel."
+                      "Necesito diseñar o renovar nuestro sitio web comercial para generar más reuniones.",
+                      "Queremos desarrollar un software o aplicación a medida para ordenar nuestra operación.",
+                      "Buscamos implementar automatizaciones o agentes de IA supervisados en la empresa.",
+                      "Queremos mejorar ventas con SEO, campañas en Google/Meta Ads y conexión a CRM.",
+                      "Tenemos un sistema o proyecto detenido que necesitamos estabilizar y rescatar."
                     ].map((prompt) => (
                       <button
                         key={prompt}
@@ -1157,10 +1194,33 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
                 </div>
               </div>
 
-              <p className="ws-submit-note">
-                El asistente te ayuda a ordenar el proyecto; el equipo real de ENIX Studio revisa tu ficha y te responde desde{" "}
-                <strong>{siteConfig.contactEmail}</strong>. Tu borrador solo se envía cuando pulsas el botón.
-              </p>
+              <div className="studio-trust-strip">
+                <span>
+                  <Clock size={14} color="#f6b88e" aria-hidden="true" />
+                  Respuesta en menos de 24 h hábiles
+                </span>
+                <span>
+                  <ShieldCheck size={14} color="#f6b88e" aria-hidden="true" />
+                  Evaluación sin compromiso
+                </span>
+                <span>
+                  <CheckCircle2 size={14} color="#f6b88e" aria-hidden="true" />
+                  Código y datos 100% tuyos
+                </span>
+              </div>
+
+              <div className="studio-direct-call-bar">
+                <span>¿Prefieres conversarlo directo en videollamada?</span>
+                <a
+                  href={siteConfig.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-sm"
+                >
+                  <Calendar size={14} aria-hidden="true" />
+                  <span>Agendar 30 min en Calendly →</span>
+                </a>
+              </div>
 
               {sendState.kind === "success" ? (
                 <div className="ws-submit-success" role="status">
@@ -1228,6 +1288,27 @@ export default function ProjectWorkspace({ hasRiveAsset: _hasRiveAsset = false }
                         value={contactPhone}
                         onChange={(e) => setContactPhone(e.target.value)}
                       />
+                    </div>
+                  </div>
+
+                  {/* Lightweight 1-click timeline qualification */}
+                  <div className="ws-field">
+                    <span className="studio-urgency-label">Horizonte estimado (opcional)</span>
+                    <div className="studio-urgency-pills" role="group" aria-label="Horizonte estimado">
+                      {["Lo antes posible", "Próximos 1–3 meses", "Solo evaluando"].map((option) => {
+                        const active = brief.declaredTimeline === option;
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            className={`studio-urgency-pill ${active ? "is-selected" : ""}`}
+                            aria-pressed={active}
+                            onClick={() => editBriefField("declaredTimeline", active ? null : option)}
+                          >
+                            {option}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 

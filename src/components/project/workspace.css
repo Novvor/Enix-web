@@ -392,6 +392,91 @@
   margin-block-start: 0.25rem;
 }
 
+.studio-fast-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.studio-fast-track-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(248, 246, 242, 0.68);
+}
+
+.studio-fast-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.studio-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+  font-size: 0.82rem;
+  color: rgba(248, 246, 242, 0.82);
+}
+
+.studio-trust-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.studio-direct-call-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  background: #0d0c0c;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.85rem;
+  color: rgba(248, 246, 242, 0.84);
+}
+
+.studio-urgency-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(248, 246, 242, 0.82);
+}
+
+.studio-urgency-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.studio-urgency-pill {
+  appearance: none;
+  padding: 0.44rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #0d0c0c;
+  color: rgba(248, 246, 242, 0.84);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.studio-urgency-pill:hover {
+  border-color: #f6b88e;
+  color: #ffffff;
+}
+
+.studio-urgency-pill.is-selected {
+  background: #e8451e;
+  border-color: #e8451e;
+  color: #ffffff;
+  font-weight: 600;
+}
+
 .studio-chat-card {
   background: #141211;
   border: 1px solid rgba(255, 255, 255, 0.13);
@@ -400,8 +485,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  block-size: min(610px, calc(100dvh - 12.5rem));
-  min-block-size: 460px;
+  block-size: min(660px, calc(100dvh - 10rem));
+  min-block-size: 500px;
 }
 
 .studio-thread {
@@ -409,41 +494,42 @@
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.3rem;
+  padding: 1.15rem 1.3rem;
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 0.9rem;
 }
 
 .studio-empty-chat {
-  margin: auto 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  max-inline-size: 620px;
+  gap: 0.55rem;
+  max-inline-size: 640px;
 }
 
 .studio-empty-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   color: #ffffff;
+  line-height: 1.2;
 }
 
 .studio-empty-sub {
   margin: 0;
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   color: rgba(248, 246, 242, 0.76);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .studio-starter-grid {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  margin-block-start: 0.25rem;
+  gap: 0.45rem;
+  margin-block-start: 0.2rem;
 }
 
 .studio-starter-card {
@@ -451,13 +537,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.85rem 1.05rem;
-  border-radius: 14px;
+  padding: 0.68rem 0.95rem;
+  border-radius: 13px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #0d0c0c;
   color: #f8f6f2;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
+  line-height: 1.38;
   text-align: start;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
@@ -662,6 +749,96 @@
   color: #ffd0bc;
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+/* Dark-surface overrides for shared assistant components inside /create-project/ */
+.studio-page .inline-contact-card {
+  background: #1b1817;
+  border: 1px solid rgba(232, 69, 30, 0.36);
+  box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.72);
+  color: #f8f6f2;
+}
+
+.studio-page .inline-contact-card.is-confirmed {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #bbf7d0;
+}
+
+.studio-page .inline-contact-head {
+  color: #ffffff;
+}
+
+.studio-page .inline-contact-head svg {
+  color: #f6b88e;
+}
+
+.studio-page .inline-contact-input {
+  background: #0d0c0c;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.studio-page .inline-contact-input::placeholder {
+  color: rgba(248, 246, 242, 0.48);
+}
+
+.studio-page .inline-contact-input:focus-visible {
+  outline: 2px solid rgba(232, 69, 30, 0.45);
+  border-color: #e8451e;
+}
+
+.studio-page .inline-contact-note {
+  color: rgba(248, 246, 242, 0.66);
+}
+
+.studio-page .inline-contact-skip {
+  color: rgba(248, 246, 242, 0.82);
+}
+
+.studio-page .inline-contact-skip:hover {
+  color: #ffffff;
+}
+
+.studio-page .inline-contact-error {
+  background: rgba(232, 69, 30, 0.16);
+  border-color: rgba(232, 69, 30, 0.42);
+  color: #ffd0bc;
+}
+
+.studio-page .qr-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #f8f6f2;
+}
+
+.studio-page .qr-chip:hover:not(:disabled) {
+  background: rgba(232, 69, 30, 0.16);
+  border-color: #e8451e;
+  color: #ffffff;
+}
+
+.studio-page .qr-chip.is-selected {
+  background: rgba(232, 69, 30, 0.2);
+  border-color: #e8451e;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(232, 69, 30, 0.22);
+}
+
+.studio-page .qr-chip.is-other,
+.studio-page .qr-chip.is-unsure {
+  color: rgba(248, 246, 242, 0.78);
+}
+
+.studio-page .qr-check {
+  background: #0d0c0c;
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.studio-page .blueprint-pill {
+  background: rgba(232, 69, 30, 0.16);
+  border-color: rgba(232, 69, 30, 0.32);
+  color: #f6b88e;
 }
 
 /* ============================================================
